@@ -180,7 +180,8 @@
    SKATING IN WILDWOOD — an original little lane-dodger.
    Skateboarding down the Wildwood, NJ boardwalk: four lanes of planks,
    tourists, ride tickets, and one very territorial tram car.
-   All art is emoji + canvas shapes. No external assets. No sound.
+   All art is emoji + canvas shapes. No external assets. Sound is
+   100% synthesized WebAudio (see the AUDIO section below).
    ===================================================================== */
 
 // ---------- Board ----------
@@ -420,6 +421,399 @@ function trkShowInitials(score, label) {
     try { input.focus(); input.select(); } catch (e) {}
   } catch (e) { /* silent */ }
 }
+/* ==== AUDIO ============================================================
+   Skating in Wildwood music + SFX: 100% synthesized WebAudio — no audio
+   files. A boardwalk summer-pop loop (112 BPM, D major) with marimba-ish
+   plucks and handclaps under light synthesized effects.
+   Failure-proof by design: the context is only created on a user
+   gesture, and every entry point is wrapped — if audio is blocked,
+   missing, or broken, the game plays exactly as it did without it. */
+const AU = (function () {
+  var MUTE_KEY = 'skating_muted';
+  var ctx = null;        // AudioContext (lazy — first user gesture only)
+  var master = null;     // master gain -> compressor -> destination
+  var musicBus = null;   // groove gain (faded in/out with a run)
+  var sfxBus = null;     // effects gain
+  var padFilter = null;  // shared lowpass for the chord pad
+  var bassFilter = null; // shared lowpass for the bass line
+  var pluckFilter = null; // shared lowpass for the marimba-ish plucks
+  var noiseBuf = null;   // shared 1s white-noise buffer
+  var started = false;   // context successfully created at least once
+  var musicPlaying = false;
+  var schedTimer = null;
+  var step = 0;          // 8th-note position in the 32-step (4-bar) loop
+  var nextStepTime = 0;
+  var muted = false;
+  try { muted = localStorage.getItem(MUTE_KEY) === '1'; } catch (e) { /* private mode */ }
+
+  var BPM = 112;
+  var STEP_DUR = 60 / BPM / 2;   // one 8th note ≈ 0.268s
+  var MUSIC_LEVEL = 0.8;         // music bus level while a run is live
+  // One chord per bar: D — A — Bm — G (I–V–vi–IV in D major).
+  // pad = chord voicing (MIDI); root/fifth = bass line notes (MIDI).
+  var BARS = [
+    { pad: [62, 66, 69, 74], root: 38, fifth: 45 },  // D — D2 / A2
+    { pad: [57, 61, 64, 69], root: 45, fifth: 52 },  // A — A2 / E3
+    { pad: [59, 62, 66, 71], root: 35, fifth: 42 },  // Bm — B1 / F#2
+    { pad: [55, 59, 62, 66], root: 43, fifth: 50 }   // G — G2 / D3
+  ];
+  // Marimba-ish pluck motif per bar: [8th-note step in bar, MIDI note].
+  var PLUCKS = [
+    [[0, 74], [2, 76], [4, 74], [6, 69]],   // over D
+    [[0, 73], [2, 76], [4, 73], [6, 69]],   // over A
+    [[0, 74], [2, 71], [4, 74], [6, 78]],   // over Bm
+    [[0, 76], [2, 74], [4, 71], [6, 69]]    // over G
+  ];
+  function mf(m) { return 440 * Math.pow(2, (m - 69) / 12); }
+
+  function ensureCtx() {
+    if (ctx) {
+      if (ctx.state === 'suspended') { try { ctx.resume(); } catch (e) {} }
+      return true;
+    }
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return false;
+      ctx = new AC();
+      var comp = ctx.createDynamicsCompressor();
+      comp.threshold.value = -16; comp.knee.value = 18; comp.ratio.value = 5;
+      comp.attack.value = 0.004; comp.release.value = 0.24;
+      comp.connect(ctx.destination);
+      master = ctx.createGain();
+      master.gain.value = muted ? 0 : 0.9;
+      master.connect(comp);
+      musicBus = ctx.createGain(); musicBus.gain.value = 0.0001; musicBus.connect(master);
+      sfxBus = ctx.createGain(); sfxBus.gain.value = 0.9; sfxBus.connect(master);
+      padFilter = ctx.createBiquadFilter(); padFilter.type = 'lowpass';
+      padFilter.frequency.value = 1600; padFilter.Q.value = 0.4; padFilter.connect(musicBus);
+      bassFilter = ctx.createBiquadFilter(); bassFilter.type = 'lowpass';
+      bassFilter.frequency.value = 500; bassFilter.Q.value = 0.4; bassFilter.connect(musicBus);
+      pluckFilter = ctx.createBiquadFilter(); pluckFilter.type = 'lowpass';
+      pluckFilter.frequency.value = 2800; pluckFilter.Q.value = 0.4; pluckFilter.connect(musicBus);
+      noiseBuf = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
+      var d = noiseBuf.getChannelData(0);
+      for (var i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+      started = true;
+      return true;
+    } catch (e) { ctx = null; return false; }
+  }
+
+  /* ------------------------- music voices ------------------------- */
+  function padNote(midi, t, dur) {
+    var g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.038, t + 0.25);
+    g.gain.setValueAtTime(0.038, t + Math.max(0.25, dur - 0.5));
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur + 0.3);
+    var o1 = ctx.createOscillator(); o1.type = 'triangle'; o1.frequency.value = mf(midi);
+    var o2 = ctx.createOscillator(); o2.type = 'sine'; o2.frequency.value = mf(midi); o2.detune.value = 5;
+    var g2 = ctx.createGain(); g2.gain.value = 0.5;
+    o1.connect(g); o2.connect(g2); g2.connect(g);
+    g.connect(padFilter);
+    o1.start(t); o2.start(t);
+    o1.stop(t + dur + 0.35); o2.stop(t + dur + 0.35);
+  }
+  function bassNote(midi, t, dur, peak) {
+    var g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(peak, t + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    var o = ctx.createOscillator(); o.type = 'sine'; o.frequency.value = mf(midi);
+    var o2 = ctx.createOscillator(); o2.type = 'triangle'; o2.frequency.value = mf(midi);
+    var g2 = ctx.createGain(); g2.gain.value = 0.35;
+    o.connect(g); o2.connect(g2); g2.connect(g);
+    g.connect(bassFilter);
+    o.start(t); o2.start(t);
+    o.stop(t + dur + 0.05); o2.stop(t + dur + 0.05);
+  }
+  function pluckNote(midi, t) {
+    // marimba-ish: a bright ping with a quick, woody decay
+    var g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.055, t + 0.004);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.26);
+    var o1 = ctx.createOscillator(); o1.type = 'triangle'; o1.frequency.value = mf(midi);
+    var o2 = ctx.createOscillator(); o2.type = 'sine'; o2.frequency.value = mf(midi); o2.detune.value = 4;
+    var g2 = ctx.createGain(); g2.gain.value = 0.6;
+    o1.connect(g); o2.connect(g2); g2.connect(g);
+    g.connect(pluckFilter);
+    o1.start(t); o2.start(t);
+    o1.stop(t + 0.3); o2.stop(t + 0.3);
+  }
+  function clap(t) {
+    // handclap-ish: three tiny noise bursts clustered like palms meeting
+    var hits = [[0, 0.030, 0.03], [0.018, 0.026, 0.03], [0.042, 0.05, 0.1]];
+    for (var i = 0; i < hits.length; i++) {
+      var src = ctx.createBufferSource(); src.buffer = noiseBuf; src.loop = true;
+      src.playbackRate.value = 0.95 + Math.random() * 0.1;
+      var f = ctx.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 1550; f.Q.value = 1.1;
+      var g = ctx.createGain();
+      var tt = t + hits[i][0];
+      g.gain.setValueAtTime(0.0001, tt);
+      g.gain.exponentialRampToValueAtTime(hits[i][1], tt + 0.004);
+      g.gain.exponentialRampToValueAtTime(0.0001, tt + hits[i][2]);
+      src.connect(f); f.connect(g); g.connect(musicBus);
+      src.start(tt, Math.random() * 0.5); src.stop(tt + hits[i][2] + 0.05);
+    }
+  }
+
+  /* ------------------------- music scheduler ------------------------- */
+  function scheduleStep(s, t) {
+    var barIdx = Math.floor(s / 8) % 4;
+    var bar = BARS[barIdx];
+    var inBar = s % 8;
+    if (inBar === 0) {
+      for (var i = 0; i < bar.pad.length; i++) padNote(bar.pad[i], t, STEP_DUR * 8);
+    }
+    // bouncy bass: root downbeat, root, fifth, root, octave pickup
+    if (inBar === 0) bassNote(bar.root, t, STEP_DUR * 1.6, 0.14);
+    if (inBar === 2) bassNote(bar.root, t, STEP_DUR * 0.9, 0.10);
+    if (inBar === 4) bassNote(bar.fifth, t, STEP_DUR * 0.9, 0.11);
+    if (inBar === 6) bassNote(bar.root, t, STEP_DUR * 0.9, 0.10);
+    if (inBar === 7) bassNote(bar.root + 12, t, STEP_DUR * 0.7, 0.07);
+    var pl = PLUCKS[barIdx];
+    for (var j = 0; j < pl.length; j++) if (pl[j][0] === inBar) pluckNote(pl[j][1], t);
+    if (inBar === 2 || inBar === 6) clap(t);
+  }
+  function tick() {
+    if (!ctx) return;
+    if (!musicPlaying || ctx.state !== 'running') {
+      // stay parked just ahead of the clock so resume never bursts
+      nextStepTime = Math.max(nextStepTime, ctx.currentTime + 0.06);
+      return;
+    }
+    if (nextStepTime < ctx.currentTime - 0.1) nextStepTime = ctx.currentTime + 0.05;
+    while (nextStepTime < ctx.currentTime + 0.18) {
+      try { scheduleStep(step, nextStepTime); } catch (e) { /* skip a step, keep rolling */ }
+      nextStepTime += STEP_DUR;
+      step = (step + 1) % 32;
+    }
+  }
+  function startMusic() {
+    if (!ensureCtx()) return;
+    musicPlaying = true;
+    try {
+      musicBus.gain.cancelScheduledValues(ctx.currentTime);
+      musicBus.gain.setTargetAtTime(MUSIC_LEVEL, ctx.currentTime, 0.5);
+    } catch (e) {}
+    if (!schedTimer) {
+      step = 0;
+      nextStepTime = ctx.currentTime + 0.08;
+      schedTimer = setInterval(tick, 90);
+    }
+  }
+  function stopMusic() {
+    musicPlaying = false;
+    if (ctx && musicBus) {
+      try { musicBus.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.22); } catch (e) {}
+    }
+  }
+
+  /* ------------------------- sfx voices ------------------------- */
+  function blip(midi, t, peak, dur, detune) {
+    var o = ctx.createOscillator(); o.type = 'sine'; o.frequency.value = mf(midi);
+    if (detune) o.detune.value = detune;
+    var g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(peak, t + 0.006);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(sfxBus);
+    o.start(t); o.stop(t + dur + 0.05);
+  }
+  function noiseHit(t, freq, q, peak, dur, type) {
+    var src = ctx.createBufferSource(); src.buffer = noiseBuf; src.loop = true;
+    src.playbackRate.value = 0.9 + Math.random() * 0.2;
+    var f = ctx.createBiquadFilter(); f.type = type || 'bandpass'; f.frequency.value = freq; f.Q.value = q;
+    var g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(peak, t + 0.008);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    src.connect(f); f.connect(g); g.connect(sfxBus);
+    src.start(t, Math.random() * 0.5); src.stop(t + dur + 0.05);
+  }
+  function noiseSweep(t, f0, f1, q, peak, dur) {
+    var src = ctx.createBufferSource(); src.buffer = noiseBuf; src.loop = true;
+    var f = ctx.createBiquadFilter(); f.type = 'bandpass'; f.Q.value = q;
+    f.frequency.setValueAtTime(f0, t);
+    f.frequency.exponentialRampToValueAtTime(f1, t + dur * 0.8);
+    var g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(peak, t + dur * 0.3);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    src.connect(f); f.connect(g); g.connect(sfxBus);
+    src.start(t, Math.random() * 0.5); src.stop(t + dur + 0.05);
+  }
+  function sLane() {
+    if (!ensureCtx()) return;
+    // wheel swish — a short breath of noise as the board slides over
+    noiseSweep(ctx.currentTime, 800, 1900, 1.0, 0.10, 0.1);
+  }
+  function sPickup(kind) {
+    if (!ensureCtx()) return;
+    var t = ctx.currentTime;
+    // juicy pop — a sine leaping up, like biting into something boardwalk-fried
+    var o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = 'sine';
+    o.frequency.setValueAtTime(360, t);
+    o.frequency.exponentialRampToValueAtTime(760, t + 0.06);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.28, t + 0.008);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.1);
+    o.connect(g); g.connect(sfxBus);
+    o.start(t); o.stop(t + 0.12);
+    // sparkle on top — tickets ring a little brighter than fries
+    var base = kind === 'ticket' ? 91 : 88;   // G6 / E6
+    blip(base, t + 0.03, 0.06, 0.3, 0);
+    blip(base + 5, t + 0.08, 0.05, 0.34, 0);
+    if (kind === 'ticket') blip(base + 9, t + 0.13, 0.045, 0.38, 0);
+  }
+  function sBonk(streak) {
+    if (!ensureCtx()) return;
+    var t = ctx.currentTime;
+    // cartoonish bonk — a sine dropping like a coconut off a palm
+    var o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = 'sine';
+    o.frequency.setValueAtTime(430, t);
+    o.frequency.exponentialRampToValueAtTime(105, t + 0.13);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.42, t + 0.008);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.16);
+    o.connect(g); g.connect(sfxBus);
+    o.start(t); o.stop(t + 0.18);
+    // skates clatter — a few bright ticks scattering across the planks
+    for (var i = 0; i < 3; i++) {
+      noiseHit(t + 0.02 + i * 0.045, 2100 + Math.random() * 700, 1.4, 0.09, 0.045, 'bandpass');
+    }
+    // streak milestone: a rising arpeggio that climbs as the streak grows
+    if (streak >= 2) {
+      var base = 76 + Math.min(8, (streak - 2) * 2);  // E6 and up
+      var steps = [0, 4, 7, 12];
+      for (var j = 0; j < steps.length; j++) blip(base + steps[j], t + 0.05 + j * 0.045, 0.075, 0.3, 0);
+    }
+  }
+  function sNearMiss() {
+    if (!ensureCtx()) return;
+    // quick whoosh — trouble sliding past an ear
+    noiseSweep(ctx.currentTime, 500, 2600, 1.3, 0.13, 0.15);
+  }
+  function sTrick(pts) {
+    if (!ensureCtx()) return;
+    var t = ctx.currentTime;
+    // the board back on the planks — a soft wooden tap + a wheel thump
+    noiseHit(t, 850, 0.8, 0.16, 0.06, 'lowpass');
+    var o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = 'sine';
+    o.frequency.setValueAtTime(175, t);
+    o.frequency.exponentialRampToValueAtTime(85, t + 0.08);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.2, t + 0.008);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.1);
+    o.connect(g); g.connect(sfxBus);
+    o.start(t); o.stop(t + 0.12);
+    // a scoring landing gets a tiny rising flourish
+    if (pts > 0) {
+      blip(81, t + 0.04, 0.06, 0.25, 0);
+      blip(88, t + 0.09, 0.05, 0.3, 0);
+    }
+  }
+  function stingNote(midi, t) {
+    var o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = 'triangle'; o.frequency.value = mf(midi);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.16, t + 0.03);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.55);
+    o.connect(g); g.connect(sfxBus);
+    o.start(t); o.stop(t + 0.6);
+  }
+  function sGameOver() {
+    stopMusic();
+    if (!ensureCtx()) return;
+    var t = ctx.currentTime + 0.03;
+    // a short, soft slide-whistle descent — a wipeout, kept tasteful
+    var o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = 'sine';
+    o.frequency.setValueAtTime(840, t);
+    o.frequency.exponentialRampToValueAtTime(520, t + 0.16);
+    o.frequency.exponentialRampToValueAtTime(300, t + 0.4);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.09, t + 0.03);
+    g.gain.setValueAtTime(0.09, t + 0.3);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.44);
+    o.connect(g); g.connect(sfxBus);
+    o.start(t); o.stop(t + 0.48);
+    // two-note closer in key — A4 down to D4, "that's the run"
+    stingNote(69, t + 0.38);
+    stingNote(62, t + 0.68);
+  }
+  function sClick() {
+    if (!ensureCtx()) return;
+    blip(79, ctx.currentTime, 0.06, 0.04, 0);  // G5 tick
+  }
+
+  /* ------------------------- mute: button + M key ------------------------- */
+  var muteBtn = null;
+  function paintBtn() { if (muteBtn) muteBtn.textContent = muted ? '🔇' : '🔊'; }
+  function setMuted(m) {
+    muted = !!m;
+    try { localStorage.setItem(MUTE_KEY, muted ? '1' : '0'); } catch (e) {}
+    if (ctx && master) {
+      try { master.gain.setTargetAtTime(muted ? 0 : 0.9, ctx.currentTime, 0.03); } catch (e) {}
+    }
+    paintBtn();
+  }
+  function toggleMute() {
+    setMuted(!muted);
+    if (!muted) sClick();  // a little tick to confirm the sound is back
+  }
+  try {
+    var wrap = document.getElementById('wrap');
+    if (wrap) {
+      if (!wrap.style.position) wrap.style.position = 'relative';
+      muteBtn = document.createElement('button');
+      muteBtn.type = 'button';
+      muteBtn.title = 'Toggle sound (M)';
+      muteBtn.setAttribute('aria-label', 'Toggle sound');
+      muteBtn.setAttribute('style', 'position:absolute;right:10px;bottom:10px;z-index:60;width:42px;height:42px;border-radius:50%;border:1px solid #3d3d5c;background:rgba(20,20,31,.88);font-size:19px;line-height:1;cursor:pointer;color:#fff;padding:0;');
+      muteBtn.addEventListener('click', function (ev) {
+        if (ev && ev.stopPropagation) ev.stopPropagation();
+        toggleMute();
+      });
+      wrap.appendChild(muteBtn);
+      paintBtn();
+    }
+  } catch (e) { /* no button, no problem */ }
+  try {
+    window.addEventListener('keydown', function (ev) {
+      if (!ev || ev.code !== 'KeyM') return;
+      var tg = ev.target;
+      if (tg && (tg.tagName === 'INPUT' || tg.tagName === 'TEXTAREA')) return;
+      toggleMute();
+    });
+  } catch (e) { /* M key is a bonus, not a dependency */ }
+  // keep the loop in the room: hush everything while the tab is hidden
+  try {
+    document.addEventListener('visibilitychange', function () {
+      try {
+        if (!ctx) return;
+        if (document.hidden) { if (ctx.state === 'running') ctx.suspend(); }
+        else if (started && ctx.state === 'suspended') ctx.resume();
+      } catch (e) {}
+    });
+  } catch (e) { /* visibility handling is a bonus too */ }
+
+  return {
+    start: function () { try { startMusic(); } catch (e) {} },
+    stop: function () { try { stopMusic(); } catch (e) {} },
+    gameOver: function () { try { sGameOver(); } catch (e) {} },
+    lane: function () { try { sLane(); } catch (e) {} },
+    pickup: function (kind) { try { sPickup(kind); } catch (e) {} },
+    bonk: function (streak) { try { sBonk(streak); } catch (e) {} },
+    nearMiss: function () { try { sNearMiss(); } catch (e) {} },
+    trick: function (pts) { try { sTrick(pts); } catch (e) {} },
+    click: function () { try { sClick(); } catch (e) {} }
+  };
+})();
+
 if (best > 0) hubWrite(best, best.toLocaleString('en-US') + ' pts', 0); // seed the hub with any existing best
 
 function resetGame() {
@@ -436,6 +830,7 @@ function resetGame() {
   document.getElementById('pauseBtn').textContent = '⏸ Pause';
   setMsg('Beautiful day on the boards, Kevin. Mind the tourists — and watch the tram car!');
   updateHUD();
+  AU.start();
 }
 
 function distFt() { return distPx / PX_PER_FT; }
@@ -526,6 +921,7 @@ function knockDownBooter(b) {
     addFloater(BOOTER_TAUNTS[Math.floor(Math.random() * BOOTER_TAUNTS.length)] + ' +' + pts, b.x, laneCenter(b.lane) - 38, '#ff9f43');
   }
   if (bootersDown === 1) setMsg('🛼 Fruit booter down! Four little wheels in a row were a mistake. +' + pts);
+  AU.bonk(booterStreak);
 }
 
 // ---------- Skater ----------
@@ -535,6 +931,7 @@ function moveLane(dir) {
   if (nl !== skater.lane) {
     skater.lane = nl;
     puff(skater.x - 10, skater.y + 18, 3);
+    AU.lane();
   }
 }
 
@@ -600,6 +997,7 @@ function die(cause) {
   skater.dead = true;
   shake = 7;
   puff(skater.x, skater.y, 14);
+  AU.gameOver();
   if (score > best) {
     best = score;
     localStorage.setItem('skating_wildwood_best', String(best));
@@ -665,6 +1063,7 @@ function update(dt) {
       if (done === 'kick') { score += TRICKS.kick.pts; addFloater('KICKFLIP! +' + TRICKS.kick.pts, skater.x + 26, skater.y - 36, '#f5c542'); }
       else if (done === 'tre') { score += TRICKS.tre.pts; addFloater('360 FLIP! +' + TRICKS.tre.pts, skater.x + 26, skater.y - 36, '#ff9f43'); shake = Math.max(shake, 2); }
       else if (done === 'fs') { score += TRICKS.fs.pts; addFloater('FRONTSIDE FLIP! +' + TRICKS.fs.pts, skater.x + 26, skater.y - 36, '#ff6b9d'); shake = Math.max(shake, 2.5); skater.switchT = 0.9; }
+      AU.trick(TRICKS[done].pts);
     }
   }
   // A little wheel-dust while rolling
@@ -710,6 +1109,7 @@ function update(dt) {
       if (dMin === 1) {
         score += NEAR_MISS_PTS;
         addFloater('CLOSE ONE! +' + NEAR_MISS_PTS, skater.x + 30, skater.y - 34, '#7ac74f');
+        AU.nearMiss();
       }
     }
   }
@@ -730,6 +1130,7 @@ function update(dt) {
       score += pts;
       sparkle(p.x, laneCenter(p.lane));
       addFloater('+' + pts + ' ' + PICKUPS[p.kind].emoji, p.x, laneCenter(p.lane) - 20, '#f5c542');
+      AU.pickup(p.kind);
     }
   }
   pickups = pickups.filter(p => !p.taken && p.x > -40);
@@ -1409,10 +1810,11 @@ function togglePause() {
   if (gameState !== 'playing') return;
   paused = !paused;
   hubFlush();
+  if (paused) AU.stop(); else AU.start();
   document.getElementById('pauseBtn').textContent = paused ? '▶ Resume' : '⏸ Pause';
   setMsg(paused ? 'Paused. The tram car waits for no one. Except now.' : 'Rolling again!');
 }
-document.getElementById('pauseBtn').onclick = togglePause;
+document.getElementById('pauseBtn').onclick = function () { AU.click(); togglePause(); };
 
 function startFromMenu() {
   document.getElementById('startScreen').classList.add('hidden');
@@ -1424,8 +1826,8 @@ function restart() {
   resetGame();
   trkPlay();
 }
-document.getElementById('startBtn').onclick = startFromMenu;
-document.getElementById('againBtn').onclick = restart;
+document.getElementById('startBtn').onclick = function () { AU.click(); startFromMenu(); };
+document.getElementById('againBtn').onclick = function () { AU.click(); restart(); };
 if (best > 0) {
   document.getElementById('bestLine').textContent = 'Your best score so far: ' + best + '.';
 }
@@ -1458,7 +1860,7 @@ if (typeof module !== 'undefined' && module.exports) {
     TRAM_WARN_S, OBSTACLES, PICKUPS,
     resetGame, update, moveLane, spawnObstacle, spawnPickup, spawnRandom, spawnBooter, startTrick, jumpHeight, TRICKS,
     startTramWarning, skaterHitbox, obstacleHitbox, obstacleLanes, laneCenter,
-    rectsOverlap, distFt,
+    rectsOverlap, distFt, AU,
     get state() {
       return { gameState, paused, skater, obstacles, pickups, booters, bootersDown, booterStreak, score, speed, distPx, piersPassed, pendingTram, banner, best };
     }

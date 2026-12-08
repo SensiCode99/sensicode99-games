@@ -1,0 +1,1499 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>The Dunes — a SENSICODE99 game</title>
+<link rel="icon" type="image/x-icon" href="favicon.ico">
+<link rel="icon" type="image/png" sizes="64x64" href="favicon.png">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<link rel="canonical" href="https://games.sensicode99.com/the-dunes/">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "VideoGame",
+  "name": "The Dunes",
+  "url": "https://games.sensicode99.com/the-dunes/",
+  "description": "The Dunes: a free browser barbacking game. You're the barback at an illegal bar hidden in the beach dunes — haul kegs, swap the giant trash cans, run ice, and mind the cop drinking at the bar. No downloads, no sign-ups.",
+  "genre": "Barbacking",
+  "gamePlatform": "Web browser",
+  "applicationCategory": "Game",
+  "operatingSystem": "Any (web browser)",
+  "image": "https://games.sensicode99.com/the-dunes/og.png",
+  "author": {
+    "@type": "Person",
+    "name": "Richard Ceglarski"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "SENSICODE99",
+    "url": "https://sensicode99.com/"
+  },
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD",
+    "availability": "https://schema.org/InStock"
+  }
+}
+</script>
+
+<!-- Open Graph / Twitter Card -->
+<meta property="og:type" content="website">
+<meta property="og:title" content="The Dunes">
+<meta property="og:description" content="Barback for an illegal beach bar: haul kegs, swap the trash cans, run the ice — and freeze when the cop looks up from his drink.">
+<meta property="og:url" content="https://games.sensicode99.com/the-dunes/">
+<meta property="og:image" content="https://games.sensicode99.com/the-dunes/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="The Dunes">
+<meta name="twitter:description" content="Barback for an illegal beach bar: haul kegs, swap the trash cans, run the ice — and freeze when the cop looks up from his drink.">
+<meta name="twitter:image" content="https://games.sensicode99.com/the-dunes/og.png">
+<meta name="description" content="The Dunes: a free browser barbacking game. Haul kegs to the taps, swap the giant trash cans, run ice before it melts, and don't get caught moving contraband when the cop glances around. No downloads, no sign-ups.">
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; background: #070a12; color: #e8edf5;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    display: flex; flex-direction: column; align-items: center;
+    padding: 18px 12px 28px;
+    background-image: radial-gradient(1100px 500px at 50% -8%, rgba(110,168,255,.12), transparent 60%),
+                      radial-gradient(900px 480px at 85% 0%, rgba(255,180,84,.10), transparent 55%);
+  }
+  header.top { text-align: center; margin-bottom: 10px; }
+  header.top h1 { margin: 0; font-size: 26px; letter-spacing: 3px; font-weight: 900; }
+  header.top h1 .neon { color: #ffcf5c; text-shadow: 0 0 16px rgba(255,180,84,.85); }
+  header.top p { margin: 4px 0 0; color: #9fb0c7; font-size: 13.5px; }
+  header.top a { color: #6ea8ff; }
+  #wrap { width: min(96vw, 980px); }
+  /* ---------- HUD ---------- */
+  #hud {
+    display: flex; flex-wrap: wrap; gap: 8px; align-items: stretch;
+    background: #12182b; border: 1px solid #26334d; border-radius: 12px;
+    padding: 8px; margin-bottom: 8px;
+  }
+  .stat {
+    background: #0b0f17; border: 1px solid #26334d; border-radius: 8px;
+    padding: 5px 10px; font-size: 12.5px; min-width: 92px; text-align: center; flex: 1; color: #9fb0c7;
+  }
+  .stat b { display: block; font-size: 16px; color: #fff; margin-top: 1px; }
+  .hbtn {
+    background: #232c47; color: #e8edf5; border: 1px solid #3a4a75; border-radius: 8px;
+    font: inherit; font-size: 13px; font-weight: 700; padding: 6px 14px; cursor: pointer;
+  }
+  .hbtn:hover { background: #2d3a5f; }
+  /* ---------- Stage ---------- */
+  #gameBox { position: relative; }
+  canvas {
+    display: block; width: 100%; height: auto; border-radius: 16px;
+    border: 1px solid #26334d; background: #0b0f17;
+    box-shadow: 0 24px 60px rgba(0,0,0,.55);
+    touch-action: none; cursor: pointer;
+    -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none;
+  }
+  #actionBtn {
+    position: absolute; right: 64px; bottom: 12px; z-index: 55;
+    min-width: 108px; height: 56px; border-radius: 999px;
+    background: #ff9f43; color: #231303; border: 2px solid #ffd9a0;
+    font: inherit; font-size: 16px; font-weight: 900; letter-spacing: .06em;
+    cursor: pointer; box-shadow: 0 8px 22px rgba(0,0,0,.45);
+    -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none;
+  }
+  #actionBtn:active { background: #ffb35c; }
+  /* ---------- Overlays (compact, scrollable, never bury the button) ---------- */
+  .overlay {
+    position: absolute; inset: 0; z-index: 5; overflow-y: auto;
+    background: rgba(7,10,18,.88); border-radius: 16px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center; padding: 20px 18px;
+  }
+  .overlay h2 { font-size: 32px; margin: 0 0 8px; color: #ffcf5c; text-shadow: 0 0 16px rgba(255,180,84,.55); letter-spacing: 1px; }
+  .overlay p { font-size: 14.5px; line-height: 1.55; max-width: 560px; margin: 0 0 8px; color: #dbe4f2; }
+  .overlay .howto {
+    text-align: left; font-size: 13.5px; line-height: 1.65; color: #c6d2e6;
+    background: rgba(255,255,255,.05); border: 1px solid #26334d; border-radius: 10px;
+    padding: 10px 16px; margin: 6px 0 14px; max-width: 620px;
+  }
+  .bigbtn {
+    background: #7c5cff; color: #fff; border: 2px solid #a68dff; border-radius: 12px;
+    font: inherit; font-size: 18px; font-weight: 800; letter-spacing: 1px;
+    padding: 13px 34px; cursor: pointer; flex: none;
+  }
+  .bigbtn:hover { background: #8f71ff; }
+  .bestline { margin-top: 12px; font-size: 13px; color: #ffd94d; min-height: 16px; }
+  .hidden { display: none !important; }
+  #msg { min-height: 22px; font-size: 14.5px; font-weight: 800; color: #ffd94d; margin-top: 10px; text-align: center; }
+  .hint { text-align: center; color: #5f7089; font-size: 12.5px; margin-top: 6px; line-height: 1.6; }
+  footer { margin-top: 12px; color: #5f7089; font-size: 12.5px; text-align: center; }
+  footer a { color: #9fb0c7; }
+  @media (max-width: 560px) {
+    header.top h1 { font-size: 21px; }
+    .overlay { padding: 14px 12px; justify-content: flex-start; }
+    .overlay h2 { font-size: 23px; }
+    .overlay p { font-size: 13px; }
+    .overlay .howto { font-size: 12px; padding: 8px 12px; }
+    .bigbtn { font-size: 16px; padding: 12px 26px; }
+    .stat { min-width: 70px; font-size: 11px; padding: 4px 6px; }
+    .stat b { font-size: 14px; }
+    #actionBtn { min-width: 92px; height: 50px; font-size: 14px; right: 60px; bottom: 10px; }
+  }
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>THE <span class="neon">DUNES</span></h1>
+  <p>A <a href="https://sensicode99.com">SENSICODE99</a> game · barback for the most illegal bar on the beach</p>
+</header>
+
+<div id="wrap">
+  <div id="hud">
+    <div class="stat">Score<b id="scoreTxt">0</b></div>
+    <div class="stat">Shift<b id="timeTxt">3:00</b></div>
+    <div class="stat">Strikes<b id="strikesTxt">—</b></div>
+    <div class="stat">Best<b id="bestTxt">–</b></div>
+    <button class="hbtn" id="pauseBtn">⏸ Pause</button>
+  </div>
+
+  <div id="gameBox">
+    <canvas id="game" width="960" height="540" aria-label="The Dunes barbacking game"></canvas>
+    <button id="actionBtn" type="button">🤲 ACTION</button>
+
+    <div class="overlay" id="startScreen">
+      <h2>🏖️ THE DUNES</h2>
+      <p>Somewhere past the last lifeguard stand there's a bar that doesn't exist.
+         You're the barback. The whole job: <b>keep it stocked, keep it clean,
+         keep it quiet.</b> Haul the kegs, swap the cans, run the ice. That's it.
+         That's the job.</p>
+      <div class="howto">
+        🏃 <b>Move:</b> <b>Arrow keys</b> or <b>WASD</b>. <b>SPACE</b> picks up / drops off.<br>
+        📱 <b>Mobile:</b> <b>drag</b> to move, tap the big <b>🤲 ACTION</b> button.<br>
+        🛢️ <b>Kegs:</b> grab one at the drop (left), haul it to a tap at the bar. Half barrels <b>+50</b> (heavy, slow), sixtels <b>+25</b> (light, quick). A tap sitting empty too long = <b>strike</b>.<br>
+        🗑️ <b>Trash:</b> the giant cans fill up. Haul a full one to the dump (bottom-left), bring it back empty. <b>+30</b> a swap. Overflowing too long = <b>strike</b>.<br>
+        🧊 <b>Ice:</b> when the bar calls for ice, grab the bucket, fill it at the ice chest, run it back before the timer dies. <b>+40</b> plus a speed bonus. Late is just shame, no strike.<br>
+        👮 <b>The cop:</b> he's a regular. When he 👀 looks around, <b>freeze</b> if you're carrying a keg. He tips in donuts. 🍩<br>
+        ⚠️ <b>3 strikes</b> and the bar gets shut down… by thirst. One shift = 3 minutes.
+      </div>
+      <button class="bigbtn" id="startBtn">START THE SHIFT</button>
+      <p class="bestline" id="bestLine"></p>
+    </div>
+
+    <div class="overlay hidden" id="endScreen">
+      <h2 id="endTitle">🌅 SHIFT OVER</h2>
+      <p id="endText"></p>
+      <button class="bigbtn" id="againBtn">WORK ANOTHER SHIFT</button>
+      <p class="bestline" id="endBestLine"></p>
+    </div>
+
+    <div class="overlay hidden" id="pauseScreen">
+      <h2>⏸ PAUSED</h2>
+      <p>Hiding behind a dune…</p>
+      <button class="bigbtn" id="resumeBtn">RESUME</button>
+    </div>
+  </div>
+
+  <div id="msg"></div>
+  <p class="hint">Arrows / WASD move · SPACE or 🤲 ACTION picks up &amp; drops off · drag on touch screens · P pauses · M mutes</p>
+</div>
+
+<footer>
+  Free in your browser · no downloads · <a href="https://games.sensicode99.com">More SENSICODE99 games</a>
+</footer>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ============================== stats ============================== */
+  var STATS_KEY = 'sensicode99_game_stats';
+  var GAME_ID = 'the-dunes';
+  function loadStats() {
+    try { return JSON.parse(localStorage.getItem(STATS_KEY) || '{}') || {}; }
+    catch (e) { return {}; }
+  }
+  function saveStats(patch) {
+    try {
+      var all = loadStats();
+      var s = all[GAME_ID] || { plays: 0, best: 0, bestLabel: '', seconds: 0, lastPlayed: '' };
+      patch(s);
+      all[GAME_ID] = s;
+      localStorage.setItem(STATS_KEY, JSON.stringify(all));
+    } catch (e) { /* private mode */ }
+  }
+
+  /* ============ SENSICODE99 global tracker (fire-and-forget) ============
+     Anonymous play/time reporting + the Top-10 leaderboard initials flow.
+     A dead or blocked tracker changes nothing: every call is wrapped. */
+  var TRACKER_URL = 'https://sensicode99-stats.sensimillhai.workers.dev';
+  var TRK_ID = 'the-dunes';
+  var trkPending = 0;   /* seconds of play not yet reported */
+  var trkRunWave = 0;   /* mount-fund-defense only: highest wave cleared this run */
+  function trkSend(payload) {
+    try {
+      var body = JSON.stringify(payload);
+      if (navigator.sendBeacon) {
+        navigator.sendBeacon(TRACKER_URL + '/report', new Blob([body], { type: 'text/plain' }));
+      } else if (window.fetch) {
+        fetch(TRACKER_URL + '/report', { method: 'POST', body: body, keepalive: true, headers: { 'Content-Type': 'text/plain' } }).then(function () {}, function () {});
+      }
+    } catch (e) { /* tracker is optional — the game plays on */ }
+  }
+  function trkPlay() { trkSend({ game: TRK_ID, play: 1, seconds: 0 }); }
+  function trkTick(add) {
+    if (!(add > 0)) return;
+    trkPending += add;
+    if (trkPending >= 30) {
+      var chunk = Math.floor(trkPending / 30) * 30;
+      trkPending -= chunk;
+      trkSend({ game: TRK_ID, seconds: chunk });
+    }
+  }
+  function trkFlush() {
+    var whole = Math.floor(trkPending);
+    if (whole > 0) { trkPending -= whole; trkSend({ game: TRK_ID, seconds: whole }); }
+  }
+  if (window.addEventListener) window.addEventListener('pagehide', trkFlush);
+  function trkGameOver(score, label) {
+    trkFlush();
+    trkSend({ game: TRK_ID, seconds: 0, score: score, bestLabel: label });
+    trkBoardPrompt(score, label);
+  }
+  function trkFetchStats(cb) {
+    var done = false;
+    function finish(data) { if (!done) { done = true; cb(data); } }
+    try {
+      if (!window.fetch) { finish(null); return; }
+      setTimeout(function () { finish(null); }, 3000);
+      fetch(TRACKER_URL + '/stats', { cache: 'no-store' }).then(function (r) {
+        if (!r.ok) throw new Error('stats');
+        return r.json();
+      }).then(function (data) { finish(data); }).catch(function () { finish(null); });
+    } catch (e) { finish(null); }
+  }
+  function trkBoardPrompt(score, label) {
+    try {
+      if (!(score > 0)) return;
+      trkFetchStats(function (data) {
+        if (!data || !data.boards) return;
+        var board = data.boards[TRK_ID] || [];
+        var qualifies = board.length < 10 || score > board[board.length - 1].score;
+        if (qualifies) trkShowInitials(score, label);
+      });
+    } catch (e) { /* silent */ }
+  }
+    function trkClaimName(name) {
+    /* Members club: if this device plays under `name` but has no member
+       number yet, claim it (or fetch the number) — fire-and-forget. A taken
+       name or a dead tracker is ignored silently; the claim surfaces on the
+       hub / leaderboards pages handle the messaging. */
+    try {
+      var user = '', no = '';
+      try { user = localStorage.getItem('sensicode99_username') || ''; } catch (e) {}
+      try { no = localStorage.getItem('sensicode99_member_no') || ''; } catch (e) {}
+      if (no) return;
+      if (user && user !== name) return;
+      if (!window.fetch) return;
+      fetch(TRACKER_URL + '/register', { method: 'POST', body: JSON.stringify({ name: name }), headers: { 'Content-Type': 'text/plain' } })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (res) {
+          if (res && res.ok) {
+            try {
+              if (!user) localStorage.setItem('sensicode99_username', res.name || name);
+              if (typeof res.memberNo === 'number') localStorage.setItem('sensicode99_member_no', String(res.memberNo));
+            } catch (e) {}
+          }
+        })
+        .catch(function () { /* silent */ });
+    } catch (e) { /* silent */ }
+  }
+  function trkShowInitials(score, label) {
+    try {
+      if (document.getElementById('trkOverlay')) return;
+      var last = '';
+      try { last = localStorage.getItem('sensicode99_username') || localStorage.getItem(TRK_ID + '_initials') || ''; } catch (e) {}
+      var ov = document.createElement('div');
+      ov.id = 'trkOverlay';
+      ov.setAttribute('style', 'position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:9999;background:#0d1420;border:2px solid #ffd94d;border-radius:12px;padding:14px 16px;color:#e8edf5;font-family:ui-monospace,Menlo,Consolas,monospace;text-align:center;box-shadow:0 10px 34px rgba(0,0,0,.55);max-width:92vw;');
+      var head = document.createElement('div');
+      head.textContent = '🏆 TOP 10 — ENTER YOUR NAME';
+      head.setAttribute('style', 'font-size:15px;letter-spacing:.12em;margin-bottom:8px;');
+      ov.appendChild(head);
+      var row = document.createElement('div');
+      var input = document.createElement('input');
+      input.type = 'text';
+      input.maxLength = 10;
+      input.placeholder = 'YOUR NAME';
+      input.value = last;
+      input.setAttribute('style', 'width:230px;font-size:22px;text-align:center;letter-spacing:.18em;text-transform:uppercase;font-family:inherit;background:#131a28;color:#ffd94d;border:1px solid #26334d;border-radius:8px;padding:6px 4px 6px 10px;');
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.textContent = 'SAVE';
+      btn.setAttribute('style', 'margin-left:10px;font-size:16px;font-family:inherit;letter-spacing:.1em;background:#ffd94d;color:#0d1420;border:0;border-radius:8px;padding:9px 16px;cursor:pointer;font-weight:700;');
+      var close = document.createElement('button');
+      close.type = 'button';
+      close.textContent = '✕';
+      close.setAttribute('style', 'margin-left:8px;font-size:14px;background:transparent;color:#9fb0c7;border:0;cursor:pointer;');
+      close.onclick = function () { if (ov.parentNode) ov.parentNode.removeChild(ov); };
+      btn.onclick = function () {
+        btn.disabled = true;
+        var name = (input.value || '').toUpperCase().replace(/[^A-Z0-9_-]/g, '').slice(0, 10) || 'ACE';
+        try { localStorage.setItem(TRK_ID + '_initials', name); } catch (e) {}
+        trkClaimName(name);
+        function finish(msg) {
+          ov.innerHTML = '';
+          var line = document.createElement('div');
+          line.textContent = msg;
+          line.setAttribute('style', 'font-size:16px;letter-spacing:.08em;');
+          ov.appendChild(line);
+          setTimeout(function () { if (ov.parentNode) ov.parentNode.removeChild(ov); }, 4200);
+        }
+        try {
+          fetch(TRACKER_URL + '/report', { method: 'POST', body: JSON.stringify({ game: TRK_ID, board: { name: name, score: score, label: label } }), headers: { 'Content-Type': 'text/plain' } })
+            .then(function (r) { if (!r.ok) throw new Error('post'); return r.json(); })
+            .then(function (res) {
+              if (res && typeof res.rank === 'number' && res.rank > 0) finish('🏆 #' + res.rank + ' on the board!');
+              else if (res && res.rank === -1) finish("So close — didn't crack the Top 10");
+              else if (ov.parentNode) ov.parentNode.removeChild(ov);
+            })
+            .catch(function () { if (ov.parentNode) ov.parentNode.removeChild(ov); });
+        } catch (e) { if (ov.parentNode) ov.parentNode.removeChild(ov); }
+      };
+      row.appendChild(input);
+      row.appendChild(btn);
+      row.appendChild(close);
+      ov.appendChild(row);
+      document.body.appendChild(ov);
+      try { input.focus(); input.select(); } catch (e) {}
+    } catch (e) { /* silent */ }
+  }
+  function fmt(n) { return n.toLocaleString('en-US'); }
+
+  /* ==== AUDIO =============================================================
+     The Dunes music + SFX: the family engine (Flair! -> Last Call ->
+     On The Floor -> here), re-skinned as a beachy work groove — 100%
+     synthesized WebAudio, no audio files. 92 BPM in A major
+     (A–E–F#m–D), a plucked offbeat that sounds like somebody strumming
+     along on a ukulele, a round work-boot bass, and a light shaker so
+     the hauling feels like hauling. The effects are the job itself:
+     keg clunks and thunks, trash-lid clangs, rattling ice, a cash
+     register that absolutely should not exist at an illegal bar, and
+     one very chill cop. Same rules as the other games: the context is
+     only created on a user gesture, and every entry point is wrapped —
+     if audio is blocked, missing, or broken, the game plays exactly
+     as it did without it. */
+  var AU = (function () {
+    var MUTE_KEY = 'thedunes_muted';
+    var ctx = null;        // AudioContext (lazy — first user gesture only)
+    var master = null;     // master gain -> compressor -> destination
+    var musicBus = null;   // groove gain (faded in/out with the shift)
+    var sfxBus = null;     // effects gain
+    var padFilter = null;  // shared lowpass for the chord pad
+    var bassFilter = null; // shared lowpass for the bass line
+    var noiseBuf = null;   // shared 1s white-noise buffer
+    var started = false;   // context successfully created at least once
+    var musicPlaying = false;
+    var schedTimer = null;
+    var step = 0;          // 8th-note position in the 32-step (4-bar) loop
+    var nextStepTime = 0;
+    var muted = false;
+    try { muted = localStorage.getItem(MUTE_KEY) === '1'; } catch (e) { /* private mode */ }
+
+    var BPM = 92;
+    var STEP_DUR = 60 / BPM / 2;   // one 8th note ≈ 0.326s
+    var MUSIC_LEVEL = 0.8;         // music bus level while the shift runs
+    // One chord per bar: A — E — F#m — D (I–V–vi–IV in A major).
+    // pad = sunny voicing (MIDI); walk = the four quarter-note bass
+    // pitches for the bar — roots, fifths and the odd third, kept low
+    // and round like somebody thumping a cooler lid in time.
+    var BARS = [
+      { pad: [57, 61, 64, 69], walk: [45, 52, 49, 52] },  // A    — A2 E3 C#3 E3
+      { pad: [56, 59, 64, 68], walk: [40, 47, 44, 47] },  // E    — E2 B2 G#2 B2
+      { pad: [54, 57, 61, 66], walk: [42, 49, 45, 49] },  // F#m  — F#2 C#3 A2 C#3
+      { pad: [54, 57, 62, 66], walk: [38, 45, 50, 45] }   // D    — D2 A2 D3 A2
+    ];
+    function mf(m) { return 440 * Math.pow(2, (m - 69) / 12); }
+
+    function ensureCtx() {
+      if (ctx) {
+        if (ctx.state === 'suspended') { try { ctx.resume(); } catch (e) {} }
+        return true;
+      }
+      try {
+        var AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return false;
+        ctx = new AC();
+        var comp = ctx.createDynamicsCompressor();
+        comp.threshold.value = -16; comp.knee.value = 18; comp.ratio.value = 5;
+        comp.attack.value = 0.004; comp.release.value = 0.24;
+        comp.connect(ctx.destination);
+        master = ctx.createGain();
+        master.gain.value = muted ? 0 : 0.9;
+        master.connect(comp);
+        musicBus = ctx.createGain(); musicBus.gain.value = 0.0001; musicBus.connect(master);
+        sfxBus = ctx.createGain(); sfxBus.gain.value = 0.9; sfxBus.connect(master);
+        padFilter = ctx.createBiquadFilter(); padFilter.type = 'lowpass';
+        padFilter.frequency.value = 1050; padFilter.Q.value = 0.4; padFilter.connect(musicBus);
+        bassFilter = ctx.createBiquadFilter(); bassFilter.type = 'lowpass';
+        bassFilter.frequency.value = 380; bassFilter.Q.value = 0.4; bassFilter.connect(musicBus);
+        noiseBuf = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
+        var d = noiseBuf.getChannelData(0);
+        for (var i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+        started = true;
+        return true;
+      } catch (e) { ctx = null; return false; }
+    }
+
+    /* ------------------------- music voices ------------------------- */
+    function padNote(midi, t, dur) {
+      var g = ctx.createGain();
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(0.04, t + 0.7);
+      g.gain.setValueAtTime(0.04, t + Math.max(0.7, dur - 0.7));
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur + 0.45);
+      var o1 = ctx.createOscillator(); o1.type = 'triangle'; o1.frequency.value = mf(midi);
+      var o2 = ctx.createOscillator(); o2.type = 'sine'; o2.frequency.value = mf(midi); o2.detune.value = 5;
+      var g2 = ctx.createGain(); g2.gain.value = 0.5;
+      o1.connect(g); o2.connect(g2); g2.connect(g);
+      g.connect(padFilter);
+      o1.start(t); o2.start(t);
+      o1.stop(t + dur + 0.5); o2.stop(t + dur + 0.5);
+    }
+    function bassNote(midi, t, dur, peak) {
+      var g = ctx.createGain();
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(peak, t + 0.014);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      var o = ctx.createOscillator(); o.type = 'sine'; o.frequency.value = mf(midi);
+      var o2 = ctx.createOscillator(); o2.type = 'triangle'; o2.frequency.value = mf(midi);
+      var g2 = ctx.createGain(); g2.gain.value = 0.35;
+      o.connect(g); o2.connect(g2); g2.connect(g);
+      g.connect(bassFilter);
+      o.start(t); o2.start(t);
+      o.stop(t + dur + 0.05); o2.stop(t + dur + 0.05);
+    }
+    // the ukulele-ish pluck — the bar's top two chord tones, strummed
+    // short on the offbeats so the groove bounces instead of marching
+    function pluck(notes, t) {
+      for (var i = notes.length - 2; i < notes.length; i++) {
+        var o = ctx.createOscillator(); o.type = 'triangle'; o.frequency.value = mf(notes[i] + 12);
+        var g = ctx.createGain();
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.exponentialRampToValueAtTime(0.034, t + 0.006);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + 0.14);
+        o.connect(g); g.connect(padFilter);
+        o.start(t); o.stop(t + 0.18);
+      }
+    }
+    // the shaker — a breath of noise on every 8th, louder on the beats,
+    // like dry sand in a maraca someone found in the dunes
+    function shaker(t, peak, dur) {
+      var src = ctx.createBufferSource(); src.buffer = noiseBuf; src.loop = true;
+      var f = ctx.createBiquadFilter(); f.type = 'highpass'; f.frequency.value = 6800;
+      var g = ctx.createGain();
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(peak, t + 0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      src.connect(f); f.connect(g); g.connect(musicBus);
+      src.start(t, Math.random() * 0.5); src.stop(t + dur + 0.03);
+    }
+
+    /* ------------------------- music scheduler ------------------------- */
+    function scheduleStep(s, t) {
+      var bar = BARS[Math.floor(s / 8) % 4];
+      var inBar = s % 8;
+      if (inBar === 0) {
+        for (var i = 0; i < bar.pad.length; i++) padNote(bar.pad[i], t, STEP_DUR * 8);
+      }
+      if (inBar % 2 === 0) bassNote(bar.walk[inBar / 2], t, STEP_DUR * 1.8, inBar === 0 ? 0.15 : 0.12);
+      shaker(t, inBar % 2 === 0 ? 0.016 : 0.009, 0.07);
+      if (inBar % 2 === 1) pluck(bar.pad, t);
+    }
+    function tick() {
+      if (!ctx) return;
+      if (!musicPlaying || ctx.state !== 'running') {
+        // stay parked just ahead of the clock so resume never bursts
+        nextStepTime = Math.max(nextStepTime, ctx.currentTime + 0.06);
+        return;
+      }
+      if (nextStepTime < ctx.currentTime - 0.1) nextStepTime = ctx.currentTime + 0.05;
+      while (nextStepTime < ctx.currentTime + 0.18) {
+        try { scheduleStep(step, nextStepTime); } catch (e) { /* skip a step, keep hauling */ }
+        nextStepTime += STEP_DUR;
+        step = (step + 1) % 32;
+      }
+    }
+    function startMusic() {
+      if (!ensureCtx()) return;
+      musicPlaying = true;
+      try {
+        musicBus.gain.cancelScheduledValues(ctx.currentTime);
+        musicBus.gain.setTargetAtTime(MUSIC_LEVEL, ctx.currentTime, 0.5);
+      } catch (e) {}
+      if (!schedTimer) {
+        step = 0;
+        nextStepTime = ctx.currentTime + 0.08;
+        schedTimer = setInterval(tick, 90);
+      }
+    }
+    function stopMusic() {
+      musicPlaying = false;
+      if (ctx && musicBus) {
+        try { musicBus.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.22); } catch (e) {}
+      }
+    }
+
+    /* ------------------------- sfx voices ------------------------- */
+    function blip(midi, t, peak, dur, detune) {
+      var o = ctx.createOscillator(); o.type = 'sine'; o.frequency.value = mf(midi);
+      if (detune) o.detune.value = detune;
+      var g = ctx.createGain();
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(peak, t + 0.006);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.connect(g); g.connect(sfxBus);
+      o.start(t); o.stop(t + dur + 0.05);
+    }
+    function noiseHit(t, freq, q, peak, dur, type) {
+      var src = ctx.createBufferSource(); src.buffer = noiseBuf; src.loop = true;
+      src.playbackRate.value = 0.9 + Math.random() * 0.2;
+      var f = ctx.createBiquadFilter(); f.type = type || 'bandpass'; f.frequency.value = freq; f.Q.value = q;
+      var g = ctx.createGain();
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(peak, t + 0.008);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      src.connect(f); f.connect(g); g.connect(sfxBus);
+      src.start(t, Math.random() * 0.5); src.stop(t + dur + 0.05);
+    }
+    function glide(f1, f2, t, dur, peak, type) {
+      var o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = type || 'sine';
+      o.frequency.setValueAtTime(f1, t);
+      o.frequency.exponentialRampToValueAtTime(Math.max(30, f2), t + dur * 0.85);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(peak, t + 0.015);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.connect(g); g.connect(sfxBus);
+      o.start(t); o.stop(t + dur + 0.05);
+    }
+    function thud(f1, f2, t, peak, dur) {
+      var o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = 'sine';
+      o.frequency.setValueAtTime(f1, t);
+      o.frequency.exponentialRampToValueAtTime(Math.max(28, f2), t + dur * 0.8);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(peak, t + 0.01);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.connect(g); g.connect(sfxBus);
+      o.start(t); o.stop(t + dur + 0.05);
+    }
+    function sKegPickup() {
+      if (!ensureCtx()) return;
+      var t = ctx.currentTime;
+      // heavy clunk — steel on sand, with the keg's hollow ring on top
+      thud(130, 52, t, 0.32, 0.16);
+      noiseHit(t, 900, 1.2, 0.1, 0.05, 'bandpass');
+      blip(76, t + 0.01, 0.03, 0.14, 0);   // E5 ring, detuned below
+      blip(76, t + 0.01, 0.02, 0.14, -14);
+    }
+    function sKegSet() {
+      if (!ensureCtx()) return;
+      var t = ctx.currentTime;
+      // deep thunk as it seats on the dock — you feel this one in your knees
+      thud(95, 38, t, 0.38, 0.22);
+      noiseHit(t, 420, 0.8, 0.12, 0.09, 'lowpass');
+    }
+    function sDing() {
+      if (!ensureCtx()) return;
+      var t = ctx.currentTime;
+      // the register that shouldn't exist — cha-ching, two bright notes
+      blip(88, t, 0.075, 0.1, 0);          // E6
+      blip(93, t + 0.055, 0.085, 0.24, 0); // A6
+      noiseHit(t + 0.02, 5200, 1.1, 0.03, 0.05, 'highpass');
+    }
+    function sClang(big) {
+      if (!ensureCtx()) return;
+      var t = ctx.currentTime;
+      // trash-lid clang — inharmonic metal partials, bigger for the dump
+      var base = big ? 0.16 : 0.11;
+      blip(82, t, base, 0.3, 0);                 // ~D6 shell tone
+      blip(82, t, base * 0.6, 0.22, 23);         // detuned twin
+      var o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = 'sine'; o.frequency.value = mf(82) * 2.76;
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(base * 0.4, t + 0.004);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.16);
+      o.connect(g); g.connect(sfxBus);
+      o.start(t); o.stop(t + 0.2);
+      noiseHit(t, 2600, 1.4, base * 0.7, 0.06, 'bandpass');
+      if (big) thud(110, 45, t, 0.22, 0.2);
+    }
+    function sIce() {
+      if (!ensureCtx()) return;
+      var t = ctx.currentTime;
+      // rattling cubes — a fistful of tiny bright ticks, uneven on purpose
+      var hits = [0, 0.04, 0.075, 0.13, 0.165, 0.22, 0.26];
+      for (var i = 0; i < hits.length; i++) {
+        noiseHit(t + hits[i], 3400 + Math.random() * 2200, 2.2, 0.085 - i * 0.008, 0.035, 'bandpass');
+        if (i % 2 === 0) blip(96 + (i % 3), t + hits[i], 0.018, 0.05, 0);
+      }
+    }
+    function sCopNotice() {
+      if (!ensureCtx()) return;
+      var t = ctx.currentTime;
+      // record-stop sting, kept soft — the music "notices" him noticing
+      glide(620, 140, t, 0.22, 0.075, 'triangle');
+      noiseHit(t, 1500, 0.9, 0.03, 0.12, 'bandpass');
+    }
+    function sCopCaught() {
+      if (!ensureCtx()) return;
+      var t = ctx.currentTime;
+      // the gentlest wah-wah in law enforcement
+      glide(392, 330, t, 0.16, 0.07, 'triangle');
+      glide(330, 262, t + 0.17, 0.26, 0.07, 'triangle');
+    }
+    function sStrike() {
+      if (!ensureCtx()) return;
+      var t = ctx.currentTime;
+      // low, disappointed buzz — the bar holds its breath
+      var o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = 'triangle'; o.frequency.value = 110;
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(0.13, t + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.34);
+      o.connect(g); g.connect(sfxBus);
+      o.start(t); o.stop(t + 0.38);
+      thud(90, 40, t, 0.2, 0.2);
+    }
+    function stingNote(midi, t) {
+      var o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = 'triangle'; o.frequency.value = mf(midi);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(0.16, t + 0.03);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.55);
+      o.connect(g); g.connect(sfxBus);
+      o.start(t); o.stop(t + 0.6);
+    }
+    function sGameOver() {
+      stopMusic();
+      if (!ensureCtx()) return;
+      var t = ctx.currentTime + 0.05;
+      // two-note closer in the home key — E4 settling home to A3,
+      // the sun going down on the dunes
+      stingNote(64, t);
+      stingNote(57, t + 0.3);
+    }
+    function sClick() {
+      if (!ensureCtx()) return;
+      blip(79, ctx.currentTime, 0.06, 0.04, 0);  // G5 tick
+    }
+
+    /* ------------------------- mute: button + M key ------------------------- */
+    var muteBtn = null;
+    function paintBtn() { if (muteBtn) muteBtn.textContent = muted ? '🔇' : '🔊'; }
+    function setMuted(m) {
+      muted = !!m;
+      try { localStorage.setItem(MUTE_KEY, muted ? '1' : '0'); } catch (e) {}
+      if (ctx && master) {
+        try { master.gain.setTargetAtTime(muted ? 0 : 0.9, ctx.currentTime, 0.03); } catch (e) {}
+      }
+      paintBtn();
+    }
+    function toggleMute() {
+      setMuted(!muted);
+      if (!muted) sClick();  // a little tick to confirm the sound is back
+    }
+    try {
+      var wrap = document.getElementById('wrap');
+      if (wrap) {
+        if (!wrap.style.position) wrap.style.position = 'relative';
+        muteBtn = document.createElement('button');
+        muteBtn.type = 'button';
+        muteBtn.title = 'Toggle sound (M)';
+        muteBtn.setAttribute('aria-label', 'Toggle sound');
+        muteBtn.setAttribute('style', 'position:absolute;right:10px;bottom:10px;z-index:60;width:42px;height:42px;border-radius:50%;border:1px solid #26334d;background:rgba(13,20,32,.86);font-size:19px;line-height:1;cursor:pointer;color:#fff;padding:0;');
+        muteBtn.addEventListener('click', function (ev) {
+          if (ev && ev.stopPropagation) ev.stopPropagation();
+          toggleMute();
+        });
+        wrap.appendChild(muteBtn);
+        paintBtn();
+      }
+    } catch (e) { /* no button, no problem */ }
+    try {
+      window.addEventListener('keydown', function (ev) {
+        if (!ev || ev.code !== 'KeyM') return;
+        var tg = ev.target;
+        if (tg && (tg.tagName === 'INPUT' || tg.tagName === 'TEXTAREA')) return;
+        toggleMute();
+      });
+    } catch (e) { /* M key is a bonus, not a dependency */ }
+    // keep the groove on the beach: hush everything while the tab is hidden
+    try {
+      document.addEventListener('visibilitychange', function () {
+        try {
+          if (!ctx) return;
+          if (document.hidden) { if (ctx.state === 'running') ctx.suspend(); }
+          else if (started && ctx.state === 'suspended') ctx.resume();
+        } catch (e) {}
+      });
+    } catch (e) { /* visibility handling is a bonus too */ }
+
+    return {
+      start: function () { try { startMusic(); } catch (e) {} },
+      gameOver: function () { try { sGameOver(); } catch (e) {} },
+      kegPickup: function () { try { sKegPickup(); } catch (e) {} },
+      kegSet: function () { try { sKegSet(); } catch (e) {} },
+      ding: function () { try { sDing(); } catch (e) {} },
+      clang: function () { try { sClang(false); } catch (e) {} },
+      dump: function () { try { sClang(true); } catch (e) {} },
+      ice: function () { try { sIce(); } catch (e) {} },
+      copNotice: function () { try { sCopNotice(); } catch (e) {} },
+      copCaught: function () { try { sCopCaught(); } catch (e) {} },
+      strike: function () { try { sStrike(); } catch (e) {} },
+      click: function () { try { sClick(); } catch (e) {} }
+    };
+  })();
+
+  /* ============================== dom ============================== */
+  function el(id) { return document.getElementById(id); }
+  var canvas = el('game'), ctx = canvas.getContext('2d');
+  var W = 960, H = 540;
+  var scoreTxt = el('scoreTxt'), timeTxt = el('timeTxt'), strikesTxt = el('strikesTxt'),
+      bestTxt = el('bestTxt'), msgEl = el('msg'),
+      startScreen = el('startScreen'), endScreen = el('endScreen'), pauseScreen = el('pauseScreen'),
+      endTitle = el('endTitle'), endText = el('endText'),
+      bestLine = el('bestLine'), endBestLine = el('endBestLine');
+
+  /* ============================== layout ==============================
+     Top-down beach. Ocean across the top, the supply drop on the left,
+     the illegal bar (a tiki hut) on the right, the dump bottom-left. */
+  var OCEAN_H = 64;
+  var BAR = { x: 724, y: 138, w: 224, h: 268 };           // hut — solid, walk around it
+  var DROP = { x: 96, y: 258 };                            // keg drop point
+  var ICE_CHEST = { x: 96, y: 398 };                       // ice chest at the supply end
+  var DUMP = { x: 84, y: 492 };                            // dump point, bottom-left
+  var ICE_BIN = { x: 706, y: 436 };                        // where full buckets land at the bar
+  var BUCKET_HOME = { x: 664, y: 486 };                    // the bucket lives here
+  var TAPS = [
+    { x: 690, y: 200, level: 82, emptyT: 0, struck: false },
+    { x: 690, y: 344, level: 64, emptyT: 0, struck: false }
+  ];
+  var CAN_HOMES = [{ x: 652, y: 118 }, { x: 606, y: 470 }];
+  var REACH = 62;                                          // interaction radius
+
+  var KEG_TYPES = {
+    half:   { pts: 50, speed: 182, label: 'HALF BARREL', icon: '🛢️' },
+    sixtel: { pts: 25, speed: 252, label: 'SIXTEL', icon: '🛢️' }
+  };
+  var SHIFT_LEN = 180;
+  var EMPTY_GRACE = 14;    // seconds a dry tap can sit before a strike
+  var OVER_GRACE = 10;     // seconds a full can can overflow before a strike
+
+  /* ============================== state ============================== */
+  // phase: menu | playing | over   (paused overlays play)
+  var phase = 'menu', paused = false;
+  var player = { x: 330, y: 290, r: 17, moving: false };
+  var carrying = null;     // the item object in the player's hands, or null
+  var keys = {};
+  var dragTarget = null;
+  var kegs = [];           // {type, x, y, state:'drop'|'carried'|'dropped'}
+  var cans = [];           // {i, x, y, fill, state:'home'|'carried'|'dropped', dumped, pickFill, overT, struck}
+  var bucket = null;       // {x, y, state:'home'|'carried'|'dropped', full}
+  var iceReq = { active: false, t: 0, next: 20 };
+  var cop = { mode: 'chill', t: 9, warned: false, carriedDuring: false };
+  var score = 0, strikes = 0, shiftT = SHIFT_LEN, elapsed = 0;
+  var kegSpawnT = 0;
+  var deliveries = { kegs: 0, trash: 0, ice: 0 };
+  var floaters = [], confetti = [];
+  var playSeconds = 0, statTick = 0, endStats = null;
+  var bestCache = 0;
+
+  function dist(ax, ay, bx, by) { var dx = ax - bx, dy = ay - by; return Math.sqrt(dx * dx + dy * dy); }
+  function near(x, y, r) { return dist(player.x, player.y, x, y) <= (r || REACH); }
+  function ramp() { return 1 + elapsed / 240; }   // gentle difficulty creep
+
+  function addFloater(x, y, text, color, big) {
+    floaters.push({ x: x, y: y, text: text, color: color || '#ffd94d', t: 0, life: big ? 1.7 : 1.1, big: !!big });
+  }
+  function burst(x, y, color, n) {
+    for (var i = 0; i < (n || 9); i++) {
+      confetti.push({ x: x, y: y, vx: (Math.random() - 0.5) * 380, vy: -(90 + Math.random() * 280), t: 0, color: color });
+    }
+  }
+  function setMsg(t) { msgEl.textContent = t || ''; }
+
+  function refreshBest() {
+    var all = loadStats(), st = all[GAME_ID];
+    bestCache = st ? (st.best || 0) : 0;
+  }
+  function fmtClock(s) {
+    s = Math.max(0, Math.ceil(s));
+    return Math.floor(s / 60) + ':' + ('0' + (s % 60)).slice(-2);
+  }
+  function refreshHUD() {
+    scoreTxt.textContent = fmt(score);
+    timeTxt.textContent = fmtClock(shiftT);
+    strikesTxt.textContent = strikes === 0 ? '—' : '⚠️ × ' + strikes;
+    bestTxt.textContent = bestCache > 0 ? fmt(bestCache) : '–';
+  }
+  function addScore(n, x, y, label) {
+    score = Math.max(0, score + n);
+    if (n > 0) addFloater(x, y, '+' + n + (label ? ' ' + label : ''), '#ffd94d');
+    refreshHUD();
+  }
+
+  /* ============================== flow ============================== */
+  function spawnKeg(type) {
+    if (!type) type = Math.random() < 0.45 ? 'half' : 'sixtel';
+    var spot = [
+      { x: DROP.x - 26, y: DROP.y - 30 }, { x: DROP.x + 28, y: DROP.y - 26 },
+      { x: DROP.x - 24, y: DROP.y + 30 }, { x: DROP.x + 30, y: DROP.y + 32 }
+    ][kegs.filter(function (k) { return k.state === 'drop'; }).length % 4];
+    var k = { kind: 'keg', type: type, x: spot.x, y: spot.y, state: 'drop' };
+    kegs.push(k);
+    return k;
+  }
+  function resetWorld() {
+    player.x = 330; player.y = 290; player.moving = false;
+    carrying = null; dragTarget = null; keys = {};
+    kegs = [];
+    spawnKeg('sixtel'); spawnKeg('half');
+    kegSpawnT = 12;
+    cans = CAN_HOMES.map(function (h, i) {
+      return { kind: 'can', i: i, x: h.x, y: h.y, fill: i === 0 ? 34 : 12, state: 'home',
+               dumped: false, pickFill: 0, overT: 0, struck: false };
+    });
+    bucket = { kind: 'bucket', x: BUCKET_HOME.x, y: BUCKET_HOME.y, state: 'home', full: false };
+    TAPS[0].level = 82; TAPS[0].emptyT = 0; TAPS[0].struck = false;
+    TAPS[1].level = 64; TAPS[1].emptyT = 0; TAPS[1].struck = false;
+    iceReq = { active: false, t: 0, next: 20 };
+    cop = { mode: 'chill', t: 9, warned: false, carriedDuring: false };
+  }
+  function startGame() {
+    phase = 'playing'; paused = false;
+    score = 0; strikes = 0; shiftT = SHIFT_LEN; elapsed = 0;
+    deliveries = { kegs: 0, trash: 0, ice: 0 };
+    floaters = []; confetti = [];
+    playSeconds = 0; statTick = 0; endStats = null;
+    resetWorld();
+    startScreen.classList.add('hidden');
+    endScreen.classList.add('hidden');
+    pauseScreen.classList.add('hidden');
+    setMsg('🛢️ The taps are pouring. Keep them that way.');
+    saveStats(function (s) { s.plays += 1; s.lastPlayed = new Date().toISOString(); });
+    trkPlay();
+    AU.start();
+    refreshHUD();
+  }
+  function strike(why) {
+    strikes += 1;
+    AU.strike();
+    addFloater(player.x, player.y - 52, '⚠️ STRIKE — ' + why, '#e05656', true);
+    setMsg('⚠️ Strike ' + strikes + ' of 3 — ' + why);
+    refreshHUD();
+    if (strikes >= 3) endGame(true);
+  }
+  function endGame(shutDown) {
+    if (phase !== 'playing') return;
+    phase = 'over';
+    endStats = { score: score, kegs: deliveries.kegs, trash: deliveries.trash, ice: deliveries.ice, shutDown: !!shutDown };
+    saveStats(function (s) {
+      if (score > s.best) { s.best = score; s.bestLabel = fmt(score) + ' pts'; }
+    });
+    trkGameOver(score, fmt(score) + ' pts');
+    AU.gameOver();
+    refreshBest();
+    endTitle.textContent = shutDown ? '🚨 SHUT DOWN' : '🌅 SHIFT OVER';
+    endText.textContent = shutDown
+      ? 'The bar got shut down... by thirst. Final score: ' + fmt(score) + ' — ' +
+        deliveries.kegs + ' kegs hauled, ' + deliveries.trash + ' cans swapped, ' + deliveries.ice + ' ice runs. The dunes keep the rest of the secrets.'
+      : 'Three minutes of honest barbacking: ' + fmt(score) + ' points — ' +
+        deliveries.kegs + ' kegs hauled, ' + deliveries.trash + ' cans swapped, ' + deliveries.ice + ' ice runs. The bar that doesn\'t exist lives another night.';
+    var all = loadStats(), st = all[GAME_ID];
+    endBestLine.textContent = st && st.best > 0 ? '🏆 Best shift: ' + st.bestLabel : '';
+    endScreen.classList.remove('hidden');
+    refreshHUD();
+  }
+  function togglePause(force) {
+    if (phase !== 'playing') return;
+    paused = typeof force === 'boolean' ? force : !paused;
+    if (paused) pauseScreen.classList.remove('hidden');
+    else pauseScreen.classList.add('hidden');
+  }
+
+  /* ============================== the action button ==============================
+     One contextual verb, like a real barback's hands: near a thing, do
+     the thing. Priority: finish a delivery > pick something up > drop. */
+  function doAction() {
+    if (phase !== 'playing' || paused) return;
+    var i, it;
+    if (carrying) {
+      it = carrying;
+      if (it.kind === 'keg') {
+        // install on the driest tap in reach — it seats at 100%
+        var tap = null;
+        for (i = 0; i < TAPS.length; i++) {
+          if (near(TAPS[i].x, TAPS[i].y) && (!tap || TAPS[i].level < tap.level)) tap = TAPS[i];
+        }
+        if (tap) {
+          tap.level = 100; tap.emptyT = 0; tap.struck = false;
+          kegs.splice(kegs.indexOf(it), 1);
+          carrying = null;
+          deliveries.kegs += 1;
+          AU.kegSet(); AU.ding();
+          burst(tap.x, tap.y, '#ffd94d', 8);
+          addScore(KEG_TYPES[it.type].pts, tap.x, tap.y - 34, KEG_TYPES[it.type].label + ' ON!');
+          setMsg('🍺 ' + KEG_TYPES[it.type].label + ' tapped. The bar exhales.');
+          return;
+        }
+      } else if (it.kind === 'can') {
+        if (!it.dumped && near(DUMP.x, DUMP.y, REACH + 10)) {
+          it.dumped = true; it.fill = 0;
+          AU.dump();
+          addFloater(DUMP.x, DUMP.y - 40, '🗑️ DUMPED!', '#7ed492');
+          setMsg('🗑️ Emptied. Now haul it back to its spot by the bar.');
+          return;
+        }
+        if (it.dumped && near(CAN_HOMES[it.i].x, CAN_HOMES[it.i].y)) {
+          it.state = 'home'; it.x = CAN_HOMES[it.i].x; it.y = CAN_HOMES[it.i].y;
+          it.dumped = false; it.overT = 0; it.struck = false;
+          carrying = null;
+          deliveries.trash += 1;
+          AU.ding();
+          addScore(it.pickFill >= 70 ? 30 : 10, it.x, it.y - 38, 'CAN SWAPPED');
+          setMsg('🗑️ Can back in place. Smells like victory. And trash.');
+          return;
+        }
+      } else if (it.kind === 'bucket') {
+        if (!it.full && near(ICE_CHEST.x, ICE_CHEST.y)) {
+          it.full = true;
+          AU.ice();
+          addFloater(ICE_CHEST.x, ICE_CHEST.y - 42, '🧊 FILLED!', '#aee2ff');
+          setMsg('🧊 Bucket\'s full — run it to the bar before it melts!');
+          return;
+        }
+        if (it.full && iceReq.active && near(ICE_BIN.x, ICE_BIN.y)) {
+          var bonus = Math.min(20, Math.floor(iceReq.t));
+          iceReq.active = false; iceReq.next = 26 + Math.random() * 14;
+          it.state = 'home'; it.x = BUCKET_HOME.x; it.y = BUCKET_HOME.y; it.full = false;
+          carrying = null;
+          deliveries.ice += 1;
+          AU.ice(); AU.ding();
+          burst(ICE_BIN.x, ICE_BIN.y, '#aee2ff', 10);
+          addScore(40 + bonus, ICE_BIN.x, ICE_BIN.y - 40, bonus > 0 ? 'ICE! +' + bonus + ' SPEED' : 'ICE!');
+          setMsg('🧊 Ice delivered. The bartender nods like you saved the night. You did.');
+          return;
+        }
+      }
+      // no delivery in reach — set it down right here
+      it.state = 'dropped'; it.x = player.x; it.y = player.y + 14;
+      carrying = null;
+      AU.clang();
+      return;
+    }
+    // empty hands — find the nearest grabbable thing
+    var bestItem = null, bestD = REACH;
+    function consider(item, x, y) {
+      var d = dist(player.x, player.y, x, y);
+      if (d <= bestD) { bestD = d; bestItem = item; }
+    }
+    for (i = 0; i < kegs.length; i++) {
+      if (kegs[i].state === 'drop' || kegs[i].state === 'dropped') consider(kegs[i], kegs[i].x, kegs[i].y);
+    }
+    for (i = 0; i < cans.length; i++) {
+      if (cans[i].state === 'home' || cans[i].state === 'dropped') consider(cans[i], cans[i].x, cans[i].y);
+    }
+    if (bucket.state === 'home' || bucket.state === 'dropped') consider(bucket, bucket.x, bucket.y);
+    if (!bestItem) return;
+    it = bestItem;
+    if (it.kind === 'can' && it.state === 'home' && it.fill < 30) {
+      addFloater(it.x, it.y - 40, 'That can\'s still got room 🗑️', '#9fb0c7');
+      return;
+    }
+    if (it === bucket && !iceReq.active && it.state === 'home') {
+      addFloater(it.x, it.y - 40, 'No ice run right now 🪣', '#9fb0c7');
+      return;
+    }
+    it.state = 'carried';
+    carrying = it;
+    if (it.kind === 'keg') {
+      AU.kegPickup();
+      setMsg(it.type === 'half' ? '🛢️ Half barrel — heavy. Your back files a complaint.' : '🛢️ Sixtel — light work. Run it to a tap.');
+    } else if (it.kind === 'can') {
+      it.pickFill = it.fill;
+      AU.clang();
+      setMsg('🗑️ Got it. The dump is bottom-left — follow your nose.');
+    } else if (it.kind === 'bucket') {
+      AU.ice();
+      setMsg('🪣 Bucket in hand — the ice chest is at the supply end (left).');
+    }
+  }
+
+  /* ============================== update ============================== */
+  function carrySpeed() {
+    if (!carrying) return 300;
+    if (carrying.kind === 'keg') return KEG_TYPES[carrying.type].speed;
+    if (carrying.kind === 'can') return carrying.dumped ? 262 : 202;
+    if (carrying.kind === 'bucket') return carrying.full ? 258 : 285;
+    return 300;
+  }
+  function update(dt) {
+    if (paused || phase !== 'playing') return;
+    elapsed += dt;
+    shiftT -= dt;
+    if (shiftT <= 0) { shiftT = 0; refreshHUD(); endGame(false); return; }
+
+    // --- movement: drag target wins, else keys ---
+    var mvx = 0, mvy = 0, spd = carrySpeed();
+    if (dragTarget) {
+      var dx = dragTarget.x - player.x, dy = dragTarget.y - player.y;
+      var d = Math.sqrt(dx * dx + dy * dy);
+      if (d > 6) {
+        var dv = Math.min(spd, 120 + d * 3.4);
+        mvx = (dx / d) * dv; mvy = (dy / d) * dv;
+      }
+    } else {
+      if (keys.ArrowLeft || keys.KeyA) mvx -= spd;
+      if (keys.ArrowRight || keys.KeyD) mvx += spd;
+      if (keys.ArrowUp || keys.KeyW) mvy -= spd;
+      if (keys.ArrowDown || keys.KeyS) mvy += spd;
+      if (mvx !== 0 && mvy !== 0) { mvx *= 0.7071; mvy *= 0.7071; }
+    }
+    player.moving = (mvx !== 0 || mvy !== 0);
+    player.x += mvx * dt; player.y += mvy * dt;
+    player.y = Math.max(OCEAN_H + 26, Math.min(H - 24, player.y));
+    player.x = Math.max(26, Math.min(W - 24, player.x));
+    // the hut is solid — slide out of it
+    if (player.x > BAR.x - 14 && player.x < BAR.x + BAR.w + 14 &&
+        player.y > BAR.y - 14 && player.y < BAR.y + BAR.h + 14) {
+      var leftPen = player.x - (BAR.x - 14), rightPen = (BAR.x + BAR.w + 14) - player.x;
+      if (leftPen <= rightPen) player.x = BAR.x - 14; else player.x = BAR.x + BAR.w + 14;
+    }
+    if (carrying) { carrying.x = player.x; carrying.y = player.y; }
+
+    // --- keg supply: the drop never runs dry for long ---
+    kegSpawnT -= dt;
+    var waiting = kegs.filter(function (k) { return k.state === 'drop'; }).length;
+    if (kegSpawnT <= 0) {
+      if (waiting < 2) spawnKeg();
+      kegSpawnT = 12 + Math.random() * 5;
+    }
+
+    // --- taps drain; a dry tap on the clock is a strike ---
+    for (var i = 0; i < TAPS.length; i++) {
+      var tap = TAPS[i];
+      tap.level = Math.max(0, tap.level - dt * (i === 0 ? 1.45 : 1.12) * ramp());
+      if (tap.level <= 0) {
+        tap.emptyT += dt;
+        if (tap.emptyT >= EMPTY_GRACE && !tap.struck) {
+          tap.struck = true;
+          strike('Tap ' + (i + 1) + ' ran dry and stayed that way.');
+          if (phase !== 'playing') return;
+        }
+      } else tap.emptyT = 0;
+    }
+
+    // --- cans fill; an overflowing can on the clock is a strike ---
+    for (var c = 0; c < cans.length; c++) {
+      var can = cans[c];
+      if (can.state !== 'home') continue;
+      can.fill = Math.min(100, can.fill + dt * (c === 0 ? 1.35 : 1.05) * ramp());
+      if (can.fill >= 100) {
+        can.overT += dt;
+        if (can.overT >= OVER_GRACE && !can.struck) {
+          can.struck = true;
+          strike('A trash can overflowed onto the sand.');
+          if (phase !== 'playing') return;
+        }
+      } else can.overT = 0;
+    }
+
+    // --- ice requests: pure bonus, pure shame ---
+    if (!iceReq.active) {
+      iceReq.next -= dt;
+      if (iceReq.next <= 0) {
+        iceReq.active = true; iceReq.t = 22;
+        setMsg('🧊 ICE! The bar needs ice — bucket\'s by the bar, chest\'s on the left!');
+        addFloater(ICE_BIN.x, ICE_BIN.y - 54, '🧊 ICE RUN!', '#aee2ff', true);
+      }
+    } else {
+      iceReq.t -= dt;
+      if (iceReq.t <= 0) {
+        iceReq.active = false; iceReq.next = 26 + Math.random() * 14;
+        setMsg('🧊 The ice run melted into shame. No strike. Just shame.');
+        addFloater(player.x, player.y - 52, '🧊 too slow…', '#aee2ff');
+      }
+    }
+
+    // --- the cop: a regular, mostly ---
+    cop.t -= dt;
+    if (cop.mode === 'chill' && cop.t <= 0) {
+      cop.mode = 'watch'; cop.t = 2.6; cop.warned = false; cop.carriedDuring = false;
+      AU.copNotice();
+      addFloater(706, 226, '👀', '#ffffff', true);
+    } else if (cop.mode === 'watch') {
+      var hauling = carrying && carrying.kind === 'keg';
+      if (hauling) {
+        cop.carriedDuring = true;
+        if (player.moving && !cop.warned) {
+          cop.warned = true;
+          score = Math.max(0, score - 10);
+          AU.copCaught();
+          addFloater(player.x, player.y - 54, '👮 "…nice keg. For a beach." −10', '#ffb0b0', true);
+          setMsg('👮 He saw the keg move. He said nothing. It cost you 10 anyway.');
+          refreshHUD();
+        }
+      }
+      if (cop.t <= 0) {
+        cop.mode = 'chill'; cop.t = 8 + Math.random() * 7;
+        if (cop.carriedDuring && !cop.warned) {
+          addScore(5, 706, 250, '🍩 DONUT TIP');
+          setMsg('🍩 You froze like a statue. He tips in donuts. +5');
+        }
+      }
+    }
+
+    floaters = floaters.filter(function (f) { f.t += dt; return f.t < f.life; });
+    confetti = confetti.filter(function (s) {
+      s.t += dt; s.vy += 1500 * dt; s.x += s.vx * dt; s.y += s.vy * dt;
+      return s.t < 0.75 && s.y < H;
+    });
+    refreshHUD();
+    playSeconds += dt; statTick += dt;
+    if (statTick >= 5) {
+      var add = Math.floor(playSeconds); playSeconds -= add; statTick = 0;
+      if (add > 0) saveStats(function (s) { s.seconds += add; });
+      trkTick(add);
+    }
+  }
+
+  /* ============================== draw ============================== */
+  function rr(x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+  // dune grass tufts, fixed seed so the beach is the same beach every shift
+  var grass = [];
+  (function () {
+    var seed = 1234567;
+    function rnd() { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; }
+    for (var i = 0; i < 46; i++) {
+      grass.push({ x: 30 + rnd() * 900, y: OCEAN_H + 24 + rnd() * 430, s: 0.7 + rnd() * 0.8, ph: rnd() * 6.28 });
+    }
+  })();
+  function meter(x, y, w, frac, color, label) {
+    ctx.fillStyle = 'rgba(5,8,14,0.72)';
+    rr(x - w / 2, y, w, 9, 4); ctx.fill();
+    ctx.fillStyle = color;
+    if (frac > 0.01) { rr(x - w / 2 + 1, y + 1, (w - 2) * Math.min(1, frac), 7, 3); ctx.fill(); }
+    if (label) {
+      ctx.font = '800 10.5px system-ui, sans-serif'; ctx.textAlign = 'center';
+      ctx.fillStyle = '#e8edf5';
+      ctx.fillText(label, x, y - 6);
+    }
+  }
+  function drawScene(t) {
+    // ocean
+    var g = ctx.createLinearGradient(0, 0, 0, OCEAN_H + 26);
+    g.addColorStop(0, '#1d6fb8'); g.addColorStop(0.75, '#3f9bd8'); g.addColorStop(1, '#7cc4ea');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, OCEAN_H + 26);
+    // foam line, breathing in and out
+    ctx.fillStyle = 'rgba(255,255,255,0.75)';
+    var foamY = OCEAN_H + 14 + Math.sin(t * 0.9) * 4;
+    ctx.beginPath();
+    for (var fx = 0; fx <= W; fx += 24) {
+      var fy = foamY + Math.sin(fx * 0.05 + t * 1.7) * 2.5;
+      if (fx === 0) ctx.moveTo(fx, fy); else ctx.lineTo(fx, fy);
+    }
+    ctx.lineTo(W, OCEAN_H + 30); ctx.lineTo(0, OCEAN_H + 30); ctx.closePath();
+    ctx.globalAlpha = 0.5; ctx.fill(); ctx.globalAlpha = 1;
+    // sand
+    var sg = ctx.createLinearGradient(0, OCEAN_H, 0, H);
+    sg.addColorStop(0, '#ecd096'); sg.addColorStop(0.25, '#e2bd76'); sg.addColorStop(1, '#cfa355');
+    ctx.fillStyle = sg; ctx.fillRect(0, OCEAN_H + 18, W, H - OCEAN_H - 18);
+    // dune mounds
+    ctx.fillStyle = 'rgba(160,118,52,0.35)';
+    [[210, 150, 130, 26], [470, 505, 170, 30], [420, 108, 110, 20], [180, 470, 90, 18]].forEach(function (m) {
+      ctx.beginPath(); ctx.ellipse(m[0], m[1], m[2], m[3], 0, Math.PI, Math.PI * 2); ctx.fill();
+    });
+    // grass
+    ctx.strokeStyle = '#7d9b4a'; ctx.lineWidth = 2;
+    grass.forEach(function (tu) {
+      var sway = Math.sin(t * 1.4 + tu.ph) * 2.2;
+      for (var b = -1; b <= 1; b++) {
+        ctx.beginPath();
+        ctx.moveTo(tu.x + b * 3, tu.y);
+        ctx.quadraticCurveTo(tu.x + b * 4 + sway, tu.y - 8 * tu.s, tu.x + b * 6 + sway * 1.6, tu.y - 14 * tu.s);
+        ctx.stroke();
+      }
+    });
+    // supply platform (drop + ice chest share the boardwalk end)
+    ctx.fillStyle = '#8a6a3e';
+    rr(28, 196, 138, 236, 8); ctx.fill();
+    ctx.strokeStyle = 'rgba(70,48,20,0.5)'; ctx.lineWidth = 2;
+    ctx.beginPath();
+    for (var py = 218; py < 428; py += 26) { ctx.moveTo(32, py); ctx.lineTo(162, py); }
+    ctx.stroke();
+    ctx.font = '900 12px system-ui, sans-serif'; ctx.textAlign = 'center';
+    ctx.fillStyle = '#4a3416';
+    ctx.fillText('📦 SUPPLY DROP', 97, 214);
+    // ice chest
+    ctx.fillStyle = '#bfe6f7'; rr(ICE_CHEST.x - 30, ICE_CHEST.y - 20, 60, 42, 7); ctx.fill();
+    ctx.fillStyle = '#7fb8d8'; rr(ICE_CHEST.x - 30, ICE_CHEST.y - 20, 60, 12, 7); ctx.fill();
+    ctx.font = '22px system-ui, sans-serif'; ctx.fillText('🧊', ICE_CHEST.x, ICE_CHEST.y + 8);
+    ctx.font = '800 10.5px system-ui, sans-serif'; ctx.fillStyle = '#33506b';
+    ctx.fillText('ICE CHEST', ICE_CHEST.x, ICE_CHEST.y + 36);
+    // dump point
+    ctx.fillStyle = '#4c565e'; rr(DUMP.x - 38, DUMP.y - 24, 76, 48, 6); ctx.fill();
+    ctx.fillStyle = '#39424a'; rr(DUMP.x - 38, DUMP.y - 24, 76, 13, 6); ctx.fill();
+    ctx.font = '20px system-ui, sans-serif'; ctx.fillText('🗑️', DUMP.x, DUMP.y + 8);
+    ctx.font = '800 10.5px system-ui, sans-serif'; ctx.fillStyle = '#5a4632';
+    ctx.fillText('THE DUMP', DUMP.x, DUMP.y + 40);
+  }
+  function drawKeg(k, t) {
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = 'rgba(90,60,20,0.35)';
+    ctx.beginPath(); ctx.ellipse(k.x, k.y + 14, 16, 5, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.font = (k.type === 'half' ? '34px' : '25px') + ' system-ui, sans-serif';
+    ctx.fillText('🛢️', k.x, k.y);
+    ctx.font = '800 9.5px system-ui, sans-serif'; ctx.fillStyle = '#5a4020';
+    ctx.fillText(k.type === 'half' ? 'HALF' : 'SIXTEL', k.x, k.y + (k.type === 'half' ? 24 : 19));
+  }
+  function drawCan(c, t) {
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = 'rgba(90,60,20,0.35)';
+    ctx.beginPath(); ctx.ellipse(c.x, c.y + 18, 20, 6, 0, 0, Math.PI * 2); ctx.fill();
+    var jiggle = c.fill >= 100 ? Math.sin(t * 22) * 1.6 : 0;
+    ctx.font = '40px system-ui, sans-serif';
+    ctx.fillText('🗑️', c.x + jiggle, c.y);
+    var col = c.fill >= 100 ? '#e05656' : (c.fill >= 70 ? '#ff9f43' : '#7ed492');
+    meter(c.x, c.y + 30, 46, c.fill / 100, col, c.fill >= 100 ? 'FULL!' : '');
+    if (c.state === 'home') {
+      ctx.font = '800 9.5px system-ui, sans-serif'; ctx.fillStyle = '#5a4632';
+      ctx.fillText('CAN ' + (c.i + 1), c.x, c.y - 30);
+    }
+  }
+  function drawBucket(b) {
+    if (b.state === 'carried') return; // drawn on the player
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.font = '26px system-ui, sans-serif';
+    ctx.fillText(b.full ? '🧊' : '🪣', b.x, b.y);
+    ctx.font = '800 9.5px system-ui, sans-serif'; ctx.fillStyle = '#5a4632';
+    ctx.fillText('BUCKET', b.x, b.y + 22);
+  }
+  function drawBar(t) {
+    // tiki hut
+    ctx.fillStyle = '#7a5a30';
+    rr(BAR.x, BAR.y, BAR.w, BAR.h, 10); ctx.fill();
+    ctx.fillStyle = '#96703c';
+    rr(BAR.x, BAR.y, BAR.w, 54, 10); ctx.fill();
+    // thatch roof fringe
+    ctx.strokeStyle = '#5f4520'; ctx.lineWidth = 3;
+    ctx.beginPath();
+    for (var fx = BAR.x + 8; fx < BAR.x + BAR.w; fx += 14) {
+      ctx.moveTo(fx, BAR.y + 52); ctx.lineTo(fx + 5, BAR.y + 66 + ((fx * 7) % 9));
+    }
+    ctx.stroke();
+    ctx.font = '900 17px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#ffe9b0';
+    ctx.fillText('🍹 THE DUNES', BAR.x + BAR.w / 2, BAR.y + 27);
+    ctx.font = '800 9.5px system-ui, sans-serif'; ctx.fillStyle = '#e8cf96';
+    ctx.fillText('EST. NEVER · NO SIGN · CASH ONLY', BAR.x + BAR.w / 2, BAR.y + 46);
+    // string lights
+    for (var li = 0; li <= 10; li++) {
+      var lx = BAR.x + 10 + li * (BAR.w - 20) / 10;
+      var ly = BAR.y + 74 + Math.sin(li * 1.3) * 4 + Math.sin(t * 2 + li) * 1.2;
+      ctx.fillStyle = ['#ffd94d', '#ff9f43', '#7ed492', '#6ea8ff'][li % 4];
+      ctx.shadowColor = ctx.fillStyle; ctx.shadowBlur = 8;
+      ctx.beginPath(); ctx.arc(lx, ly, 3.2, 0, Math.PI * 2); ctx.fill();
+      ctx.shadowBlur = 0;
+    }
+    // counter front + the bartender
+    ctx.fillStyle = '#5f4520'; ctx.fillRect(BAR.x - 6, 250, 12, 120);
+    ctx.font = '30px system-ui, sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('🧑‍🍳', BAR.x + 42, 300);
+    // taps + their keg levels
+    TAPS.forEach(function (tap, i) {
+      ctx.font = '26px system-ui, sans-serif';
+      ctx.fillText('🍺', tap.x + 26, tap.y);
+      var col = tap.level <= 0 ? '#e05656' : (tap.level < 30 ? '#ff9f43' : '#7ed492');
+      meter(tap.x, tap.y + 22, 52, tap.level / 100, col,
+            tap.level <= 0 ? 'EMPTY!' : 'TAP ' + (i + 1));
+      // the dock the keg seats on
+      ctx.fillStyle = '#4c3a1e';
+      rr(tap.x - 17, tap.y - 16, 34, 30, 5); ctx.fill();
+      ctx.font = '15px system-ui, sans-serif';
+      ctx.fillText('🛢️', tap.x, tap.y + 1);
+    });
+    // ice bin at the counter's end + the live ice timer
+    ctx.font = '24px system-ui, sans-serif';
+    ctx.fillText('🧊', ICE_BIN.x, ICE_BIN.y);
+    if (iceReq.active) {
+      meter(ICE_BIN.x, ICE_BIN.y + 24, 56, iceReq.t / 22, '#aee2ff', 'ICE ' + Math.ceil(iceReq.t) + 's');
+    }
+    // THE COP — on his stool, on his third… soda.
+    ctx.fillStyle = 'rgba(90,60,20,0.35)';
+    ctx.beginPath(); ctx.ellipse(706, 292, 20, 6, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.font = '36px system-ui, sans-serif';
+    ctx.fillText('👮', 706, 268);
+    ctx.font = '17px system-ui, sans-serif';
+    ctx.fillText('🍺', 728, 284);
+    if (cop.mode === 'watch') {
+      ctx.font = '26px system-ui, sans-serif';
+      ctx.fillText('👀', 706, 232);
+      ctx.font = '800 10.5px system-ui, sans-serif'; ctx.fillStyle = '#ffffff';
+      ctx.fillText('FREEZE…', 706, 214);
+    } else if (Math.floor(t * 0.5) % 3 === 0) {
+      ctx.font = '15px system-ui, sans-serif';
+      ctx.fillText('🍩', 684, 250);
+    }
+  }
+  function drawPlayer(t) {
+    var p = player;
+    ctx.fillStyle = 'rgba(90,60,20,0.4)';
+    ctx.beginPath(); ctx.ellipse(p.x, p.y + 18, 20, 6, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.font = '36px system-ui, sans-serif';
+    ctx.fillText('🧑', p.x, p.y);
+    if (carrying) {
+      ctx.font = carrying.kind === 'keg' && carrying.type === 'half' ? '30px' : '24px';
+      var icon = carrying.kind === 'keg' ? '🛢️' : carrying.kind === 'can' ? '🗑️' : (carrying.full ? '🧊' : '🪣');
+      ctx.fillText(icon, p.x, p.y - 34 + Math.sin(t * 6) * 1.5);
+    }
+  }
+  function drawFloaters() {
+    ctx.textAlign = 'center';
+    floaters.forEach(function (f) {
+      ctx.globalAlpha = Math.max(0, 1 - f.t / f.life);
+      ctx.font = f.big ? '900 26px system-ui, sans-serif' : '800 15.5px system-ui, sans-serif';
+      if (f.big) { ctx.shadowColor = 'rgba(0,0,0,.55)'; ctx.shadowBlur = 8; }
+      ctx.fillStyle = f.color;
+      ctx.fillText(f.text, f.x, f.y - f.t * (f.big ? 16 : 28));
+      ctx.shadowBlur = 0;
+    });
+    ctx.globalAlpha = 1;
+    confetti.forEach(function (s) {
+      ctx.globalAlpha = Math.max(0, 1 - s.t / 0.75);
+      ctx.fillStyle = s.color;
+      ctx.fillRect(s.x - 3, s.y - 3, 6, 6);
+    });
+    ctx.globalAlpha = 1;
+  }
+  function draw(t) {
+    ctx.clearRect(0, 0, W, H);
+    drawScene(t);
+    kegs.forEach(function (k) { if (k.state !== 'carried') drawKeg(k, t); });
+    cans.forEach(function (c) { if (c.state !== 'carried') drawCan(c, t); });
+    drawBucket(bucket);
+    drawBar(t);
+    if (phase !== 'menu') drawPlayer(t);
+    drawFloaters();
+    if (phase === 'menu') {
+      ctx.fillStyle = 'rgba(7,10,18,.35)'; ctx.fillRect(0, 0, W, H);
+    }
+  }
+
+  /* ============================== loop ============================== */
+  var lastTs = 0, clockT = 0;
+  function frame(ts) {
+    var dt = Math.min(0.05, (ts - lastTs) / 1000 || 0);
+    lastTs = ts; clockT += dt;
+    update(dt);
+    draw(clockT);
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+
+  /* ============================== input ============================== */
+  function toGame(ev) {
+    var rect = canvas.getBoundingClientRect();
+    var cx = (ev.touches && ev.touches[0]) ? ev.touches[0].clientX : ev.clientX;
+    var cy = (ev.touches && ev.touches[0]) ? ev.touches[0].clientY : ev.clientY;
+    return { x: (cx - rect.left) * (W / rect.width), y: (cy - rect.top) * (H / rect.height) };
+  }
+  canvas.addEventListener('pointerdown', function (ev) {
+    if (phase !== 'playing') return;
+    dragTarget = toGame(ev);
+  });
+  canvas.addEventListener('pointermove', function (ev) {
+    if (dragTarget && phase === 'playing') dragTarget = toGame(ev);
+  });
+  function endDrag() { dragTarget = null; }
+  canvas.addEventListener('pointerup', endDrag);
+  canvas.addEventListener('pointercancel', endDrag);
+  canvas.addEventListener('pointerleave', endDrag);
+  window.addEventListener('keydown', function (ev) {
+    var tag = ev.target && ev.target.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+    if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Space'].indexOf(ev.code) !== -1) ev.preventDefault();
+    keys[ev.code] = true;
+    if (ev.code === 'KeyP') togglePause();
+    if (ev.code === 'Space') {
+      if (ev.repeat) return;
+      if (phase === 'playing') doAction();
+      else startGame();
+    }
+    if (ev.code === 'Enter' && phase !== 'playing') startGame();
+  });
+  window.addEventListener('keyup', function (ev) { keys[ev.code] = false; });
+  el('startBtn').addEventListener('click', function () { AU.click(); startGame(); });
+  el('againBtn').addEventListener('click', function () { AU.click(); startGame(); });
+  el('pauseBtn').addEventListener('click', function () { togglePause(); });
+  el('resumeBtn').addEventListener('click', function () { togglePause(false); });
+  el('actionBtn').addEventListener('click', function () {
+    if (phase === 'playing') doAction();
+  });
+
+  /* ============================== init ============================== */
+  (function init() {
+    resetWorld();
+    var all = loadStats(), st = all[GAME_ID];
+    if (st && st.best > 0) bestLine.textContent = '🏆 Best shift: ' + st.bestLabel;
+    refreshBest();
+    refreshHUD();
+  })();
+
+  /* ============================== test hooks ============================== */
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = {
+      startGame: startGame,
+      update: update,
+      doAction: doAction,
+      togglePause: togglePause,
+      AU: AU,
+      setKey: function (code, down) { keys[code] = !!down; },
+      setDrag: function (p) { dragTarget = p; },
+      setPlayer: function (x, y) { player.x = x; player.y = y; },
+      setTapLevel: function (i, v) { TAPS[i].level = v; },
+      setCanFill: function (i, v) { cans[i].fill = v; },
+      forceIce: function () { iceReq.active = true; iceReq.t = 22; },
+      setCop: function (mode) {
+        cop.mode = mode;
+        cop.t = mode === 'watch' ? 2.6 : 30;
+        cop.warned = false; cop.carriedDuring = false;
+      },
+      state: function () {
+        return {
+          phase: phase, paused: paused, score: score, strikes: strikes,
+          shiftT: shiftT, elapsed: elapsed,
+          carrying: carrying ? (carrying.kind + (carrying.type ? ':' + carrying.type : '')) : null,
+          player: { x: player.x, y: player.y, moving: player.moving },
+          taps: TAPS.map(function (t) { return { level: Math.round(t.level * 10) / 10, struck: t.struck }; }),
+          cans: cans.map(function (c) { return { fill: Math.round(c.fill * 10) / 10, state: c.state, dumped: c.dumped }; }),
+          bucket: { state: bucket.state, full: bucket.full },
+          ice: { active: iceReq.active, t: Math.round(iceReq.t * 10) / 10 },
+          cop: { mode: cop.mode, warned: cop.warned },
+          kegsWaiting: kegs.filter(function (k) { return k.state === 'drop'; }).length,
+          deliveries: { kegs: deliveries.kegs, trash: deliveries.trash, ice: deliveries.ice }
+        };
+      }
+    };
+  }
+})();
+</script>
+</body>
+</html>

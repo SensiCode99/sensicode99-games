@@ -443,7 +443,9 @@
       applyBadge(lg && lg.plays > 0 ? leader : null);
     }).catch(function () { /* tracker unreachable: personal stats + Stage A order stand */ });
   })();
-  /* ---- members club: claim a no-strings username (compact) ---- */
+  /* ---- one name, every board: the profile chip (compact) ----
+     Claiming happens in the games (set a top score, save your name once).
+     This chip only shows who you're playing as — and lets you change it. */
   (function () {
     var box = document.getElementById('claimBox');
     if (!box) return;
@@ -456,46 +458,59 @@
       if (membersTotal === null) return;
       var c = document.createElement('span');
       c.className = 'count';
-      c.textContent = ' \u00B7 ' + membersTotal + (membersTotal === 1 ? ' member' : ' members') + ' in the club';
+      c.textContent = ' \u00B7 ' + membersTotal + (membersTotal === 1 ? ' name claimed' : ' names claimed');
       box.appendChild(c);
     }
-    function memberLine() {
+    function paintChip() {
+      box.innerHTML = '';
       var name = lsGet('sensicode99_username');
-      if (!name) return false;
-      var no = lsGet('sensicode99_member_no');
-      box.innerHTML = '';
-      var s = document.createElement('span');
-      s.className = 'member';
-      s.textContent = '\uD83C\uDF9F\uFE0F You\'re in, ' + name + (no ? ' — Member #' + no : '');
-      box.appendChild(s);
+      if (name) {
+        var no = lsGet('sensicode99_member_no');
+        var s = document.createElement('span');
+        s.className = 'member';
+        s.textContent = '\uD83C\uDF9F\uFE0F PLAYING AS ' + name + (no ? ' \u00B7 MEMBER #' + no : '');
+        box.appendChild(s);
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = 'CHANGE';
+        btn.style.marginLeft = '10px';
+        btn.onclick = chipEdit;
+        box.appendChild(btn);
+      } else {
+        var line = document.createElement('span');
+        line.textContent = 'Set a top score in any game and your name sticks across every board.';
+        box.appendChild(line);
+      }
       paintCount();
-      return true;
     }
-    function form() {
+    function chipEdit() {
       box.innerHTML = '';
-      var label = document.createElement('span');
-      label.textContent = '\uD83C\uDF9F\uFE0F Join the club — no email, no password:';
-      box.appendChild(label);
       var input = document.createElement('input');
       input.type = 'text';
       input.maxLength = 10;
       input.placeholder = 'YOUR NAME';
+      input.value = lsGet('sensicode99_username') || '';
       input.setAttribute('aria-label', 'Your username');
       input.setAttribute('autocomplete', 'off');
       var btn = document.createElement('button');
       btn.type = 'button';
-      btn.textContent = 'CLAIM YOUR NAME';
+      btn.textContent = 'SAVE';
+      var cancel = document.createElement('button');
+      cancel.type = 'button';
+      cancel.textContent = 'CANCEL';
+      cancel.style.marginLeft = '6px';
+      cancel.onclick = paintChip;
       var msg = document.createElement('span');
       msg.className = 'msg';
       function submit() {
         var name = (input.value || '').toUpperCase().replace(/[^A-Z0-9_-]/g, '').slice(0, 10);
         if (!name) { msg.textContent = 'Type a name first — letters, numbers, _ and -.'; return; }
         btn.disabled = true;
-        msg.textContent = 'Claiming\u2026';
+        msg.textContent = 'Saving\u2026';
         try {
           fetch(TRACKER_URL + '/register', { method: 'POST', body: JSON.stringify({ name: name }), headers: { 'Content-Type': 'text/plain' } })
             .then(function (r) {
-              if (r.status === 409) { msg.textContent = "That name's claimed — try another."; btn.disabled = false; return null; }
+              if (r.status === 409) { msg.textContent = "That name's taken."; btn.disabled = false; return null; }
               if (!r.ok) throw new Error('register');
               return r.json();
             })
@@ -503,23 +518,25 @@
               if (!res) return;
               lsSet('sensicode99_username', res.name || name);
               if (typeof res.memberNo === 'number') { lsSet('sensicode99_member_no', String(res.memberNo)); membersTotal = res.memberNo; }
-              memberLine();
+              paintChip();
             })
-            .catch(function () { msg.textContent = "Couldn't reach the clubhouse — try again in a bit."; btn.disabled = false; });
-        } catch (e) { msg.textContent = "Couldn't reach the clubhouse — try again in a bit."; btn.disabled = false; }
+            .catch(function () { msg.textContent = "Couldn't save that — try again in a bit."; btn.disabled = false; });
+        } catch (e) { msg.textContent = "Couldn't save that — try again in a bit."; btn.disabled = false; }
       }
       btn.onclick = submit;
       input.addEventListener('keydown', function (ev) { if (ev.key === 'Enter') submit(); });
       box.appendChild(input);
       box.appendChild(btn);
+      box.appendChild(cancel);
       box.appendChild(msg);
       paintCount();
+      try { input.focus(); input.select(); } catch (e) {}
     }
-    if (!memberLine()) form();
+    paintChip();
     if (window.fetch) {
       fetch(TRACKER_URL + '/stats').then(function (r) { return r.ok ? r.json() : null; })
         .then(function (data) { if (data && typeof data.members === 'number') { membersTotal = data.members; paintCount(); } })
-        .catch(function () { /* the member count is a bonus; skip silently */ });
+        .catch(function () { /* the name count is a bonus; skip silently */ });
     }
   })();
 </script>

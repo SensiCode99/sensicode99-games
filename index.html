@@ -195,14 +195,14 @@
   footer .privacy { display: inline-block; margin-top: 6px; }
   footer { margin-top: 48px; color: #5f7089; font-size: .9rem; text-align: center; }
   footer a { color: #9fb0c7; }
+  .closing { width: 100%; max-width: 1100px; margin-top: 48px; border-top: 1px solid #26334d; padding-top: 30px; }
+  .closing .community { margin: 0 0 18px; }
+  .closing .claim { margin-bottom: 0; }
 </style>
 </head>
 <body>
   <h1>🎮 SensiCode99 Games</h1>
   <p class="tagline">Free browser games. No downloads. All open source.</p>
-  <p class="community" id="communityStrip" hidden></p>
-  <p style="text-align:center;margin:-14px 0 30px"><a href="leaderboards.html" style="font-weight:800;letter-spacing:.04em;color:#ffd94d">🏆 LEADERBOARDS — every Top 10, live</a></p>
-  <div class="claim" id="claimBox"></div>
   <div class="grid">
     <a class="card" href="last-call/">
       <h2>🍸 Last Call</h2>
@@ -309,6 +309,11 @@
       <div class="top10" data-top10="pet-park-panic" hidden></div>
     </a>
   </div>
+  <section class="closing">
+    <p class="community" id="communityStrip" hidden></p>
+    <p style="text-align:center;margin:0 0 22px"><a href="leaderboards.html" style="font-weight:800;letter-spacing:.04em;color:#ffd94d">🏆 LEADERBOARDS — every Top 10, live</a></p>
+    <div class="claim" id="claimBox"></div>
+  </section>
   <footer>Built by <a href="https://github.com/SensiCode99">SensiCode99</a> · <a href="https://sensicode99.com">sensicode99.com</a><br><span class="privacy">Plays and times are counted anonymously — no accounts, no tracking. Leaderboard initials are typed in by the players themselves.</span></footer>
 <script>
   var TRACKER_URL = 'https://sensicode99-stats.sensimillhai.workers.dev';

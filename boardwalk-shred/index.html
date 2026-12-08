@@ -1,0 +1,844 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Boardwalk Shred — a SENSICODE99 game</title>
+<link rel="icon" type="image/x-icon" href="favicon.ico">
+<link rel="icon" type="image/png" sizes="64x64" href="favicon.png">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<link rel="canonical" href="https://games.sensicode99.com/boardwalk-shred/">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "VideoGame",
+  "name": "Boardwalk Shred",
+  "url": "https://games.sensicode99.com/boardwalk-shred/",
+  "description": "Boardwalk Shred: a free browser skateboarding game. The arrow keys move you in every direction — dodge tourists, benches and tram tracks, grab fries and ride tickets, and hunt the rare golden all-day wristband. No downloads, no sign-ups.",
+  "genre": "Skateboarding",
+  "gamePlatform": "Web browser",
+  "applicationCategory": "Game",
+  "operatingSystem": "Any (web browser)",
+  "image": "https://games.sensicode99.com/boardwalk-shred/og.png",
+  "author": {
+    "@type": "Person",
+    "name": "Richard Ceglarski"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "SENSICODE99",
+    "url": "https://sensicode99.com/"
+  },
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD",
+    "availability": "https://schema.org/InStock"
+  }
+}
+</script>
+
+<!-- Open Graph / Twitter Card -->
+<meta property="og:type" content="website">
+<meta property="og:title" content="Boardwalk Shred">
+<meta property="og:description" content="Full-freedom skateboarding down the boardwalk. Arrow keys move you everywhere — dodge the crowd, grab the fries, hunt the golden all-day wristband.">
+<meta property="og:url" content="https://games.sensicode99.com/boardwalk-shred/">
+<meta property="og:image" content="https://games.sensicode99.com/boardwalk-shred/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Boardwalk Shred">
+<meta name="twitter:description" content="Full-freedom skateboarding down the boardwalk. Arrow keys move you everywhere — dodge the crowd, grab the fries, hunt the golden all-day wristband.">
+<meta name="twitter:image" content="https://games.sensicode99.com/boardwalk-shred/og.png">
+<meta name="description" content="Boardwalk Shred: a free browser skateboarding game. The arrow keys move you in every direction — dodge tourists, benches and tram tracks, grab fries and ride tickets, and hunt the rare golden all-day wristband. No downloads, no sign-ups.">
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; background: #070a12; color: #e8edf5;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    display: flex; flex-direction: column; align-items: center;
+    padding: 18px 12px 28px;
+    background-image: radial-gradient(1100px 500px at 50% -8%, rgba(110,168,255,.12), transparent 60%),
+                      radial-gradient(900px 480px at 85% 0%, rgba(255,180,84,.10), transparent 55%);
+  }
+  header.top { text-align: center; margin-bottom: 10px; }
+  header.top h1 { margin: 0; font-size: 26px; letter-spacing: 3px; font-weight: 900; }
+  header.top h1 .neon { color: #6ea8ff; text-shadow: 0 0 16px rgba(110,168,255,.85); }
+  header.top p { margin: 4px 0 0; color: #9fb0c7; font-size: 13.5px; }
+  header.top a { color: #6ea8ff; }
+  #wrap { width: min(96vw, 980px); }
+  /* ---------- HUD ---------- */
+  #hud {
+    display: flex; flex-wrap: wrap; gap: 8px; align-items: stretch;
+    background: #12182b; border: 1px solid #26334d; border-radius: 12px;
+    padding: 8px; margin-bottom: 8px;
+  }
+  .stat {
+    background: #0b0f17; border: 1px solid #26334d; border-radius: 8px;
+    padding: 5px 10px; font-size: 12.5px; min-width: 92px; text-align: center; flex: 1; color: #9fb0c7;
+  }
+  .stat b { display: block; font-size: 16px; color: #fff; margin-top: 1px; }
+  .hbtn {
+    background: #232c47; color: #e8edf5; border: 1px solid #3a4a75; border-radius: 8px;
+    font: inherit; font-size: 13px; font-weight: 700; padding: 6px 14px; cursor: pointer;
+  }
+  .hbtn:hover { background: #2d3a5f; }
+  /* ---------- Stage ---------- */
+  #gameBox { position: relative; }
+  canvas {
+    display: block; width: 100%; height: auto; border-radius: 16px;
+    border: 1px solid #26334d; background: #0b0f17;
+    box-shadow: 0 24px 60px rgba(0,0,0,.55);
+    touch-action: none; cursor: pointer;
+    -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none;
+  }
+  /* ---------- Overlays (compact, scrollable, never bury the button) ---------- */
+  .overlay {
+    position: absolute; inset: 0; z-index: 5; overflow-y: auto;
+    background: rgba(7,10,18,.88); border-radius: 16px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center; padding: 20px 18px;
+  }
+  .overlay h2 { font-size: 32px; margin: 0 0 8px; color: #6ea8ff; text-shadow: 0 0 16px rgba(110,168,255,.55); letter-spacing: 1px; }
+  .overlay p { font-size: 14.5px; line-height: 1.55; max-width: 560px; margin: 0 0 8px; color: #dbe4f2; }
+  .overlay .howto {
+    text-align: left; font-size: 13.5px; line-height: 1.65; color: #c6d2e6;
+    background: rgba(255,255,255,.05); border: 1px solid #26334d; border-radius: 10px;
+    padding: 10px 16px; margin: 6px 0 14px; max-width: 600px;
+  }
+  .bigbtn {
+    background: #7c5cff; color: #fff; border: 2px solid #a68dff; border-radius: 12px;
+    font: inherit; font-size: 18px; font-weight: 800; letter-spacing: 1px;
+    padding: 13px 34px; cursor: pointer; flex: none;
+  }
+  .bigbtn:hover { background: #8f71ff; }
+  .bestline { margin-top: 12px; font-size: 13px; color: #ffd94d; min-height: 16px; }
+  .hidden { display: none !important; }
+  #msg { min-height: 22px; font-size: 14.5px; font-weight: 800; color: #ffd94d; margin-top: 10px; text-align: center; }
+  .hint { text-align: center; color: #5f7089; font-size: 12.5px; margin-top: 6px; line-height: 1.6; }
+  footer { margin-top: 12px; color: #5f7089; font-size: 12.5px; text-align: center; }
+  footer a { color: #9fb0c7; }
+  @media (max-width: 560px) {
+    header.top h1 { font-size: 21px; }
+    .overlay { padding: 14px 12px; justify-content: flex-start; }
+    .overlay h2 { font-size: 23px; }
+    .overlay p { font-size: 13px; }
+    .overlay .howto { font-size: 12px; padding: 8px 12px; }
+    .bigbtn { font-size: 16px; padding: 12px 26px; }
+    .stat { min-width: 70px; font-size: 11px; padding: 4px 6px; }
+    .stat b { font-size: 14px; }
+  }
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>BOARDWALK <span class="neon">SHRED</span></h1>
+  <p>A <a href="https://sensicode99.com">SENSICODE99</a> game · arrow keys move you everywhere · hunt the golden wristband</p>
+</header>
+
+<div id="wrap">
+  <div id="hud">
+    <div class="stat">Score<b id="scoreTxt">0</b></div>
+    <div class="stat">Distance<b id="distTxt">0 ft</b></div>
+    <div class="stat">Boards<b id="livesTxt">🛹🛹🛹</b></div>
+    <div class="stat">Best<b id="bestTxt">–</b></div>
+    <button class="hbtn" id="pauseBtn">⏸ Pause</button>
+  </div>
+
+  <div id="gameBox">
+    <canvas id="game" width="960" height="540" aria-label="Boardwalk Shred skateboarding game"></canvas>
+
+    <div class="overlay" id="startScreen">
+      <h2>🛹 BOARDWALK SHRED</h2>
+      <p>The whole boardwalk is yours. No lanes, no rails — you roll forward on
+         your own and steer <b>anywhere</b>: up, down, forward, back. Weave
+         through the summer crowd, stack points, and keep your eyes open for
+         the one prize every shore kid dreams about…</p>
+      <div class="howto">
+        🛹 <b>Move:</b> <b>Arrow keys</b> or <b>WASD</b> — all four directions, the whole boardwalk is open.<br>
+        📱 <b>Mobile:</b> press and <b>drag</b> anywhere — the skater follows your finger.<br>
+        🚶 <b>Dodge:</b> tourists, tour groups, benches, trash cans and the tram-track gaps. Three wipeouts ends the run.<br>
+        🍟 <b>Grab:</b> fries (+10) and 🎟️ ride tickets (+25). Skim past trouble for a <b>CLOSE ONE!</b> (+15).<br>
+        🎫 <b>THE PRIZE:</b> a golden <b>ALL-DAY WRISTBAND</b> appears only every so often — rides and water park, all day. Worth <b>+150</b>. Don't miss it.<br>
+        ⏸ <b>P</b> or the Pause button to pause. The boards speed up the longer you roll.
+      </div>
+      <button class="bigbtn" id="startBtn">START SHREDDING</button>
+      <p class="bestline" id="bestLine"></p>
+    </div>
+
+    <div class="overlay hidden" id="endScreen">
+      <h2>💥 RUN OVER</h2>
+      <p id="endText"></p>
+      <button class="bigbtn" id="againBtn">SHRED AGAIN</button>
+      <p class="bestline" id="endBestLine"></p>
+    </div>
+
+    <div class="overlay hidden" id="pauseScreen">
+      <h2>⏸ PAUSED</h2>
+      <p>Catching your breath on the boards…</p>
+      <button class="bigbtn" id="resumeBtn">RESUME</button>
+    </div>
+  </div>
+
+  <div id="msg"></div>
+  <p class="hint">Arrow keys / WASD move in every direction · drag on touch screens · P pauses · the golden wristband is rare — grab it</p>
+</div>
+
+<footer>
+  Free in your browser · no downloads · <a href="https://games.sensicode99.com">More SENSICODE99 games</a>
+</footer>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ============================== stats ============================== */
+  var STATS_KEY = 'sensicode99_game_stats';
+  var GAME_ID = 'boardwalk-shred';
+  function loadStats() {
+    try { return JSON.parse(localStorage.getItem(STATS_KEY) || '{}') || {}; }
+    catch (e) { return {}; }
+  }
+  function saveStats(patch) {
+    try {
+      var all = loadStats();
+      var s = all[GAME_ID] || { plays: 0, best: 0, bestLabel: '', seconds: 0, lastPlayed: '' };
+      patch(s);
+      all[GAME_ID] = s;
+      localStorage.setItem(STATS_KEY, JSON.stringify(all));
+    } catch (e) { /* private mode */ }
+  }
+
+  /* ============ SENSICODE99 global tracker (fire-and-forget) ============
+     Anonymous play/time reporting + the Top-10 leaderboard initials flow.
+     A dead or blocked tracker changes nothing: every call is wrapped. */
+  var TRACKER_URL = 'https://sensicode99-stats.sensimillhai.workers.dev';
+  var TRK_ID = 'boardwalk-shred';
+  var trkPending = 0;   /* seconds of play not yet reported */
+  var trkRunWave = 0;   /* mount-fund-defense only: highest wave cleared this run */
+  function trkSend(payload) {
+    try {
+      var body = JSON.stringify(payload);
+      if (navigator.sendBeacon) {
+        navigator.sendBeacon(TRACKER_URL + '/report', new Blob([body], { type: 'text/plain' }));
+      } else if (window.fetch) {
+        fetch(TRACKER_URL + '/report', { method: 'POST', body: body, keepalive: true, headers: { 'Content-Type': 'text/plain' } }).then(function () {}, function () {});
+      }
+    } catch (e) { /* tracker is optional — the game plays on */ }
+  }
+  function trkPlay() { trkSend({ game: TRK_ID, play: 1, seconds: 0 }); }
+  function trkTick(add) {
+    if (!(add > 0)) return;
+    trkPending += add;
+    if (trkPending >= 30) {
+      var chunk = Math.floor(trkPending / 30) * 30;
+      trkPending -= chunk;
+      trkSend({ game: TRK_ID, seconds: chunk });
+    }
+  }
+  function trkFlush() {
+    var whole = Math.floor(trkPending);
+    if (whole > 0) { trkPending -= whole; trkSend({ game: TRK_ID, seconds: whole }); }
+  }
+  if (window.addEventListener) window.addEventListener('pagehide', trkFlush);
+  function trkGameOver(score, label) {
+    trkFlush();
+    trkSend({ game: TRK_ID, seconds: 0, score: score, bestLabel: label });
+    trkBoardPrompt(score, label);
+  }
+  function trkFetchStats(cb) {
+    var done = false;
+    function finish(data) { if (!done) { done = true; cb(data); } }
+    try {
+      if (!window.fetch) { finish(null); return; }
+      setTimeout(function () { finish(null); }, 3000);
+      fetch(TRACKER_URL + '/stats', { cache: 'no-store' }).then(function (r) {
+        if (!r.ok) throw new Error('stats');
+        return r.json();
+      }).then(function (data) { finish(data); }).catch(function () { finish(null); });
+    } catch (e) { finish(null); }
+  }
+  function trkBoardPrompt(score, label) {
+    try {
+      if (!(score > 0)) return;
+      trkFetchStats(function (data) {
+        if (!data || !data.boards) return;
+        var board = data.boards[TRK_ID] || [];
+        var qualifies = board.length < 10 || score > board[board.length - 1].score;
+        if (qualifies) trkShowInitials(score, label);
+      });
+    } catch (e) { /* silent */ }
+  }
+    function trkClaimName(name) {
+    /* Members club: if this device plays under `name` but has no member
+       number yet, claim it (or fetch the number) — fire-and-forget. A taken
+       name or a dead tracker is ignored silently; the claim surfaces on the
+       hub / leaderboards pages handle the messaging. */
+    try {
+      var user = '', no = '';
+      try { user = localStorage.getItem('sensicode99_username') || ''; } catch (e) {}
+      try { no = localStorage.getItem('sensicode99_member_no') || ''; } catch (e) {}
+      if (no) return;
+      if (user && user !== name) return;
+      if (!window.fetch) return;
+      fetch(TRACKER_URL + '/register', { method: 'POST', body: JSON.stringify({ name: name }), headers: { 'Content-Type': 'text/plain' } })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (res) {
+          if (res && res.ok) {
+            try {
+              if (!user) localStorage.setItem('sensicode99_username', res.name || name);
+              if (typeof res.memberNo === 'number') localStorage.setItem('sensicode99_member_no', String(res.memberNo));
+            } catch (e) {}
+          }
+        })
+        .catch(function () { /* silent */ });
+    } catch (e) { /* silent */ }
+  }
+  function trkShowInitials(score, label) {
+    try {
+      if (document.getElementById('trkOverlay')) return;
+      var last = '';
+      try { last = localStorage.getItem('sensicode99_username') || localStorage.getItem(TRK_ID + '_initials') || ''; } catch (e) {}
+      var ov = document.createElement('div');
+      ov.id = 'trkOverlay';
+      ov.setAttribute('style', 'position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:9999;background:#0d1420;border:2px solid #ffd94d;border-radius:12px;padding:14px 16px;color:#e8edf5;font-family:ui-monospace,Menlo,Consolas,monospace;text-align:center;box-shadow:0 10px 34px rgba(0,0,0,.55);max-width:92vw;');
+      var head = document.createElement('div');
+      head.textContent = '🏆 TOP 10 — ENTER YOUR NAME';
+      head.setAttribute('style', 'font-size:15px;letter-spacing:.12em;margin-bottom:8px;');
+      ov.appendChild(head);
+      var row = document.createElement('div');
+      var input = document.createElement('input');
+      input.type = 'text';
+      input.maxLength = 10;
+      input.placeholder = 'YOUR NAME';
+      input.value = last;
+      input.setAttribute('style', 'width:230px;font-size:22px;text-align:center;letter-spacing:.18em;text-transform:uppercase;font-family:inherit;background:#131a28;color:#ffd94d;border:1px solid #26334d;border-radius:8px;padding:6px 4px 6px 10px;');
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.textContent = 'SAVE';
+      btn.setAttribute('style', 'margin-left:10px;font-size:16px;font-family:inherit;letter-spacing:.1em;background:#ffd94d;color:#0d1420;border:0;border-radius:8px;padding:9px 16px;cursor:pointer;font-weight:700;');
+      var close = document.createElement('button');
+      close.type = 'button';
+      close.textContent = '✕';
+      close.setAttribute('style', 'margin-left:8px;font-size:14px;background:transparent;color:#9fb0c7;border:0;cursor:pointer;');
+      close.onclick = function () { if (ov.parentNode) ov.parentNode.removeChild(ov); };
+      btn.onclick = function () {
+        btn.disabled = true;
+        var name = (input.value || '').toUpperCase().replace(/[^A-Z0-9_-]/g, '').slice(0, 10) || 'ACE';
+        try { localStorage.setItem(TRK_ID + '_initials', name); } catch (e) {}
+        trkClaimName(name);
+        function finish(msg) {
+          ov.innerHTML = '';
+          var line = document.createElement('div');
+          line.textContent = msg;
+          line.setAttribute('style', 'font-size:16px;letter-spacing:.08em;');
+          ov.appendChild(line);
+          setTimeout(function () { if (ov.parentNode) ov.parentNode.removeChild(ov); }, 4200);
+        }
+        try {
+          fetch(TRACKER_URL + '/report', { method: 'POST', body: JSON.stringify({ game: TRK_ID, board: { name: name, score: score, label: label } }), headers: { 'Content-Type': 'text/plain' } })
+            .then(function (r) { if (!r.ok) throw new Error('post'); return r.json(); })
+            .then(function (res) {
+              if (res && typeof res.rank === 'number' && res.rank > 0) finish('🏆 #' + res.rank + ' on the board!');
+              else if (res && res.rank === -1) finish("So close — didn't crack the Top 10");
+              else if (ov.parentNode) ov.parentNode.removeChild(ov);
+            })
+            .catch(function () { if (ov.parentNode) ov.parentNode.removeChild(ov); });
+        } catch (e) { if (ov.parentNode) ov.parentNode.removeChild(ov); }
+      };
+      row.appendChild(input);
+      row.appendChild(btn);
+      row.appendChild(close);
+      ov.appendChild(row);
+      document.body.appendChild(ov);
+      try { input.focus(); input.select(); } catch (e) {}
+    } catch (e) { /* silent */ }
+  }
+  function fmt(n) { return n.toLocaleString('en-US'); }
+
+  /* ============================== dom ============================== */
+  function el(id) { return document.getElementById(id); }
+  var canvas = el('game'), ctx = canvas.getContext('2d');
+  var W = 960, H = 540;
+  var FIELD_TOP = 138, FIELD_BOT = H - 16;
+  var scoreTxt = el('scoreTxt'), distTxt = el('distTxt'), livesTxt = el('livesTxt'),
+      bestTxt = el('bestTxt'), msgEl = el('msg'),
+      startScreen = el('startScreen'), endScreen = el('endScreen'), pauseScreen = el('pauseScreen'),
+      endText = el('endText'), bestLine = el('bestLine'), endBestLine = el('endBestLine');
+
+  /* ============================== state ============================== */
+  // phase: menu | playing | over   (paused overlays play)
+  var phase = 'menu', paused = false;
+  var skater = { x: 180, y: 330, r: 21, vx: 0, vy: 0, invuln: 0, lean: 0 };
+  var keys = {};
+  var dragTarget = null; // {x,y} in game coords while touching
+  var obstacles = [], pickups = [], floaters = [], confetti = [];
+  var score = 0, lives = 3, elapsed = 0, scrollX = 0, shake = 0;
+  var spawnT = 0.8, pickupT = 1.6, bandT = 30 + Math.random() * 15;
+  var bands = 0, nearMisses = 0;
+  var playSeconds = 0, statTick = 0, endStats = null;
+
+  function worldSpeed() { return Math.min(560, 250 + elapsed * 4.5); }
+  function distFt() { return Math.floor(scrollX / 6); }
+
+  function addFloater(x, y, text, color, big) {
+    floaters.push({ x: x, y: y, text: text, color: color || '#ffd94d', t: 0, life: big ? 1.6 : 1.05, big: !!big });
+  }
+  function burst(x, y, color, n) {
+    for (var i = 0; i < (n || 9); i++) {
+      confetti.push({ x: x, y: y, vx: (Math.random() - 0.5) * 380, vy: -(90 + Math.random() * 280), t: 0, color: color });
+    }
+  }
+  function setMsg(t) { msgEl.textContent = t || ''; }
+
+  var bestCache = 0;
+  function refreshBest() {
+    var all = loadStats(), st = all[GAME_ID];
+    bestCache = st ? (st.best || 0) : 0;
+  }
+  function refreshHUD() {
+    scoreTxt.textContent = fmt(score);
+    distTxt.textContent = fmt(distFt()) + ' ft';
+    var s = '';
+    for (var i = 0; i < 3; i++) s += i < lives ? '🛹' : '💥';
+    livesTxt.textContent = s;
+    bestTxt.textContent = bestCache > 0 ? fmt(bestCache) : '–';
+  }
+
+  /* ============================== spawning ============================== */
+  var OB_KINDS = [
+    { kind: 'tourist', r: 20, w: 0.34 },
+    { kind: 'trash',   r: 18, w: 0.22 },
+    { kind: 'bench',   r: 26, w: 0.18 },
+    { kind: 'group',   r: 30, w: 0.14 },
+    { kind: 'track',   r: 30, w: 0.12 }
+  ];
+  function pickKind() {
+    var roll = Math.random(), acc = 0;
+    for (var i = 0; i < OB_KINDS.length; i++) { acc += OB_KINDS[i].w; if (roll <= acc) return OB_KINDS[i]; }
+    return OB_KINDS[0];
+  }
+  function spawnObstacle(kind, x, y) {
+    var def = null;
+    for (var i = 0; i < OB_KINDS.length; i++) if (OB_KINDS[i].kind === kind) def = OB_KINDS[i];
+    if (!def) def = pickKind();
+    var o = {
+      kind: def.kind, r: def.r,
+      x: typeof x === 'number' ? x : W + 50,
+      y: typeof y === 'number' ? y : FIELD_TOP + 40 + Math.random() * (FIELD_BOT - FIELD_TOP - 70),
+      passed: false
+    };
+    obstacles.push(o);
+    return o;
+  }
+  var PK = { fries: { pts: 10, icon: '🍟', r: 16 }, ticket: { pts: 25, icon: '🎟️', r: 16 }, wristband: { pts: 150, icon: '🎫', r: 20 } };
+  function spawnPickup(kind, x, y) {
+    if (!PK[kind]) kind = Math.random() < 0.62 ? 'fries' : 'ticket';
+    var p = {
+      kind: kind, pts: PK[kind].pts, icon: PK[kind].icon, r: PK[kind].r,
+      x: typeof x === 'number' ? x : W + 50,
+      y: typeof y === 'number' ? y : FIELD_TOP + 36 + Math.random() * (FIELD_BOT - FIELD_TOP - 62),
+      bob: Math.random() * Math.PI * 2
+    };
+    pickups.push(p);
+    return p;
+  }
+
+  /* ============================== flow ============================== */
+  function startGame() {
+    phase = 'playing'; paused = false;
+    skater.x = 180; skater.y = 330; skater.vx = 0; skater.vy = 0; skater.invuln = 0; skater.lean = 0;
+    obstacles = []; pickups = []; floaters = []; confetti = [];
+    score = 0; lives = 3; elapsed = 0; scrollX = 0; shake = 0;
+    spawnT = 0.9; pickupT = 1.4; bandT = 30 + Math.random() * 15;
+    bands = 0; nearMisses = 0;
+    playSeconds = 0; statTick = 0; endStats = null;
+    dragTarget = null; keys = {};
+    startScreen.classList.add('hidden');
+    endScreen.classList.add('hidden');
+    pauseScreen.classList.add('hidden');
+    setMsg('');
+    saveStats(function (s) { s.plays += 1; s.lastPlayed = new Date().toISOString(); });
+    trkPlay();
+    refreshHUD();
+  }
+  function wipeout(o) {
+    lives -= 1;
+    skater.invuln = 1.6;
+    shake = 0.35;
+    burst(skater.x, skater.y, '#e05656', 12);
+    addFloater(skater.x, skater.y - 44, '💥 WIPEOUT!', '#e05656');
+    setMsg(lives > 0 ? '💥 Wipeout! ' + lives + (lives === 1 ? ' board' : ' boards') + ' left' : '');
+    refreshHUD();
+    if (lives <= 0) endGame();
+  }
+  function collect(p) {
+    score += p.pts;
+    if (p.kind === 'wristband') {
+      bands += 1;
+      burst(p.x, p.y, '#ffd94d', 22);
+      addFloater(W / 2, 190, '🎫 ALL-DAY WRISTBAND! +150', '#ffd94d', true);
+      setMsg('🎫 ALL-DAY WRISTBAND! Rides + water park, all day — +150!');
+    } else {
+      addFloater(p.x, p.y - 26, '+' + p.pts, p.kind === 'ticket' ? '#6ea8ff' : '#ffd94d');
+    }
+    refreshHUD();
+  }
+  function endGame() {
+    phase = 'over';
+    endStats = { score: score, dist: distFt(), bands: bands, near: nearMisses };
+    saveStats(function (s) {
+      if (score > s.best) { s.best = score; s.bestLabel = fmt(score) + ' pts'; }
+    });
+    trkGameOver(score, fmt(score) + ' pts');
+    refreshBest();
+    endText.textContent = 'You shredded ' + fmt(endStats.dist) + ' ft for ' + fmt(score) + ' points' +
+      (bands > 0 ? ' — and scored ' + bands + ' all-day wristband' + (bands > 1 ? 's' : '') + '! 🎫' : '.') +
+      ' The boardwalk will be there tomorrow.';
+    var all = loadStats(), st = all[GAME_ID];
+    endBestLine.textContent = st && st.best > 0 ? '🏆 Best run: ' + st.bestLabel : '';
+    endScreen.classList.remove('hidden');
+    refreshHUD();
+  }
+  function togglePause(force) {
+    if (phase !== 'playing') return;
+    paused = typeof force === 'boolean' ? force : !paused;
+    if (paused) pauseScreen.classList.remove('hidden');
+    else pauseScreen.classList.add('hidden');
+  }
+
+  /* ============================== update ============================== */
+  function update(dt) {
+    if (paused || phase !== 'playing') return;
+    elapsed += dt;
+    var spd = worldSpeed();
+    scrollX += spd * dt;
+    if (shake > 0) shake -= dt;
+    if (skater.invuln > 0) skater.invuln -= dt;
+
+    // --- skater movement: drag target wins, else keys ---
+    var mvx = 0, mvy = 0;
+    if (dragTarget) {
+      var dx = dragTarget.x - skater.x, dy = dragTarget.y - skater.y;
+      var d = Math.sqrt(dx * dx + dy * dy);
+      if (d > 6) {
+        var dv = Math.min(470, 140 + d * 3.2);
+        mvx = (dx / d) * dv; mvy = (dy / d) * dv;
+      }
+    } else {
+      var KS = 345;
+      if (keys.ArrowLeft || keys.KeyA) mvx -= KS;
+      if (keys.ArrowRight || keys.KeyD) mvx += KS;
+      if (keys.ArrowUp || keys.KeyW) mvy -= KS;
+      if (keys.ArrowDown || keys.KeyS) mvy += KS;
+      if (mvx !== 0 && mvy !== 0) { mvx *= 0.7071; mvy *= 0.7071; }
+    }
+    skater.vx = mvx; skater.vy = mvy;
+    skater.x += mvx * dt; skater.y += mvy * dt;
+    skater.x = Math.max(36, Math.min(W - 30, skater.x));
+    skater.y = Math.max(FIELD_TOP + 22, Math.min(FIELD_BOT, skater.y));
+    skater.lean = skater.lean + ((Math.max(-0.3, Math.min(0.3, mvy / 900))) - skater.lean) * Math.min(1, dt * 10);
+
+    // --- spawning ---
+    spawnT -= dt;
+    if (spawnT <= 0) {
+      spawnObstacle();
+      var base = Math.max(0.60, 1.15 - elapsed * 0.006);
+      spawnT = base * (0.8 + Math.random() * 0.5);
+    }
+    pickupT -= dt;
+    if (pickupT <= 0) { spawnPickup(); pickupT = 1.4 + Math.random() * 1.4; }
+    bandT -= dt;
+    if (bandT <= 0) {
+      spawnPickup('wristband');
+      setMsg('🎫 A golden ALL-DAY WRISTBAND is on the boards…');
+      bandT = 30 + Math.random() * 15;
+    }
+
+    // --- obstacles ---
+    obstacles = obstacles.filter(function (o) {
+      o.x -= spd * dt;
+      if (o.x < -70) return false;
+      if (!o.passed && o.x + o.r < skater.x - skater.r) {
+        o.passed = true;
+        if (Math.abs(o.y - skater.y) < 80) {
+          nearMisses += 1; score += 15;
+          addFloater(skater.x + 10, skater.y - 40, 'CLOSE ONE! +15', '#7ed492');
+          refreshHUD();
+        }
+      }
+      if (skater.invuln <= 0) {
+        var ddx = o.x - skater.x, ddy = o.y - skater.y;
+        var rr2 = (o.r + skater.r - 6);
+        if (ddx * ddx + ddy * ddy < rr2 * rr2) { wipeout(o); return false; }
+      }
+      return true;
+    });
+    if (phase !== 'playing') return; // wipeout may have ended the run mid-filter
+
+    // --- pickups ---
+    pickups = pickups.filter(function (p) {
+      p.x -= spd * dt;
+      if (p.x < -50) {
+        if (p.kind === 'wristband') setMsg('🎫 The wristband got away…');
+        return false;
+      }
+      var ddx = p.x - skater.x, ddy = p.y - skater.y;
+      var rr2 = p.r + skater.r + 6;
+      if (ddx * ddx + ddy * ddy < rr2 * rr2) { collect(p); return false; }
+      return true;
+    });
+
+    floaters = floaters.filter(function (f) { f.t += dt; return f.t < f.life; });
+    confetti = confetti.filter(function (s) {
+      s.t += dt; s.vy += 1500 * dt; s.x += s.vx * dt; s.y += s.vy * dt;
+      return s.t < 0.75 && s.y < H;
+    });
+    refreshHUD();
+    playSeconds += dt; statTick += dt;
+    if (statTick >= 5) {
+      var add = Math.floor(playSeconds); playSeconds -= add; statTick = 0;
+      if (add > 0) saveStats(function (s) { s.seconds += add; });
+      trkTick(add);
+    }
+  }
+
+  /* ============================== draw ============================== */
+  function rr(x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+  var shopCols = ['#e05656', '#f5c542', '#3fae5a', '#6ea8ff', '#ff9f43', '#c9b8ff', '#ff5ca8', '#39c2d7'];
+  function drawScene(t) {
+    // sky
+    var g = ctx.createLinearGradient(0, 0, 0, 150);
+    g.addColorStop(0, '#6db9ec'); g.addColorStop(1, '#cfeeff');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, 150);
+    // sun
+    ctx.fillStyle = '#ffe27a';
+    ctx.shadowColor = 'rgba(255,226,122,.9)'; ctx.shadowBlur = 22;
+    ctx.beginPath(); ctx.arc(884, 40, 24, 0, Math.PI * 2); ctx.fill();
+    ctx.shadowBlur = 0;
+    // skyline of shops (parallax, slow)
+    var off = (scrollX * 0.35) % 118;
+    for (var i = -1; i < 10; i++) {
+      var bx = i * 118 - off, bh = 52 + ((i * 37 + 400) % 34);
+      ctx.fillStyle = shopCols[((i % 8) + 8) % 8] + '55';
+      ctx.fillRect(bx, 118 - bh, 104, bh);
+      ctx.fillStyle = 'rgba(255,255,255,0.20)';
+      ctx.fillRect(bx, 118 - bh, 104, 8);
+    }
+    // ferris wheel
+    var wx = 742, wy = 62, wr = 44, rot = t * 0.25;
+    ctx.strokeStyle = 'rgba(30,50,90,0.55)'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(wx, wy, wr, 0, Math.PI * 2); ctx.stroke();
+    for (var s2 = 0; s2 < 6; s2++) {
+      var a = rot + s2 * Math.PI / 3;
+      ctx.beginPath(); ctx.moveTo(wx, wy);
+      ctx.lineTo(wx + Math.cos(a) * wr, wy + Math.sin(a) * wr); ctx.stroke();
+      ctx.fillStyle = shopCols[s2 % shopCols.length];
+      ctx.beginPath(); ctx.arc(wx + Math.cos(a) * wr, wy + Math.sin(a) * wr, 5.5, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.beginPath(); ctx.moveTo(wx - 16, 118); ctx.lineTo(wx, wy); ctx.lineTo(wx + 16, 118); ctx.stroke();
+    // boardwalk planks
+    var bg = ctx.createLinearGradient(0, 118, 0, H);
+    bg.addColorStop(0, '#c49a63'); bg.addColorStop(1, '#a67c4c');
+    ctx.fillStyle = bg; ctx.fillRect(0, 118, W, H - 118);
+    ctx.strokeStyle = 'rgba(90,60,25,0.35)'; ctx.lineWidth = 2;
+    var poff = scrollX % 52;
+    ctx.beginPath();
+    for (var px = -poff; px < W; px += 52) { ctx.moveTo(px, 118); ctx.lineTo(px, H); }
+    ctx.stroke();
+    ctx.strokeStyle = 'rgba(90,60,25,0.22)';
+    ctx.beginPath();
+    ctx.moveTo(0, 250); ctx.lineTo(W, 250);
+    ctx.moveTo(0, 392); ctx.lineTo(W, 392);
+    ctx.stroke();
+    // railing at the top of the boards
+    ctx.fillStyle = '#5d4326'; ctx.fillRect(0, 112, W, 7);
+    ctx.fillStyle = 'rgba(70,48,20,0.7)';
+    var roff = scrollX % 64;
+    for (var rx = -roff; rx < W; rx += 64) ctx.fillRect(rx, 96, 5, 18);
+  }
+  function drawObstacle(o, t) {
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    // shadow
+    ctx.fillStyle = 'rgba(60,38,10,0.30)';
+    ctx.beginPath(); ctx.ellipse(o.x, o.y + o.r * 0.82, o.r * 0.95, o.r * 0.30, 0, 0, Math.PI * 2); ctx.fill();
+    if (o.kind === 'tourist') {
+      ctx.font = '40px system-ui, sans-serif'; ctx.fillText('🧍', o.x, o.y - 2);
+    } else if (o.kind === 'group') {
+      ctx.font = '42px system-ui, sans-serif'; ctx.fillText('👨‍👩‍👧', o.x, o.y - 2);
+    } else if (o.kind === 'trash') {
+      ctx.font = '36px system-ui, sans-serif'; ctx.fillText('🗑️', o.x, o.y - 2);
+    } else if (o.kind === 'bench') {
+      ctx.fillStyle = '#6e4f2a';
+      rr(o.x - 36, o.y - 12, 72, 9, 3); ctx.fill();
+      rr(o.x - 36, o.y + 1, 72, 7, 3); ctx.fill();
+      ctx.fillRect(o.x - 30, o.y + 8, 7, 14); ctx.fillRect(o.x + 23, o.y + 8, 7, 14);
+      ctx.fillStyle = '#54391c';
+      rr(o.x - 36, o.y - 24, 72, 8, 3); ctx.fill();
+    } else if (o.kind === 'track') {
+      // tram-track gap: missing boards with steel rails
+      ctx.fillStyle = '#3a2c18';
+      rr(o.x - 30, o.y - 30, 60, 60, 6); ctx.fill();
+      ctx.fillStyle = '#9aa4ae';
+      ctx.fillRect(o.x - 30, o.y - 16, 60, 5);
+      ctx.fillRect(o.x - 30, o.y + 11, 60, 5);
+      ctx.fillStyle = 'rgba(255,255,255,0.25)';
+      ctx.fillRect(o.x - 30, o.y - 16, 60, 2);
+      ctx.fillRect(o.x - 30, o.y + 11, 60, 2);
+    }
+  }
+  function drawPickup(p, t) {
+    var bobY = Math.sin(t * 3 + p.bob) * 4;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    if (p.kind === 'wristband') {
+      var pulse = 0.75 + 0.25 * Math.sin(t * 6);
+      ctx.save();
+      ctx.globalAlpha = 0.5 * pulse;
+      ctx.fillStyle = '#ffd94d';
+      ctx.shadowColor = '#ffd94d'; ctx.shadowBlur = 34;
+      ctx.beginPath(); ctx.arc(p.x, p.y + bobY, 30 * pulse + 8, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+      ctx.font = '38px system-ui, sans-serif';
+      ctx.fillText('🎫', p.x, p.y + bobY);
+      ctx.font = '900 12.5px system-ui, sans-serif'; ctx.fillStyle = '#7a5200';
+      ctx.fillText('ALL DAY!', p.x, p.y + bobY + 30);
+    } else {
+      ctx.font = '30px system-ui, sans-serif';
+      ctx.fillText(p.icon, p.x, p.y + bobY);
+    }
+  }
+  function drawSkater(t) {
+    var s = skater;
+    // shadow
+    ctx.fillStyle = 'rgba(60,38,10,0.35)';
+    ctx.beginPath(); ctx.ellipse(s.x, s.y + 20, 30, 8, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.save();
+    ctx.translate(s.x, s.y);
+    ctx.rotate(s.lean);
+    if (s.invuln > 0 && Math.floor(t * 14) % 2 === 0) ctx.globalAlpha = 0.35;
+    // board
+    ctx.fillStyle = '#20303f';
+    rr(-27, 12, 54, 7, 3.5); ctx.fill();
+    ctx.fillStyle = '#ff5ca8';
+    rr(-27, 12, 54, 3, 1.5); ctx.fill();
+    ctx.fillStyle = '#14181f';
+    ctx.beginPath(); ctx.arc(-16, 22, 4.5, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(16, 22, 4.5, 0, Math.PI * 2); ctx.fill();
+    // rider
+    ctx.font = '40px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('🧑', 0, -12);
+    ctx.restore();
+    ctx.globalAlpha = 1;
+  }
+  function drawFloaters() {
+    ctx.textAlign = 'center';
+    floaters.forEach(function (f) {
+      ctx.globalAlpha = Math.max(0, 1 - f.t / f.life);
+      ctx.font = f.big ? '900 34px system-ui, sans-serif' : '800 16.5px system-ui, sans-serif';
+      if (f.big) { ctx.shadowColor = 'rgba(255,217,77,.9)'; ctx.shadowBlur = 18; }
+      ctx.fillStyle = f.color;
+      ctx.fillText(f.text, f.x, f.y - f.t * (f.big ? 18 : 30));
+      ctx.shadowBlur = 0;
+    });
+    ctx.globalAlpha = 1;
+    confetti.forEach(function (s) {
+      ctx.globalAlpha = Math.max(0, 1 - s.t / 0.75);
+      ctx.fillStyle = s.color;
+      ctx.fillRect(s.x - 3, s.y - 3, 6, 6);
+    });
+    ctx.globalAlpha = 1;
+  }
+  function draw(t) {
+    ctx.clearRect(0, 0, W, H);
+    ctx.save();
+    if (shake > 0) ctx.translate((Math.random() - 0.5) * 10 * shake * 3, (Math.random() - 0.5) * 8 * shake * 3);
+    drawScene(t);
+    pickups.forEach(function (p) { drawPickup(p, t); });
+    obstacles.forEach(function (o) { drawObstacle(o, t); });
+    drawSkater(t);
+    drawFloaters();
+    ctx.restore();
+    if (phase === 'menu') {
+      ctx.fillStyle = 'rgba(7,10,18,.35)'; ctx.fillRect(0, 0, W, H);
+    }
+  }
+
+  /* ============================== loop ============================== */
+  var lastTs = 0, clockT = 0;
+  function frame(ts) {
+    var dt = Math.min(0.05, (ts - lastTs) / 1000 || 0);
+    lastTs = ts; clockT += dt;
+    update(dt);
+    draw(clockT);
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+
+  /* ============================== input ============================== */
+  function toGame(ev) {
+    var rect = canvas.getBoundingClientRect();
+    var cx = (ev.touches && ev.touches[0]) ? ev.touches[0].clientX : ev.clientX;
+    var cy = (ev.touches && ev.touches[0]) ? ev.touches[0].clientY : ev.clientY;
+    return { x: (cx - rect.left) * (W / rect.width), y: (cy - rect.top) * (H / rect.height) };
+  }
+  canvas.addEventListener('pointerdown', function (ev) {
+    if (phase !== 'playing') return;
+    dragTarget = toGame(ev);
+  });
+  canvas.addEventListener('pointermove', function (ev) {
+    if (dragTarget && phase === 'playing') dragTarget = toGame(ev);
+  });
+  function endDrag() { dragTarget = null; }
+  canvas.addEventListener('pointerup', endDrag);
+  canvas.addEventListener('pointercancel', endDrag);
+  canvas.addEventListener('pointerleave', endDrag);
+  window.addEventListener('keydown', function (ev) {
+    if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Space'].indexOf(ev.code) !== -1) ev.preventDefault();
+    keys[ev.code] = true;
+    if (ev.code === 'KeyP') togglePause();
+    if ((ev.code === 'Space' || ev.code === 'Enter') && phase !== 'playing') startGame();
+  });
+  window.addEventListener('keyup', function (ev) { keys[ev.code] = false; });
+  el('startBtn').addEventListener('click', startGame);
+  el('againBtn').addEventListener('click', startGame);
+  el('pauseBtn').addEventListener('click', function () { togglePause(); });
+  el('resumeBtn').addEventListener('click', function () { togglePause(false); });
+
+  /* ============================== init ============================== */
+  (function init() {
+    var all = loadStats(), st = all[GAME_ID];
+    if (st && st.best > 0) bestLine.textContent = '🏆 Best run: ' + st.bestLabel;
+    refreshBest();
+    refreshHUD();
+  })();
+
+  /* ============================== test hooks ============================== */
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = {
+      startGame: startGame,
+      update: update,
+      togglePause: togglePause,
+      setKey: function (code, down) { keys[code] = !!down; },
+      setDrag: function (p) { dragTarget = p; },
+      setSkater: function (x, y) { skater.x = x; skater.y = y; },
+      spawnObstacle: spawnObstacle,
+      spawnPickup: spawnPickup,
+      state: function () {
+        return { phase: phase, score: score, lives: lives, elapsed: elapsed,
+                 distFt: distFt(), worldSpeed: worldSpeed(), bands: bands, nearMisses: nearMisses,
+                 skater: { x: skater.x, y: skater.y, invuln: skater.invuln },
+                 obstacles: obstacles.length, pickups: pickups.length, paused: paused };
+      }
+    };
+  }
+})();
+</script>
+</body>
+</html>

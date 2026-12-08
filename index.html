@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SensiCode99 Games</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: #0b0f17; color: #e8edf5; min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding: 48px 20px; }
+  h1 { font-size: 2.4rem; margin: 0 0 8px; text-align: center; }
+  .tagline { color: #9fb0c7; margin: 0 0 40px; text-align: center; font-size: 1.1rem; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 340px)); gap: 20px; width: 100%; max-width: 760px; justify-content: center; }
+  .card { background: #131a28; border: 1px solid #26334d; border-radius: 14px; padding: 26px; text-decoration: none; color: inherit; transition: transform .15s ease, border-color .15s ease, box-shadow .15s ease; display: block; }
+  .card:hover { transform: translateY(-4px); border-color: #7c5cff; box-shadow: 0 12px 32px rgba(124,92,255,.25); }
+  .card h2 { margin: 0 0 10px; font-size: 1.35rem; }
+  .card p { margin: 0; color: #9fb0c7; line-height: 1.5; }
+  footer { margin-top: 48px; color: #5f7089; font-size: .9rem; text-align: center; }
+  footer a { color: #9fb0c7; }
+</style>
+</head>
+<body>
+  <h1>🎮 SensiCode99 Games</h1>
+  <p class="tagline">Free browser games. No downloads. All open source.</p>
+  <div class="grid">
+    <a class="card" href="mount-fund-defense/">
+      <h2>🐴 Mount Fund Defense</h2>
+      <p>A tower defense where every tower comes out of the mount fund. Defend the pile, hit 100g, buy the mount.</p>
+    </a>
+    <a class="card" href="pet-park-panic/">
+      <h2>🐾 Pet Park Panic</h2>
+      <p>Catch the treats, dodge the onions. Starring the real pets of the SensimillHAI Discord.</p>
+    </a>
+  </div>
+  <footer>Built by <a href="https://github.com/SensiCode99">SensiCode99</a> · <a href="https://sensicode99.com">sensicode99.com</a></footer>
+</body>
+</html>

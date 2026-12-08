@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Leaderboards — SENSICODE99 Games</title>
+<meta name="description" content="Live Top 10 leaderboards for all thirteen SENSICODE99 browser games — real plays, real scores, arcade initials. No accounts, no downloads.">
+<link rel="canonical" href="https://games.sensicode99.com/leaderboards.html">
+<link rel="icon" type="image/x-icon" href="favicon.ico">
+<link rel="icon" type="image/png" sizes="64x64" href="favicon.png">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="SENSICODE99 Leaderboards">
+<meta property="og:description" content="Top 10 for every game — counted live from real plays. Set the first score, or take the crown.">
+<meta property="og:url" content="https://games.sensicode99.com/leaderboards.html">
+<meta property="og:image" content="https://games.sensicode99.com/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+  :root {
+    --bg: #07070f; --card: #10101e; --line: rgba(124,92,255,.28);
+    --text: #f2f0fa; --muted: #a49fc0; --dim: #6f6a8c;
+    --steel: #d8d2f0; --violet: #7c5cff; --gold: #ffd75e;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: "Segoe UI", system-ui, -apple-system, sans-serif; min-height: 100vh; }
+  a { color: var(--steel); }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 26px 16px 40px; }
+  header { text-align: center; padding: 10px 0 4px; }
+  header h1 { font-size: 30px; font-weight: 900; letter-spacing: .02em; }
+  header h1 .trophy { filter: drop-shadow(0 4px 12px rgba(255,215,94,.35)); }
+  header p { color: var(--muted); font-size: 14px; margin-top: 8px; }
+  nav { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin: 18px 0 6px; }
+  nav a {
+    text-decoration: none; font-size: 12.5px; font-weight: 700; letter-spacing: .05em;
+    color: var(--steel); border: 1px solid var(--line); border-radius: 999px; padding: 7px 16px;
+    background: rgba(124,92,255,.08);
+  }
+  nav a:hover { background: rgba(124,92,255,.2); }
+  .strip {
+    text-align: center; margin: 16px auto 4px; padding: 12px 18px; max-width: 640px;
+    border: 1px solid var(--line); border-radius: 12px; background: var(--card);
+    color: var(--steel); font-size: 14.5px; font-weight: 700;
+  }
+  .strip:empty { display: none; }
+  h2 { font-size: 17px; font-weight: 800; margin: 28px 0 12px; letter-spacing: .02em; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
+  .board { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 13px 15px; }
+  .board h3 { font-size: 14.5px; font-weight: 800; margin-bottom: 9px; display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+  .board h3 a { text-decoration: none; }
+  .board h3 a:hover { color: #fff; }
+  .board h3 .play { font-size: 10.5px; font-weight: 800; letter-spacing: .06em; color: var(--violet); white-space: nowrap; }
+  .board ol { list-style: none; font-size: 13px; }
+  .board li { display: flex; justify-content: space-between; gap: 8px; padding: 3px 0; color: var(--muted); }
+  .board li .who { font-weight: 700; color: var(--steel); letter-spacing: .06em; }
+  .board li.top1 .who { color: var(--gold); }
+  .board li.top1 { font-size: 13.5px; }
+  .board .empty { color: var(--dim); font-size: 13px; padding: 3px 0; }
+  .board.wide { border-color: rgba(255,215,94,.45); background: linear-gradient(180deg, rgba(255,215,94,.06), var(--card) 60%); }
+  .claim {
+    margin: 18px auto 4px; max-width: 640px; text-align: center;
+    border: 1px solid rgba(255,215,94,.45); border-radius: 12px; padding: 16px 18px;
+    background: linear-gradient(180deg, rgba(255,215,94,.07), var(--card) 65%);
+  }
+  .claim:empty { display: none; }
+  .claim h2 { margin: 0 0 6px; font-size: 17px; }
+  .claim p { color: var(--muted); font-size: 13px; margin: 0 0 12px; }
+  .claim .row { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+  .claim input {
+    font: inherit; font-size: 15px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase;
+    text-align: center; color: var(--gold); background: #0a0a16;
+    border: 1px solid var(--line); border-radius: 8px; padding: 9px 10px; width: 210px; max-width: 70vw;
+  }
+  .claim button {
+    font: inherit; font-size: 13px; font-weight: 800; letter-spacing: .06em; cursor: pointer;
+    background: var(--gold); color: #14100a; border: 0; border-radius: 8px; padding: 10px 18px;
+  }
+  .claim button:disabled { opacity: .55; cursor: default; }
+  .claim .msg { min-height: 16px; margin: 10px 0 0; font-size: 13px; }
+  .claim .member { font-size: 16px; font-weight: 800; color: var(--gold); margin: 0; }
+  .claim .count { color: var(--dim); font-size: 12px; margin: 8px 0 0; }
+  footer { text-align: center; color: var(--dim); font-size: 12px; padding: 26px 0 6px; line-height: 1.6; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1><span class="trophy">🏆</span> LEADERBOARDS</h1>
+    <p>Top 10 for every game — counted live from real plays. No accounts. Set the first score, or take the crown.</p>
+  </header>
+  <nav>
+    <a href="https://games.sensicode99.com/">🎮 THE GAMES</a>
+    <a href="https://sensicode99.com/">SENSICODE99.COM</a>
+    <a href="https://sensicode99.com/games">THE SLATE</a>
+  </nav>
+
+  <div class="strip" id="communityStrip"></div>
+
+  <div class="claim" id="claimBox"></div>
+
+  <h2>👆 TOP TAPPERS — THE +1 UP GAME</h2>
+  <div class="grid">
+    <div class="board wide"><h3><a href="https://sensicode99.com/">+1 UP</a><a class="play" href="https://sensicode99.com/">TAP IT →</a></h3><ol data-board="1up"><li class="empty">Loading…</li></ol></div>
+  </div>
+
+  <h2>🎮 GAME BOARDS</h2>
+  <div class="grid" id="gameBoards"></div>
+
+  <footer>
+    Plays and times are counted anonymously — no accounts, no tracking. Leaderboard initials are typed in by the players themselves.<br>
+    © 2026 Richard Ceglarski · SENSICODE99
+  </footer>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  var TRACKER_URL = 'https://sensicode99-stats.sensimillhai.workers.dev';
+  var GAMES = [
+    ['last-call', 'Last Call'],
+    ['flair', 'Flair!'],
+    ['south-jersey-flair', 'South Jersey Flair'],
+    ['the-well', 'The Well'],
+    ['velvet', 'Velvet'],
+    ['on-the-floor', 'On The Floor'],
+    ['fonlytable', 'FonlyTable'],
+    ['skating-in-wildwood', 'Skating in Wildwood'],
+    ['boardwalk-shred', 'Boardwalk Shred'],
+    ['surfing-110th-street', 'Surfing at 110th Street'],
+    ['mount-fund-defense', 'Mount Fund Defense'],
+    ['corpse-run', 'Corpse Run'],
+    ['pet-park-panic', 'Pet Park Panic']
+  ];
+  function esc(s) { return String(s == null ? '' : s).replace(/[<>&]/g, ''); }
+  function fmtTime(seconds) {
+    seconds = Math.max(0, Math.floor(seconds || 0));
+    if (seconds < 3600) return Math.max(1, Math.round(seconds / 60)) + ' min';
+    var h = Math.floor(seconds / 3600), m = Math.round((seconds % 3600) / 60);
+    return m > 0 ? h + 'h ' + m + 'm' : h + 'h';
+  }
+  function boardHTML(board) {
+    if (!board || !board.length) return '<li class="empty">No scores yet — set the first one.</li>';
+    var html = '';
+    for (var j = 0; j < board.length; j++) {
+      var e = board[j];
+      html += '<li' + (j === 0 ? ' class="top1"' : '') + '><span class="who">' + (j + 1) + '. ' +
+        esc(e.name || 'ACE') + '</span><span>' + esc(e.label || '') + '</span></li>';
+    }
+    return html;
+  }
+  var grid = document.getElementById('gameBoards');
+  var cards = '';
+  for (var i = 0; i < GAMES.length; i++) {
+    cards += '<div class="board"><h3><a href="https://games.sensicode99.com/' + GAMES[i][0] + '/">' +
+      esc(GAMES[i][1]) + '</a><a class="play" href="https://games.sensicode99.com/' + GAMES[i][0] + '/">PLAY →</a></h3>' +
+      '<ol data-board="' + GAMES[i][0] + '"><li class="empty">Loading…</li></ol></div>';
+  }
+  grid.innerHTML = cards;
+
+  function render(data) {
+    var boards = (data && data.boards) || {};
+    var lists = document.querySelectorAll('[data-board]');
+    for (var i = 0; i < lists.length; i++) {
+      lists[i].innerHTML = boardHTML(boards[lists[i].getAttribute('data-board')]);
+    }
+    var games = (data && data.games) || {};
+    var plays = 0, seconds = 0;
+    for (var id in games) {
+      if (Object.prototype.hasOwnProperty.call(games, id)) {
+        plays += games[id].plays || 0;
+        seconds += games[id].seconds || 0;
+      }
+    }
+    if (data && typeof data.members === 'number') { membersTotal = data.members; paintCount(); }
+    var strip = document.getElementById('communityStrip');
+    if (plays > 0) {
+      strip.textContent = '🌍 ' + plays.toLocaleString('en-US') + ' plays · ' + fmtTime(seconds) + ' played by everyone';
+    } else {
+      strip.textContent = '🌍 No plays counted yet — be the first name on a board.';
+    }
+  }
+  /* ---- members club: claim a no-strings username ---- */
+  var claimBox = document.getElementById('claimBox');
+  var membersTotal = null;
+  function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function paintCount() {
+    if (!claimBox || membersTotal === null) return;
+    var old = claimBox.querySelector('.count');
+    if (old) old.parentNode.removeChild(old);
+    var c = document.createElement('p');
+    c.className = 'count';
+    c.textContent = membersTotal + (membersTotal === 1 ? ' member' : ' members') + ' in the club';
+    claimBox.appendChild(c);
+  }
+  function memberLine() {
+    var name = lsGet('sensicode99_username');
+    if (!name || !claimBox) return false;
+    var no = lsGet('sensicode99_member_no');
+    claimBox.innerHTML = '';
+    var p = document.createElement('p');
+    p.className = 'member';
+    p.textContent = '\uD83C\uDF9F\uFE0F You\'re in, ' + name + (no ? ' — Member #' + no : '');
+    claimBox.appendChild(p);
+    paintCount();
+    return true;
+  }
+  function claimForm() {
+    if (!claimBox) return;
+    claimBox.innerHTML = '';
+    var h = document.createElement('h2');
+    h.textContent = '\uD83C\uDF9F\uFE0F JOIN THE CLUB';
+    claimBox.appendChild(h);
+    var p = document.createElement('p');
+    p.textContent = 'No email. No password. Just your name on every board.';
+    claimBox.appendChild(p);
+    var row = document.createElement('div');
+    row.className = 'row';
+    var input = document.createElement('input');
+    input.type = 'text';
+    input.maxLength = 10;
+    input.placeholder = 'YOUR NAME';
+    input.setAttribute('aria-label', 'Your username');
+    input.setAttribute('autocomplete', 'off');
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.textContent = 'CLAIM YOUR NAME';
+    var msg = document.createElement('p');
+    msg.className = 'msg';
+    function submit() {
+      var name = (input.value || '').toUpperCase().replace(/[^A-Z0-9_-]/g, '').slice(0, 10);
+      if (!name) { msg.textContent = 'Type a name first — letters, numbers, _ and -.'; return; }
+      btn.disabled = true;
+      msg.textContent = 'Claiming\u2026';
+      try {
+        fetch(TRACKER_URL + '/register', { method: 'POST', body: JSON.stringify({ name: name }), headers: { 'Content-Type': 'text/plain' } })
+          .then(function (r) {
+            if (r.status === 409) { msg.textContent = "That name's claimed — try another."; btn.disabled = false; return null; }
+            if (!r.ok) throw new Error('register');
+            return r.json();
+          })
+          .then(function (res) {
+            if (!res) return;
+            lsSet('sensicode99_username', res.name || name);
+            if (typeof res.memberNo === 'number') { lsSet('sensicode99_member_no', String(res.memberNo)); membersTotal = res.memberNo; }
+            memberLine();
+          })
+          .catch(function () { msg.textContent = "Couldn't reach the clubhouse — try again in a bit."; btn.disabled = false; });
+      } catch (e) { msg.textContent = "Couldn't reach the clubhouse — try again in a bit."; btn.disabled = false; }
+    }
+    btn.onclick = submit;
+    input.addEventListener('keydown', function (ev) { if (ev.key === 'Enter') submit(); });
+    row.appendChild(input);
+    row.appendChild(btn);
+    claimBox.appendChild(row);
+    claimBox.appendChild(msg);
+    paintCount();
+  }
+  if (!memberLine()) claimForm();
+  try {
+    fetch(TRACKER_URL + '/stats', { mode: 'cors' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(render)
+      .catch(function () { render(null); });
+  } catch (e) { render(null); }
+})();
+</script>
+</body>
+</html>

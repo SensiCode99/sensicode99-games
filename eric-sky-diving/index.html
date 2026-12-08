@@ -1,0 +1,1408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Eric Sky Diving — 15,000 ft, Straight Through a Rain Cloud</title>
+<link rel="icon" type="image/x-icon" href="favicon.ico">
+<link rel="icon" type="image/png" sizes="64x64" href="favicon.png">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<link rel="canonical" href="https://games.sensicode99.com/eric-sky-diving/">
+<meta name="description" content="Eric Sky Diving: a free browser skydiving game modeled on Eric Finat's real 15,000 ft jump over Girona, Spain — freefall through a rain cloud, watch your altimeter, nail the landing. No downloads, no sign-ups.">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "VideoGame",
+  "name": "Eric Sky Diving",
+  "url": "https://games.sensicode99.com/eric-sky-diving/",
+  "description": "Eric Sky Diving: a free browser skydiving game modeled on Eric Finat's real 15,000 ft jump over Girona, Spain — freefall through a rain cloud, watch your altimeter, nail the landing.",
+  "genre": "Skydiving",
+  "gamePlatform": "Web browser",
+  "applicationCategory": "Game",
+  "operatingSystem": "Any (web browser)",
+  "image": "https://games.sensicode99.com/eric-sky-diving/og.png",
+  "author": {
+    "@type": "Person",
+    "name": "Richard Ceglarski"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "SENSICODE99",
+    "url": "https://sensicode99.com/"
+  },
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD",
+    "availability": "https://schema.org/InStock"
+  }
+}
+</script>
+
+<!-- Open Graph / Twitter Card -->
+<meta property="og:type" content="website">
+<meta property="og:title" content="Eric Sky Diving">
+<meta property="og:description" content="15,000 ft over Girona. Freefall through a rain cloud, watch the altimeter, stick the landing.">
+<meta property="og:url" content="https://games.sensicode99.com/eric-sky-diving/">
+<meta property="og:image" content="https://games.sensicode99.com/eric-sky-diving/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Eric Sky Diving">
+<meta name="twitter:description" content="15,000 ft over Girona. Freefall through a rain cloud, watch the altimeter, stick the landing.">
+<meta name="twitter:image" content="https://games.sensicode99.com/eric-sky-diving/og.png">
+<style>
+  :root{
+    --gold:#f5c542; --panel:#16233c; --panel2:#1f3155; --ink:#eef3fb;
+    --accent:#ffc857; --danger:#e5534b; --line:#33477a;
+    --sky:#cfeaff;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{
+    background:#0b1526; color:var(--ink);
+    font-family:Verdana, Geneva, Tahoma, sans-serif;
+    display:flex; flex-direction:column; align-items:center;
+    padding:14px 8px 30px; min-height:100vh;
+  }
+  h1{font-size:26px; letter-spacing:1px; color:var(--sky); text-shadow:2px 2px 0 #000;}
+  h1 .sub{display:block; font-size:12px; color:#ffe9a8; letter-spacing:2px; margin-top:3px; text-shadow:none;}
+  #wrap{width:540px; max-width:96vw; position:relative;}
+  /* ---------- HUD ---------- */
+  #hud{
+    display:flex; flex-wrap:wrap; gap:8px; align-items:stretch;
+    background:var(--panel); border:2px solid var(--line); border-radius:10px;
+    padding:8px; margin:10px 0 8px;
+  }
+  .stat{
+    background:var(--panel2); border:1px solid var(--line); border-radius:8px;
+    padding:5px 10px; font-size:13px; min-width:86px; text-align:center; flex:1;
+  }
+  .stat b{display:block; font-size:16px; color:#fff;}
+  .hbtn{
+    background:#2c4a7c; color:var(--ink); border:2px solid #4d6da3; border-radius:8px;
+    font-family:inherit; font-size:13px; font-weight:bold; padding:6px 12px; cursor:pointer;
+  }
+  .hbtn:hover{background:#37598f;}
+  #deployBtn{
+    background:var(--danger); color:#fff; border:2px solid #ff9d97; border-radius:8px;
+    font-family:inherit; font-size:15px; font-weight:bold; padding:6px 16px; cursor:pointer;
+    letter-spacing:1px;
+  }
+  #deployBtn:hover{background:#f0665e;}
+  #deployBtn:disabled{opacity:.45; cursor:default;}
+  /* ---------- Canvas ---------- */
+  #gameBox{position:relative; width:540px; max-width:96vw;}
+  canvas{
+    background:#7db8e8; border:3px solid #060d18; border-radius:8px; display:block;
+    width:100%; height:auto; cursor:pointer; touch-action:none;
+    -webkit-tap-highlight-color:transparent; user-select:none; -webkit-user-select:none;
+  }
+  #msg{min-height:20px; font-size:13px; color:var(--gold); margin-top:8px; text-align:center;}
+  #hint{font-size:11px; color:#8fa8cc; text-align:center; margin-top:2px; line-height:1.5;}
+  /* ---------- Overlays ---------- */
+  .overlay{
+    position:absolute; inset:0; background:rgba(6,14,28,.9);
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    text-align:center; padding:22px; border-radius:8px; z-index:5;
+  }
+  .overlay h2{font-size:30px; color:var(--sky); text-shadow:2px 2px 0 #000; margin-bottom:6px;}
+  .overlay .place{font-size:14px; color:#ffe9a8; letter-spacing:1px; margin-bottom:8px;}
+  .overlay p{font-size:13.5px; line-height:1.55; max-width:480px; margin-bottom:8px;}
+  .overlay .howto{text-align:left; font-size:12.5px; background:rgba(255,255,255,.06);
+    border:1px solid var(--line); border-radius:8px; padding:10px 14px; margin:8px 0 12px; line-height:1.6;}
+  .bigbtn{
+    background:var(--accent); color:#3a2a05; border:2px solid #ffe1a0; border-radius:10px;
+    font-family:inherit; font-size:17px; font-weight:bold; padding:11px 28px; cursor:pointer;
+  }
+  .bigbtn:hover{background:#ffd97a;}
+  .vidwrap{
+    width:100%; max-width:460px; aspect-ratio:16/9; margin:6px 0 4px;
+    border:2px solid var(--line); border-radius:8px; overflow:hidden; background:#000;
+  }
+  .vidwrap iframe{width:100%; height:100%; border:0; display:block;}
+  .vidline{font-size:12.5px; color:#ffe9a8; margin-top:6px;}
+  .vidline a{color:var(--gold);}
+  .hidden{display:none !important;}
+  /* ---------- Small screens: panels scroll, nothing overlaps ---------- */
+  @media (max-width:640px){
+    .overlay{justify-content:flex-start; overflow-y:auto; -webkit-overflow-scrolling:touch; padding:14px 12px;}
+    .overlay h2{font-size:23px;}
+    .overlay p{font-size:12.5px;}
+    .bigbtn{font-size:16px; padding:12px 20px;}
+    h1{font-size:21px;}
+  }
+</style>
+</head>
+<body>
+<h1>🪂 ERIC SKY DIVING <span class="sub">15,000 FT · GIRONA, SPAIN · THROUGH THE RAIN CLOUD</span></h1>
+<div id="wrap">
+  <div id="hud">
+    <div class="stat">Altitude<b id="altTxt">15,000 ft</b></div>
+    <div class="stat">Score<b id="scoreTxt">0</b></div>
+    <div class="stat">Rings<b id="ringsTxt">0</b></div>
+    <div class="stat">Best<b id="bestTxt">0</b></div>
+    <button id="deployBtn" disabled>🪂 DEPLOY</button>
+    <button class="hbtn" id="pauseBtn">⏸ Pause</button>
+  </div>
+
+  <div id="gameBox">
+    <canvas id="game" width="540" height="720"></canvas>
+
+    <div class="overlay" id="startScreen">
+      <h2>🪂 ERIC SKY DIVING</h2>
+      <div class="place">Modeled on a real jump — Eric Finat, 15,000 ft over Girona, Spain</div>
+      <div class="vidwrap">
+        <iframe src="https://www.youtube.com/embed/dirMQhlxAa0" title="Eric Finat — the real 15,000 ft jump through a rain cloud" loading="lazy" allow="accelerometer; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+      </div>
+      <p class="vidline">The real jump — Eric, 15,000 ft, straight through a rain cloud. <a href="https://www.youtube.com/watch?v=dirMQhlxAa0" target="_blank" rel="noopener">Watch on YouTube ↗</a></p>
+      <div class="howto">
+        🪂 <b>Steer</b> in freefall — thread the glowing <b>rings</b> (+50 each).<br>
+        🌧️ At <b>7,000–5,000 ft</b> you hit the <b>RAIN CLOUD</b>: whiteout, turbulence, no rings. Fly by feel — and <b>watch the altimeter</b>, top right.<br>
+        🎯 <b>DEPLOY</b> (SPACE or the red button) in the gold zone — <b>2,500–3,500 ft</b> — for a perfect +300. Too high and you drift; under <b>800 ft</b>… rough landing.<br>
+        🏁 Under canopy, steer onto the <b>DZ target</b>. Center = +500.
+      </div>
+      <button class="bigbtn" id="jumpBtn">🪂 EXIT THE PLANE</button>
+      <p id="bestLine" style="margin-top:12px; font-size:12px; color:#ffe9a8;"></p>
+    </div>
+
+    <div class="overlay hidden" id="endScreen">
+      <h2 id="endTitle">🏁 ON THE GROUND</h2>
+      <p id="endText"></p>
+      <button class="bigbtn" id="againBtn">🪂 JUMP AGAIN</button>
+    </div>
+  </div>
+
+  <div id="msg"></div>
+  <div id="hint">← → or A / D = steer · ↑ ↓ or W / S = spread / tuck (fall slower / faster) · SPACE = deploy · drag on touch · P = pause · M = mute</div>
+</div>
+
+<footer style="margin-top:14px; font-size:12px; color:#8fa8cc; text-align:center;">
+  Free in your browser · no downloads · <a href="https://games.sensicode99.com" style="color:#f5c542;">More SENSICODE99 games</a>
+</footer>
+
+<script>
+"use strict";
+/* =====================================================================
+   ERIC SKY DIVING — an original little skydiving game modeled on Eric
+   Finat's real 15,000 ft jump over Girona, Spain: exit high, thread the
+   rings, punch through a rain cloud on instruments, deploy in the gold
+   zone and stick the DZ landing. The real video is embedded (YouTube
+   iframe) on the intro screen — never downloaded or re-hosted.
+   All art is canvas shapes. Sound is 100% synthesized WebAudio.
+   ===================================================================== */
+
+// ---------- Board ----------
+const W = 540, H = 720;
+const PLAYER_Y = 250;              // the jumper hangs here; the world falls past
+const canvas = document.getElementById('game');
+const ctx = canvas.getContext('2d');
+
+// ---------- Flight model (edit numbers to tune) ----------
+const EXIT_ALT = 15000;            // ft — exit altitude, like the real jump
+const FALL_BASE = 200;             // ft/s freefall, neutral body position
+const FALL_SPREAD = 165;           // ft/s holding ↑ / W (spread out, slow down)
+const FALL_TUCK = 248;             // ft/s holding ↓ / S (tuck, dive)
+const CLOUD_TOP = 7000, CLOUD_BOT = 5000;   // the rain cloud band, ft
+const ZONE_LO = 2500, ZONE_HI = 3500;       // perfect deploy window, ft
+const HARD_DECK = 800;             // deploy below this (or never) = rough landing
+const RING_PTS = 50;
+const CLOUD_PTS = 200;             // bonus for punching out the bottom of the cloud
+const STEER_ACCEL = 2.6;           // screen-widths/s^2 of sideways push
+const STEER_MAX = 0.85;            // max sideways speed, screen-widths/s
+const STEER_DRAG = 2.2;            // sideways damping
+const RING_EVERY = 1050;           // ft of descent between rings
+const RING_TOL = 0.085;            // |x - ring.x| (screen fraction) that counts as threading it
+const PX_PER_FT = 0.42;            // ring drawing: px per ft of altitude difference
+const SCORE_CAP = 100000;
+
+// ---------- Game state ----------
+let gameState;                     // 'menu' | 'falling' | 'canopy' | 'over'
+let paused;
+let alt, px, pvx;                  // altitude ft, position 0..1, sideways velocity
+let scorePts, ringsHit, ringsSeen, cloudBonus, deployInfo, landPts;
+let rings, wisps, floaters, particles;
+let nextRingAlt, inCloud, wasInCloud, gust, gustT, simTime, shake;
+let dzX, canopyRate, driftPhase, endKind;
+let upHeld = false, downHeld = false, leftHeld = false, rightHeld = false;
+let pointerActive = false, pointerX = null;
+let testMove = null;               // headless-test override: {x:-1|0|1, fall:-1|0|1}
+let best = parseInt(localStorage.getItem('eric_sky_diving_best') || '0', 10);
+let playSeconds = 0, statTick = 0;
+
+// ---------- Local stats (shared shape with the games hub) ----------
+const HUB_KEY = 'sensicode99_game_stats';
+const GAME_ID = 'eric-sky-diving';
+function loadStats() {
+  try { return JSON.parse(localStorage.getItem(HUB_KEY) || '{}') || {}; }
+  catch (e) { return {}; }
+}
+function saveStats(patch) {
+  try {
+    const all = loadStats();
+    const s = all[GAME_ID] || { plays: 0, best: 0, bestLabel: '', seconds: 0, lastPlayed: '' };
+    patch(s);
+    all[GAME_ID] = s;
+    localStorage.setItem(HUB_KEY, JSON.stringify(all));
+  } catch (e) { /* storage blocked — the game plays on regardless */ }
+}
+function statFlush() { // bank whole seconds of live play, locally + to the tracker
+  if (statTick >= 1) {
+    const w = Math.floor(statTick);
+    statTick -= w;
+    playSeconds += w;
+    saveStats(s => { s.seconds += w; });
+    trkTick(w);
+  }
+}
+if (typeof window !== 'undefined' && window.addEventListener) {
+  window.addEventListener('pagehide', () => { statFlush(); trkFlush(); });
+}
+
+/* ============ SENSICODE99 global tracker (fire-and-forget) ============
+   Anonymous play/time reporting + the Top-10 leaderboard initials flow.
+   A dead or blocked tracker changes nothing: every call is wrapped. */
+var TRACKER_URL = 'https://sensicode99-stats.sensimillhai.workers.dev';
+var TRK_ID = 'eric-sky-diving';
+var trkPending = 0;   /* seconds of play not yet reported */
+var trkRunWave = 0;   /* mount-fund-defense only: highest wave cleared this run */
+function trkSend(payload) {
+  try {
+    var body = JSON.stringify(payload);
+    if (navigator.sendBeacon) {
+      navigator.sendBeacon(TRACKER_URL + '/report', new Blob([body], { type: 'text/plain' }));
+    } else if (window.fetch) {
+      fetch(TRACKER_URL + '/report', { method: 'POST', body: body, keepalive: true, headers: { 'Content-Type': 'text/plain' } }).then(function () {}, function () {});
+    }
+  } catch (e) { /* tracker is optional — the game plays on */ }
+}
+function trkPlay() { trkSend({ game: TRK_ID, play: 1, seconds: 0 }); }
+function trkTick(add) {
+  if (!(add > 0)) return;
+  trkPending += add;
+  if (trkPending >= 30) {
+    var chunk = Math.floor(trkPending / 30) * 30;
+    trkPending -= chunk;
+    trkSend({ game: TRK_ID, seconds: chunk });
+  }
+}
+function trkFlush() {
+  var whole = Math.floor(trkPending);
+  if (whole > 0) { trkPending -= whole; trkSend({ game: TRK_ID, seconds: whole }); }
+}
+if (window.addEventListener) window.addEventListener('pagehide', trkFlush);
+function trkGameOver(score, label) {
+  trkFlush();
+  trkSend({ game: TRK_ID, seconds: 0, score: score, bestLabel: label });
+  trkBoardPrompt(score, label);
+}
+function trkFetchStats(cb) {
+  var done = false;
+  function finish(data) { if (!done) { done = true; cb(data); } }
+  try {
+    if (!window.fetch) { finish(null); return; }
+    setTimeout(function () { finish(null); }, 3000);
+    fetch(TRACKER_URL + '/stats', { cache: 'no-store' }).then(function (r) {
+      if (!r.ok) throw new Error('stats');
+      return r.json();
+    }).then(function (data) { finish(data); }).catch(function () { finish(null); });
+  } catch (e) { finish(null); }
+}
+function trkBoardPrompt(score, label) {
+  try {
+    if (!(score > 0)) return;
+    trkFetchStats(function (data) {
+      if (!data || !data.boards) return;
+      var board = data.boards[TRK_ID] || [];
+      var qualifies = board.length < 10 || score > board[board.length - 1].score;
+      if (qualifies) trkShowInitials(score, label);
+    });
+  } catch (e) { /* silent */ }
+}
+function trkClaimName(name) {
+  /* Members club: if this device plays under `name` but has no member
+     number yet, claim it (or fetch the number) — fire-and-forget. A taken
+     name or a dead tracker is ignored silently; the claim surfaces on the
+     hub / leaderboards pages handle the messaging. */
+  try {
+    var user = '', no = '';
+    try { user = localStorage.getItem('sensicode99_username') || ''; } catch (e) {}
+    try { no = localStorage.getItem('sensicode99_member_no') || ''; } catch (e) {}
+    if (no) return;
+    if (user && user !== name) return;
+    if (!window.fetch) return;
+    fetch(TRACKER_URL + '/register', { method: 'POST', body: JSON.stringify({ name: name }), headers: { 'Content-Type': 'text/plain' } })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (res) {
+        if (res && res.ok) {
+          try {
+            if (!user) localStorage.setItem('sensicode99_username', res.name || name);
+            if (typeof res.memberNo === 'number') localStorage.setItem('sensicode99_member_no', String(res.memberNo));
+          } catch (e) {}
+        }
+      })
+      .catch(function () { /* silent */ });
+  } catch (e) { /* silent */ }
+}
+function trkShowInitials(score, label) {
+  try {
+    if (document.getElementById('trkOverlay')) return;
+    var last = '';
+    try { last = localStorage.getItem('sensicode99_username') || localStorage.getItem(TRK_ID + '_initials') || ''; } catch (e) {}
+    var ov = document.createElement('div');
+    ov.id = 'trkOverlay';
+    ov.setAttribute('style', 'position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:9999;background:#0d1420;border:2px solid #ffd94d;border-radius:12px;padding:14px 16px;color:#e8edf5;font-family:ui-monospace,Menlo,Consolas,monospace;text-align:center;box-shadow:0 10px 34px rgba(0,0,0,.55);max-width:92vw;');
+    var head = document.createElement('div');
+    head.textContent = '🏆 TOP 10 — ENTER YOUR NAME';
+    head.setAttribute('style', 'font-size:15px;letter-spacing:.12em;margin-bottom:8px;');
+    ov.appendChild(head);
+    var row = document.createElement('div');
+    var input = document.createElement('input');
+    input.type = 'text';
+    input.maxLength = 10;
+    input.placeholder = 'YOUR NAME';
+    input.value = last;
+    input.setAttribute('style', 'width:230px;font-size:22px;text-align:center;letter-spacing:.18em;text-transform:uppercase;font-family:inherit;background:#131a28;color:#ffd94d;border:1px solid #26334d;border-radius:8px;padding:6px 4px 6px 10px;');
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.textContent = 'SAVE';
+    btn.setAttribute('style', 'margin-left:10px;font-size:16px;font-family:inherit;letter-spacing:.1em;background:#ffd94d;color:#0d1420;border:0;border-radius:8px;padding:9px 16px;cursor:pointer;font-weight:700;');
+    var close = document.createElement('button');
+    close.type = 'button';
+    close.textContent = '✕';
+    close.setAttribute('style', 'margin-left:8px;font-size:14px;background:transparent;color:#9fb0c7;border:0;cursor:pointer;');
+    close.onclick = function () { if (ov.parentNode) ov.parentNode.removeChild(ov); };
+    btn.onclick = function () {
+      btn.disabled = true;
+      var name = (input.value || '').toUpperCase().replace(/[^A-Z0-9_-]/g, '').slice(0, 10) || 'ACE';
+      try { localStorage.setItem(TRK_ID + '_initials', name); } catch (e) {}
+      trkClaimName(name);
+      function finish(msg) {
+        ov.innerHTML = '';
+        var line = document.createElement('div');
+        line.textContent = msg;
+        line.setAttribute('style', 'font-size:16px;letter-spacing:.08em;');
+        ov.appendChild(line);
+        setTimeout(function () { if (ov.parentNode) ov.parentNode.removeChild(ov); }, 4200);
+      }
+      try {
+        fetch(TRACKER_URL + '/report', { method: 'POST', body: JSON.stringify({ game: TRK_ID, board: { name: name, score: score, label: label } }), headers: { 'Content-Type': 'text/plain' } })
+          .then(function (r) { if (!r.ok) throw new Error('post'); return r.json(); })
+          .then(function (res) {
+            if (res && typeof res.rank === 'number' && res.rank > 0) finish('🏆 #' + res.rank + ' on the board!');
+            else if (res && res.rank === -1) finish("So close — didn't crack the Top 10");
+            else if (ov.parentNode) ov.parentNode.removeChild(ov);
+          })
+          .catch(function () { if (ov.parentNode) ov.parentNode.removeChild(ov); });
+      } catch (e) { if (ov.parentNode) ov.parentNode.removeChild(ov); }
+    };
+    row.appendChild(input);
+    row.appendChild(btn);
+    row.appendChild(close);
+    ov.appendChild(row);
+    document.body.appendChild(ov);
+    try { input.focus(); input.select(); } catch (e) {}
+  } catch (e) { /* silent */ }
+}
+
+/* ==== AUDIO =============================================================
+   Eric Sky Diving music + SFX: 100% synthesized WebAudio — no files.
+   A sparse, euphoric pad (100 BPM, E major) floating under the real star
+   of the show: a shaped WIND layer that rises with fall speed. The rain
+   cloud muffles the whole master bus (one lowpass, 18 kHz → 600 Hz), the
+   canopy deploy is a SNAP into sudden quiet, and a great landing earns a
+   crowd-ish swell. Same family rules as Flair!: the context is created
+   only on a user gesture, every entry point is wrapped — if audio is
+   blocked, missing, or broken, the jump is exactly as silent as it needs
+   to be and the game never notices. Mute persists in `ericsky_muted`. */
+var AU = (function () {
+  var MUTE_KEY = 'ericsky_muted';
+  var actx = null;       // AudioContext (lazy — first user gesture only)
+  var master = null;     // master gain -> skyFilter -> compressor -> out
+  var skyFilter = null;  // master lowpass: the cloud muffles EVERYTHING
+  var musicBus = null;   // pad gain (faded in/out with the jump)
+  var sfxBus = null;     // effects gain
+  var padFilter = null;  // shared lowpass for the chord pad
+  var bassFilter = null; // shared lowpass for the bass line
+  var noiseBuf = null;   // shared 1s white-noise buffer
+  var windSrc = null, windFilter = null, windGain = null; // the wind layer
+  var started = false;
+  var musicPlaying = false;
+  var schedTimer = null;
+  var step = 0;          // 8th-note position in the 32-step (4-bar) loop
+  var nextStepTime = 0;
+  var windLevel = -1;    // last wind intensity pushed (throttle)
+  var windStamp = 0;
+  var muted = false;
+  try { muted = localStorage.getItem(MUTE_KEY) === '1'; } catch (e) { /* private mode */ }
+
+  var BPM = 100;
+  var STEP_DUR = 60 / BPM / 2;   // one 8th note = 0.3s
+  var MUSIC_LEVEL = 0.8;
+  // One chord per bar: E — B — C#m — A (I–V–vi–IV in E major).
+  // pad = chord voicing (MIDI); root/fifth = bass line notes (MIDI).
+  var BARS = [
+    { pad: [52, 56, 59, 63], root: 40, fifth: 47, pluck: 76 },  // Emaj7 — E2 / B2, pluck E5
+    { pad: [59, 63, 66, 69], root: 47, fifth: 54, pluck: 78 },  // B7    — B2 / F#3, pluck F#5
+    { pad: [61, 64, 68, 71], root: 37, fifth: 44, pluck: 80 },  // C#m7  — C#2 / G#2, pluck G#5
+    { pad: [57, 61, 64, 68], root: 45, fifth: 52, pluck: 76 }   // Amaj7 — A2 / E3, pluck E5
+  ];
+  function mf(m) { return 440 * Math.pow(2, (m - 69) / 12); }
+
+  function ensureCtx() {
+    if (actx) {
+      if (actx.state === 'suspended') { try { actx.resume(); } catch (e) {} }
+      return true;
+    }
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return false;
+      actx = new AC();
+      var comp = actx.createDynamicsCompressor();
+      comp.threshold.value = -16; comp.knee.value = 18; comp.ratio.value = 5;
+      comp.attack.value = 0.004; comp.release.value = 0.24;
+      comp.connect(actx.destination);
+      skyFilter = actx.createBiquadFilter(); skyFilter.type = 'lowpass';
+      skyFilter.frequency.value = 18000; skyFilter.Q.value = 0.3;
+      skyFilter.connect(comp);
+      master = actx.createGain();
+      master.gain.value = muted ? 0 : 0.9;
+      master.connect(skyFilter);
+      musicBus = actx.createGain(); musicBus.gain.value = 0.0001; musicBus.connect(master);
+      sfxBus = actx.createGain(); sfxBus.gain.value = 0.9; sfxBus.connect(master);
+      padFilter = actx.createBiquadFilter(); padFilter.type = 'lowpass';
+      padFilter.frequency.value = 1150; padFilter.Q.value = 0.4; padFilter.connect(musicBus);
+      bassFilter = actx.createBiquadFilter(); bassFilter.type = 'lowpass';
+      bassFilter.frequency.value = 360; bassFilter.Q.value = 0.4; bassFilter.connect(musicBus);
+      noiseBuf = actx.createBuffer(1, actx.sampleRate, actx.sampleRate);
+      var d = noiseBuf.getChannelData(0);
+      for (var i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+      // The wind: a looping noise source through a bandpass, gain driven
+      // by fall speed. Created once; AU.wind() steers it.
+      windSrc = actx.createBufferSource(); windSrc.buffer = noiseBuf; windSrc.loop = true;
+      windFilter = actx.createBiquadFilter(); windFilter.type = 'bandpass';
+      windFilter.frequency.value = 500; windFilter.Q.value = 0.55;
+      windGain = actx.createGain(); windGain.gain.value = 0.0001;
+      windSrc.connect(windFilter); windFilter.connect(windGain); windGain.connect(sfxBus);
+      windSrc.start(0, Math.random() * 0.5);
+      started = true;
+      return true;
+    } catch (e) { actx = null; return false; }
+  }
+
+  /* ------------------------- music voices ------------------------- */
+  function padNote(midi, t, dur) {
+    var g = actx.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.04, t + 0.7);
+    g.gain.setValueAtTime(0.04, t + Math.max(0.7, dur - 0.8));
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur + 0.5);
+    var o1 = actx.createOscillator(); o1.type = 'triangle'; o1.frequency.value = mf(midi);
+    var o2 = actx.createOscillator(); o2.type = 'sine'; o2.frequency.value = mf(midi); o2.detune.value = 5;
+    var g2 = actx.createGain(); g2.gain.value = 0.5;
+    o1.connect(g); o2.connect(g2); g2.connect(g);
+    g.connect(padFilter);
+    o1.start(t); o2.start(t);
+    o1.stop(t + dur + 0.55); o2.stop(t + dur + 0.55);
+  }
+  function bassNote(midi, t, dur, peak) {
+    var g = actx.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(peak, t + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    var o = actx.createOscillator(); o.type = 'sine'; o.frequency.value = mf(midi);
+    var o2 = actx.createOscillator(); o2.type = 'triangle'; o2.frequency.value = mf(midi);
+    var g2 = actx.createGain(); g2.gain.value = 0.35;
+    o.connect(g); o2.connect(g2); g2.connect(g);
+    g.connect(bassFilter);
+    o.start(t); o2.start(t);
+    o.stop(t + dur + 0.05); o2.stop(t + dur + 0.05);
+  }
+  function pluck(midi, t) {
+    // one high, euphoric note with a long tail — a sunbeam, not a melody
+    var o = actx.createOscillator(); o.type = 'triangle'; o.frequency.value = mf(midi);
+    var o2 = actx.createOscillator(); o2.type = 'sine'; o2.frequency.value = mf(midi); o2.detune.value = 6;
+    var g = actx.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.05, t + 0.015);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 1.9);
+    var g2 = actx.createGain(); g2.gain.value = 0.4;
+    o.connect(g); o2.connect(g2); g2.connect(g);
+    g.connect(padFilter);
+    o.start(t); o2.start(t);
+    o.stop(t + 2.0); o2.stop(t + 2.0);
+  }
+
+  /* ------------------------- music scheduler ------------------------- */
+  function scheduleStep(s, t) {
+    var bar = BARS[Math.floor(s / 8) % 4];
+    var inBar = s % 8;
+    if (inBar === 0) {
+      for (var i = 0; i < bar.pad.length; i++) padNote(bar.pad[i], t, STEP_DUR * 8);
+      bassNote(bar.root, t, STEP_DUR * 3.2, 0.13);
+    }
+    if (inBar === 5) bassNote(bar.fifth, t, STEP_DUR * 1.1, 0.08);
+    // sparse plucks: the "and of 3" in some bars, gated so loops vary
+    if (inBar === 5 && Math.random() < 0.6) pluck(bar.pluck, t);
+    if (inBar === 7 && Math.random() < 0.3) pluck(bar.pluck + 7, t);
+  }
+  function tick() {
+    if (!actx) return;
+    if (!musicPlaying || actx.state !== 'running') {
+      nextStepTime = Math.max(nextStepTime, actx.currentTime + 0.06);
+      return;
+    }
+    if (nextStepTime < actx.currentTime - 0.1) nextStepTime = actx.currentTime + 0.05;
+    while (nextStepTime < actx.currentTime + 0.18) {
+      try { scheduleStep(step, nextStepTime); } catch (e) { /* skip a step */ }
+      nextStepTime += STEP_DUR;
+      step = (step + 1) % 32;
+    }
+  }
+  function startMusic() {
+    if (!ensureCtx()) return;
+    musicPlaying = true;
+    try {
+      musicBus.gain.cancelScheduledValues(actx.currentTime);
+      musicBus.gain.setTargetAtTime(MUSIC_LEVEL, actx.currentTime, 0.5);
+    } catch (e) {}
+    if (!schedTimer) {
+      step = 0;
+      nextStepTime = actx.currentTime + 0.08;
+      schedTimer = setInterval(tick, 90);
+    }
+  }
+  function stopMusic() {
+    musicPlaying = false;
+    if (actx && musicBus) {
+      try { musicBus.gain.setTargetAtTime(0.0001, actx.currentTime, 0.22); } catch (e) {}
+    }
+  }
+
+  /* ------------------------- sfx voices ------------------------- */
+  function blip(midi, t, peak, dur, detune) {
+    var o = actx.createOscillator(); o.type = 'sine'; o.frequency.value = mf(midi);
+    if (detune) o.detune.value = detune;
+    var g = actx.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(peak, t + 0.006);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(sfxBus);
+    o.start(t); o.stop(t + dur + 0.05);
+  }
+  function noiseHit(t, freq, q, peak, dur, type) {
+    var src = actx.createBufferSource(); src.buffer = noiseBuf; src.loop = true;
+    src.playbackRate.value = 0.9 + Math.random() * 0.2;
+    var f = actx.createBiquadFilter(); f.type = type || 'bandpass'; f.frequency.value = freq; f.Q.value = q;
+    var g = actx.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(peak, t + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    src.connect(f); f.connect(g); g.connect(sfxBus);
+    src.start(t, Math.random() * 0.5); src.stop(t + dur + 0.05);
+  }
+  function thud(t, from, peak, dur) {
+    var o = actx.createOscillator(), g = actx.createGain();
+    o.type = 'sine';
+    o.frequency.setValueAtTime(from, t);
+    o.frequency.exponentialRampToValueAtTime(Math.max(38, from * 0.36), t + dur * 0.7);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(peak, t + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(sfxBus);
+    o.start(t); o.stop(t + dur + 0.05);
+  }
+  function stingNote(midi, t) {
+    var o = actx.createOscillator(), g = actx.createGain();
+    o.type = 'triangle'; o.frequency.value = mf(midi);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.15, t + 0.03);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.6);
+    o.connect(g); g.connect(sfxBus);
+    o.start(t); o.stop(t + 0.65);
+  }
+
+  /* ------------------------- sky events ------------------------- */
+  function sWind(v) {
+    if (!actx || !windGain) return;
+    var now = (typeof performance !== 'undefined' ? performance.now() : Date.now());
+    if (now - windStamp < 90 && Math.abs(v - windLevel) < 0.05) return; // throttle
+    windStamp = now; windLevel = v;
+    try {
+      var t = actx.currentTime;
+      windGain.gain.setTargetAtTime(0.0001 + v * 0.26, t, 0.12);
+      windFilter.frequency.setTargetAtTime(320 + v * 780, t, 0.15);
+    } catch (e) {}
+  }
+  function sMuffle(on) {
+    if (!actx || !skyFilter) return;
+    try { skyFilter.frequency.setTargetAtTime(on ? 550 : 18000, actx.currentTime, on ? 0.25 : 0.4); } catch (e) {}
+  }
+  function sRing() {
+    if (!ensureCtx()) return;
+    var t = actx.currentTime;
+    blip(88, t, 0.10, 0.3, 0);        // E6
+    blip(92, t + 0.06, 0.09, 0.36, 0); // G#6 — threaded it
+    blip(95, t + 0.12, 0.05, 0.3, 5);  // B6 shimmer
+  }
+  function sCloudBonus() {
+    if (!ensureCtx()) return;
+    var t = actx.currentTime;
+    var notes = [76, 80, 83, 88];  // E5 G#5 B5 E6 — out the bottom, still alive
+    for (var i = 0; i < notes.length; i++) blip(notes[i], t + i * 0.07, 0.08, 0.4, 0);
+  }
+  function sDeploy() {
+    if (!ensureCtx()) return;
+    var t = actx.currentTime;
+    // canopy SNAP: a fast fabric crack, then a deep whoomph as it inflates
+    noiseHit(t, 2600, 0.6, 0.34, 0.09, 'highpass');
+    noiseHit(t + 0.03, 900, 0.7, 0.26, 0.22, 'bandpass');
+    thud(t + 0.02, 160, 0.3, 0.3);
+    // …and the wind layer is killed by the game calling AU.wind(low) —
+    // the sudden quiet is the whole point of the sound.
+  }
+  function sLand(q) {
+    if (!ensureCtx()) return;
+    var t = actx.currentTime;
+    thud(t, 130, 0.32, 0.22);                       // feet meet grass
+    noiseHit(t, 700, 0.7, 0.10, 0.14, 'lowpass');   // gear rustle
+    if (q > 0.55) {
+      // the DZ crowd-ish swell: a warm noise bloom + a rising E-major arp
+      var src = actx.createBufferSource(); src.buffer = noiseBuf; src.loop = true;
+      var f = actx.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 1100; f.Q.value = 0.5;
+      var g = actx.createGain();
+      g.gain.setValueAtTime(0.0001, t + 0.1);
+      g.gain.exponentialRampToValueAtTime(0.05 + q * 0.06, t + 0.45);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 1.15);
+      src.connect(f); f.connect(g); g.connect(sfxBus);
+      src.start(t + 0.1, Math.random() * 0.5); src.stop(t + 1.2);
+      var notes = [76, 80, 83, 88, 92];
+      for (var i = 0; i < notes.length; i++) blip(notes[i], t + 0.12 + i * 0.06, 0.07, 0.4, 0);
+    }
+  }
+  function sRough() {
+    if (!ensureCtx()) return;
+    var t = actx.currentTime;
+    noiseHit(t, 500, 0.6, 0.3, 0.35, 'lowpass');    // tumbling through the grass
+    noiseHit(t + 0.05, 1200, 0.7, 0.14, 0.2, 'bandpass');
+    thud(t, 110, 0.36, 0.4);
+    thud(t + 0.16, 90, 0.22, 0.3);
+  }
+  function sGameOver() {
+    stopMusic();
+    sWind(0);
+    if (!ensureCtx()) return;
+    var t = actx.currentTime + 0.05;
+    stingNote(59, t);          // B3
+    stingNote(52, t + 0.3);    // E3 — home, one way or another
+  }
+  function sClick() {
+    if (!ensureCtx()) return;
+    blip(83, actx.currentTime, 0.06, 0.05, 0);  // B5 tick
+  }
+
+  /* ------------------------- mute: button + M key ------------------------- */
+  var muteBtn = null;
+  function paintBtn() { if (muteBtn) muteBtn.textContent = muted ? '🔇' : '🔊'; }
+  function setMuted(m) {
+    muted = !!m;
+    try { localStorage.setItem(MUTE_KEY, muted ? '1' : '0'); } catch (e) {}
+    if (actx && master) {
+      try { master.gain.setTargetAtTime(muted ? 0 : 0.9, actx.currentTime, 0.03); } catch (e) {}
+    }
+    paintBtn();
+  }
+  function toggleMute() {
+    setMuted(!muted);
+    if (!muted) sClick();
+  }
+  try {
+    var wrap = document.getElementById('wrap');
+    if (wrap) {
+      if (!wrap.style.position) wrap.style.position = 'relative';
+      muteBtn = document.createElement('button');
+      muteBtn.type = 'button';
+      muteBtn.title = 'Toggle sound (M)';
+      muteBtn.setAttribute('aria-label', 'Toggle sound');
+      muteBtn.setAttribute('style', 'position:absolute;right:10px;bottom:10px;z-index:60;width:42px;height:42px;border-radius:50%;border:1px solid #33477a;background:rgba(10,18,36,.86);font-size:19px;line-height:1;cursor:pointer;color:#fff;padding:0;');
+      muteBtn.addEventListener('click', function (ev) {
+        if (ev && ev.stopPropagation) ev.stopPropagation();
+        toggleMute();
+      });
+      wrap.appendChild(muteBtn);
+      paintBtn();
+    }
+  } catch (e) { /* no button, no problem */ }
+  try {
+    window.addEventListener('keydown', function (ev) {
+      if (!ev || ev.code !== 'KeyM') return;
+      var tg = ev.target;
+      if (tg && (tg.tagName === 'INPUT' || tg.tagName === 'TEXTAREA')) return;
+      toggleMute();
+    });
+  } catch (e) { /* M key is a bonus, not a dependency */ }
+  try {
+    document.addEventListener('visibilitychange', function () {
+      try {
+        if (!actx) return;
+        if (document.hidden) { if (actx.state === 'running') actx.suspend(); }
+        else if (started && actx.state === 'suspended') actx.resume();
+      } catch (e) {}
+    });
+  } catch (e) { /* visibility handling is a bonus too */ }
+
+  return {
+    start: function () { try { startMusic(); } catch (e) {} },
+    gameOver: function () { try { sGameOver(); } catch (e) {} },
+    wind: function (v) { try { sWind(Math.max(0, Math.min(1, v || 0))); } catch (e) {} },
+    setMuffled: function (on) { try { sMuffle(!!on); } catch (e) {} },
+    ring: function () { try { sRing(); } catch (e) {} },
+    cloudBonus: function () { try { sCloudBonus(); } catch (e) {} },
+    deploy: function () { try { sDeploy(); } catch (e) {} },
+    land: function (q) { try { sLand(q || 0); } catch (e) {} },
+    rough: function () { try { sRough(); } catch (e) {} },
+    click: function () { try { sClick(); } catch (e) {} }
+  };
+})();
+
+// ---------- Helpers ----------
+function fmt(n) { return Math.round(n).toLocaleString('en-US'); }
+function score() { return Math.min(SCORE_CAP, Math.floor(scorePts)); }
+function addFloater(text, x, y, color) { floaters.push({ text, x, y, color, ttl: 1.15 }); }
+function burst(x, y, n, color, spread) {
+  for (let i = 0; i < n; i++) {
+    const a = Math.random() * Math.PI * 2, sp = 20 + Math.random() * (spread || 60);
+    particles.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 20, ttl: 0.5, max: 0.5, r: 2 + Math.random() * 2.5, color });
+  }
+}
+
+// ---------- Run setup ----------
+function resetJump() {
+  gameState = 'falling';
+  paused = false;
+  alt = EXIT_ALT;
+  px = 0.5; pvx = 0;
+  scorePts = 0; ringsHit = 0; ringsSeen = 0; cloudBonus = 0;
+  deployInfo = null; landPts = 0; endKind = null;
+  rings = []; wisps = []; floaters = []; particles = [];
+  nextRingAlt = EXIT_ALT - 700;
+  inCloud = false; wasInCloud = false; gust = 0; gustT = 0;
+  simTime = 0; shake = 0;
+  dzX = 0.24 + Math.random() * 0.52;
+  canopyRate = 0; driftPhase = Math.random() * Math.PI * 2;
+  playSeconds = 0; statTick = 0;
+  document.getElementById('pauseBtn').textContent = '⏸ Pause';
+  document.getElementById('deployBtn').disabled = false;
+  setMsg('Exit at 15,000 ft. Thread the rings — and mind the altimeter.');
+  updateHUD();
+}
+
+function startJump() {
+  saveStats(s => { s.plays += 1; s.lastPlayed = new Date().toISOString(); });
+  trkPlay();
+  document.getElementById('startScreen').classList.add('hidden');
+  document.getElementById('endScreen').classList.add('hidden');
+  resetJump();
+  AU.start();
+  AU.wind(0.75);
+}
+
+// ---------- Deploy grading ----------
+function gradeDeploy(a) {
+  if (a < HARD_DECK) return { zone: 'rough', bonus: 0, label: 'TOO LOW' };
+  if (a >= ZONE_LO && a <= ZONE_HI) return { zone: 'perfect', bonus: 300, label: 'PERFECT DEPLOY' };
+  if (a > ZONE_HI) return { zone: 'early', bonus: 150, label: 'EARLY — LONG DRIFT' };
+  if (a >= 1200) return { zone: 'low', bonus: 150, label: 'LOW — SPICY' };
+  return { zone: 'verylow', bonus: 50, label: 'VERY LOW — YIKES' };
+}
+
+function deploy() {
+  if (gameState !== 'falling' || paused) return false;
+  const g = gradeDeploy(alt);
+  if (g.zone === 'rough') { roughLanding('late'); return true; }
+  deployInfo = { alt: Math.round(alt), zone: g.zone, bonus: g.bonus, label: g.label };
+  scorePts += g.bonus;
+  gameState = 'canopy';
+  // Arcade canopy time: the ride lasts ~10–24 s whatever the altitude —
+  // but an early deploy drifts more (handled in update()).
+  canopyRate = Math.max(110, alt / 22);
+  document.getElementById('deployBtn').disabled = true;
+  AU.deploy();
+  AU.wind(0.1);
+  addFloater('🪂 ' + g.label + ' +' + g.bonus, px * W, PLAYER_Y - 70, g.zone === 'perfect' ? '#ffd94d' : '#ffffff');
+  setMsg(g.zone === 'perfect'
+    ? '🪂 Textbook! Right in the gold zone. Now fly the canopy to the DZ.'
+    : g.zone === 'early'
+      ? '🪂 Open — but high. The wind gets a long say in where you land…'
+      : '🪂 Open — that was close to the deck. Fly it in.');
+  updateHUD();
+  return true;
+}
+
+// ---------- Endings ----------
+function finishJump(kind) {
+  gameState = 'over';
+  endKind = kind;
+  statFlush();
+  document.getElementById('deployBtn').disabled = true;
+  const total = score();
+  let newBest = false;
+  if (total > best) {
+    best = total;
+    newBest = true;
+    try { localStorage.setItem('eric_sky_diving_best', String(best)); } catch (e) {}
+  }
+  saveStats(s => {
+    if (total > s.best) { s.best = total; s.bestLabel = fmt(total) + ' pts'; }
+  });
+  const parts = [];
+  parts.push('Rings: ' + ringsHit + ' × ' + RING_PTS + ' = ' + (ringsHit * RING_PTS));
+  if (cloudBonus) parts.push('Through the cloud: +' + CLOUD_PTS);
+  if (deployInfo) parts.push('Deploy at ' + fmt(deployInfo.alt) + ' ft (' + deployInfo.label + '): +' + deployInfo.bonus);
+  if (kind === 'landed') parts.push('Landing: +' + landPts);
+  const title = document.getElementById('endTitle');
+  const text = document.getElementById('endText');
+  if (kind === 'rough') {
+    title.textContent = '💥 ROUGH LANDING';
+    text.textContent = 'You came in hot and the DZ crew is still untangling you. ' +
+      parts.join(' · ') + '. Total: ' + fmt(total) + ' pts.' +
+      (newBest ? ' New best jump! 🏆' : ' Best: ' + fmt(best) + '.') +
+      ' Eric checked his altimeter. Just saying.';
+  } else {
+    title.textContent = landPts >= 450 ? '🎯 BULLSEYE!' : landPts >= 250 ? '🏁 ON THE DZ' : '🏁 DOWN SAFE';
+    text.textContent = (landPts >= 450
+      ? 'The whole DZ saw that. Dead center. '
+      : landPts >= 250 ? 'Right on the target. The Girona grass approves. '
+      : 'Down in one piece — the target sends its regards. ') +
+      parts.join(' · ') + '. Total: ' + fmt(total) + ' pts.' +
+      (newBest ? ' New best jump! 🏆' : ' Best: ' + fmt(best) + '.');
+  }
+  trkGameOver(total, fmt(total) + ' pts');
+  document.getElementById('endScreen').classList.remove('hidden');
+  if (best > 0) document.getElementById('bestLine').textContent = 'Your best jump so far: ' + fmt(best) + ' pts.';
+  updateHUD();
+}
+
+function roughLanding(why) {
+  if (gameState === 'over') return;
+  shake = 10;
+  burst(px * W, PLAYER_Y + 30, 20, '190,160,90', 90);
+  AU.rough();
+  AU.wind(0);
+  setMsg(why === 'late' ? '💥 Pulled under 800 ft — the canopy never had a chance.'
+                        : '💥 No canopy. The ground always wins that argument.');
+  finishJump('rough');
+}
+
+function touchDown() {
+  const distPx = Math.abs(px - dzX) * W;
+  landPts = Math.max(0, Math.round(500 * (1 - distPx / 190)));
+  if (distPx <= 16) landPts = 500;
+  scorePts += landPts;
+  burst(px * W, H - 26, 14, '255,255,255', 50);
+  AU.land(landPts / 500);
+  AU.wind(0);
+  finishJump('landed');
+}
+
+// ---------- Input ----------
+function inputX() {
+  if (testMove !== null) return testMove.x;
+  let d = (rightHeld ? 1 : 0) - (leftHeld ? 1 : 0);
+  if (d !== 0) return d;
+  if (pointerActive && pointerX !== null) {
+    const dx = pointerX - px;
+    if (Math.abs(dx) > 0.012) return Math.max(-1, Math.min(1, dx * 6));
+  }
+  return 0;
+}
+function inputFall() {
+  if (testMove !== null) return testMove.fall;
+  return (downHeld ? 1 : 0) - (upHeld ? 1 : 0);
+}
+function setMove(x, fall) { testMove = (x === null || x === undefined) ? null : { x: x || 0, fall: fall || 0 }; }
+
+// ---------- Main update ----------
+function update(dt) {
+  if ((gameState !== 'falling' && gameState !== 'canopy') || paused) return;
+  simTime += dt;
+  statTick += dt;
+  if (statTick >= 5) statFlush();
+  if (shake > 0) shake = Math.max(0, shake - dt * 18);
+
+  const ix = inputX();
+
+  if (gameState === 'falling') {
+    const f = inputFall();
+    const rate = f < 0 ? FALL_SPREAD : f > 0 ? FALL_TUCK : FALL_BASE;
+    alt -= rate * dt;
+
+    // Steering: push + drag; the cloud adds gusts on top.
+    pvx += ix * STEER_ACCEL * dt;
+    if (inCloud) {
+      gustT -= dt;
+      if (gustT <= 0) { gust = (Math.random() * 2 - 1) * 0.55; gustT = 0.35 + Math.random() * 0.3; }
+      pvx += gust * dt * 2.4;
+      shake = Math.max(shake, 1.6);
+    }
+    pvx -= pvx * STEER_DRAG * dt;
+    pvx = Math.max(-STEER_MAX, Math.min(STEER_MAX, pvx));
+    px += pvx * dt;
+    px = Math.max(0.04, Math.min(0.96, px));
+    if (px <= 0.04 || px >= 0.96) pvx = 0;
+
+    // Rings: one every RING_EVERY feet of descent. They spawn ~1,400 ft
+    // AHEAD so you can see them coming and steer onto them; they're
+    // judged at the moment your altitude crosses theirs.
+    if (nextRingAlt > 900 && alt <= nextRingAlt + 1400) {
+      rings.push({ alt: nextRingAlt, x: 0.14 + Math.random() * 0.72, passed: false });
+      ringsSeen++;
+      nextRingAlt -= RING_EVERY;
+    }
+    for (const r of rings) {
+      if (!r.passed && alt <= r.alt) {
+        r.passed = true;
+        const inTheCloud = r.alt <= CLOUD_TOP && r.alt >= CLOUD_BOT;
+        if (Math.abs(px - r.x) <= RING_TOL) {
+          ringsHit++;
+          scorePts += RING_PTS;
+          if (!inTheCloud) {
+            AU.ring();
+            burst(px * W, PLAYER_Y, 10, '255,217,77', 55);
+            addFloater('+' + RING_PTS + ' RING', px * W, PLAYER_Y - 56, '#ffd94d');
+          } else {
+            addFloater('+' + RING_PTS + ' — blind ring!', px * W, PLAYER_Y - 56, '#ffffff');
+          }
+        }
+      }
+    }
+    rings = rings.filter(r => r.alt > alt - 1400);
+
+    // The rain cloud: enter at 7,000, punch out at 5,000.
+    const nowIn = alt <= CLOUD_TOP && alt >= CLOUD_BOT;
+    if (nowIn && !inCloud) {
+      setMsg('🌧️ INTO THE CLOUD — whiteout! Fly by feel, watch the altimeter!');
+      AU.setMuffled(true);
+    }
+    if (!nowIn && inCloud && alt < CLOUD_BOT) {
+      cloudBonus = CLOUD_PTS;
+      scorePts += CLOUD_PTS;
+      AU.setMuffled(false);
+      AU.cloudBonus();
+      addFloater('+' + CLOUD_PTS + ' THROUGH THE CLOUD', px * W, PLAYER_Y - 56, '#aef3ff');
+      setMsg('🌤️ Out the bottom — just like Eric. Deploy window coming up: 2,500–3,500 ft.');
+    }
+    if (!nowIn && inCloud && alt > CLOUD_TOP) AU.setMuffled(false);
+    inCloud = nowIn;
+    wasInCloud = wasInCloud || nowIn;
+
+    AU.wind(0.45 + 0.55 * ((rate - FALL_SPREAD) / (FALL_TUCK - FALL_SPREAD)));
+
+    if (alt <= 0) { alt = 0; roughLanding('never'); return; }
+  } else {
+    // ----- Under canopy: slower world, the DZ is the whole game. -----
+    alt -= canopyRate * dt;
+    let drift = Math.sin(simTime * 0.55 + driftPhase) * 0.028;
+    if (deployInfo && deployInfo.zone === 'early') drift += Math.sin(simTime * 0.34 + 1.3) * 0.045; // the wind gets its say
+    pvx += ix * 1.7 * dt;
+    pvx -= pvx * 2.6 * dt;
+    pvx = Math.max(-0.5, Math.min(0.5, pvx));
+    px += (pvx + drift) * dt;
+    px = Math.max(0.03, Math.min(0.97, px));
+    if (px <= 0.03 || px >= 0.97) pvx = 0;
+    AU.wind(0.1);
+    if (alt <= 0) { alt = 0; touchDown(); return; }
+  }
+
+  // Cloud wisps rushing past (visual speed)
+  if (Math.random() < 0.5) {
+    wisps.push({ x: Math.random() * W, y: H + 30, s: 26 + Math.random() * 46, v: 340 + Math.random() * 220 });
+  }
+  for (const w of wisps) w.y -= w.v * dt * (gameState === 'canopy' ? 0.25 : 1);
+  wisps = wisps.filter(w => w.y > -70);
+
+  for (const p of particles) { p.x += p.vx * dt; p.y += p.vy * dt; p.ttl -= dt; }
+  particles = particles.filter(p => p.ttl > 0);
+  for (const fl of floaters) { fl.y -= 30 * dt; fl.ttl -= dt; }
+  floaters = floaters.filter(fl => fl.ttl > 0);
+
+  updateHUD();
+}
+
+// ---------- Background fields (pre-generated, deterministic) ----------
+function mulberry(seed) {
+  return function () {
+    seed |= 0; seed = (seed + 0x6D2B79F5) | 0;
+    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+const FIELDS = (() => {
+  const rnd = mulberry(110);
+  const cols = ['#79a84b', '#8fbc5a', '#6b9a44', '#a8c46a', '#c2b280', '#7fae56'];
+  const arr = [];
+  for (let r = 0; r < 6; r++) {
+    let x = -10;
+    while (x < W + 10) {
+      const wdt = 60 + rnd() * 130;
+      arr.push({ x, y: r / 6, w: wdt, c: cols[Math.floor(rnd() * cols.length)] });
+      x += wdt + 3;
+    }
+  }
+  return arr;
+})();
+
+function groundFrac() {
+  // How much of the screen the ground fills: grows as you descend.
+  if (gameState === 'canopy') return Math.min(0.62, 0.3 + (1 - alt / Math.max(1, deployInfo ? deployInfo.alt : alt)) * 0.35);
+  return Math.max(0, Math.min(0.34, (3400 - alt) / 3400 * 0.34));
+}
+
+// ---------- Rendering ----------
+function drawJumper(cx, cy, tilt, canopy) {
+  ctx.save();
+  ctx.translate(cx, cy);
+  if (canopy) {
+    // canopy arc + lines + a seated little figure
+    ctx.strokeStyle = 'rgba(20,20,20,0.65)'; ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(-34, -52); ctx.lineTo(-6, -8);
+    ctx.moveTo(34, -52); ctx.lineTo(6, -8);
+    ctx.moveTo(0, -56); ctx.lineTo(0, -10);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(0, -34, 38, Math.PI * 1.08, Math.PI * 1.92);
+    ctx.lineTo(34, -50);
+    ctx.arc(0, -30, 38, Math.PI * 1.9, Math.PI * 1.1, true);
+    ctx.closePath();
+    ctx.fillStyle = '#ff7847'; ctx.fill();
+    ctx.strokeStyle = '#c24e24'; ctx.lineWidth = 2; ctx.stroke();
+    ctx.rotate(tilt * 0.4);
+    ctx.fillStyle = '#ffd9a0';
+    ctx.beginPath(); ctx.arc(0, -2, 7, 0, Math.PI * 2); ctx.fill();      // head
+    ctx.strokeStyle = '#274bdb'; ctx.lineWidth = 5; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(0, 4); ctx.lineTo(0, 16); ctx.stroke();  // body
+    ctx.beginPath();                                                          // legs, trailing
+    ctx.moveTo(0, 16); ctx.lineTo(-9, 30); ctx.moveTo(0, 16); ctx.lineTo(9, 30);
+    ctx.stroke();
+    ctx.beginPath();                                                          // arms to the toggles
+    ctx.moveTo(0, 7); ctx.lineTo(-13, -6); ctx.moveTo(0, 7); ctx.lineTo(13, -6);
+    ctx.stroke();
+  } else {
+    // freefall spread-eagle, tilting with the steering
+    ctx.rotate(tilt);
+    ctx.fillStyle = '#ffd9a0';
+    ctx.beginPath(); ctx.arc(0, -14, 7.5, 0, Math.PI * 2); ctx.fill();   // head
+    ctx.fillStyle = '#3a6fd8';
+    ctx.beginPath(); ctx.arc(0, -15.5, 8.2, 0, Math.PI * 1.05, Math.PI * 1.95); ctx.fill(); // helmet
+    ctx.strokeStyle = '#ff7847'; ctx.lineWidth = 6; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(0, -8); ctx.lineTo(0, 10); ctx.stroke(); // jumpsuit body
+    ctx.lineWidth = 5;
+    ctx.beginPath();                                                          // spread arms
+    ctx.moveTo(0, -4); ctx.lineTo(-20, -13); ctx.moveTo(0, -4); ctx.lineTo(20, -13);
+    ctx.stroke();
+    ctx.beginPath();                                                          // spread legs
+    ctx.moveTo(0, 10); ctx.lineTo(-14, 24); ctx.moveTo(0, 10); ctx.lineTo(14, 24);
+    ctx.stroke();
+    ctx.fillStyle = '#274bdb';                                                // the rig on his back
+    ctx.fillRect(-6, -6, 12, 13);
+  }
+  ctx.restore();
+}
+
+function drawAltimeter() {
+  // The big gauge, top right — the one instrument that matters in the cloud.
+  const cx = W - 66, cy = 66, R = 52;
+  ctx.save();
+  ctx.beginPath(); ctx.arc(cx, cy, R + 7, 0, Math.PI * 2);
+  ctx.fillStyle = 'rgba(6,12,24,0.82)'; ctx.fill();
+  ctx.strokeStyle = '#9fb6dd'; ctx.lineWidth = 2; ctx.stroke();
+  // deploy zones on the dial: red under 2,500, gold 2,500–3,500
+  function ang(a) { return Math.PI * 0.75 + (1 - a / EXIT_ALT) * Math.PI * 1.5; }
+  ctx.beginPath(); ctx.arc(cx, cy, R - 4, ang(ZONE_LO), ang(0));
+  ctx.strokeStyle = '#e5534b'; ctx.lineWidth = 6; ctx.stroke();
+  ctx.beginPath(); ctx.arc(cx, cy, R - 4, ang(ZONE_HI), ang(ZONE_LO));
+  ctx.strokeStyle = '#ffd94d'; ctx.stroke();
+  ctx.beginPath(); ctx.arc(cx, cy, R - 4, ang(EXIT_ALT), ang(ZONE_HI));
+  ctx.strokeStyle = 'rgba(159,182,221,0.5)'; ctx.lineWidth = 6; ctx.stroke();
+  // ticks + numbers every 3,000 ft
+  ctx.fillStyle = '#dfe9fa'; ctx.strokeStyle = '#dfe9fa';
+  ctx.font = 'bold 10px Verdana'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  for (let k = 0; k <= 15000; k += 3000) {
+    const a = ang(k);
+    const x1 = cx + Math.cos(a) * (R - 10), y1 = cy + Math.sin(a) * (R - 10);
+    const x2 = cx + Math.cos(a) * (R - 16), y2 = cy + Math.sin(a) * (R - 16);
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+    ctx.fillText(String(k / 1000), cx + Math.cos(a) * (R - 25), cy + Math.sin(a) * (R - 25));
+  }
+  // needle
+  const na = ang(Math.max(0, alt));
+  ctx.strokeStyle = '#ffd94d'; ctx.lineWidth = 3; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.cos(na) * (R - 14), cy + Math.sin(na) * (R - 14)); ctx.stroke();
+  ctx.beginPath(); ctx.arc(cx, cy, 4, 0, Math.PI * 2); ctx.fillStyle = '#ffd94d'; ctx.fill();
+  // digital readout under the dial
+  ctx.font = 'bold 15px Verdana';
+  ctx.fillStyle = alt <= ZONE_HI && alt >= ZONE_LO ? '#ffd94d' : alt < HARD_DECK && gameState === 'falling' ? '#ff7a72' : '#ffffff';
+  ctx.fillText(fmt(Math.max(0, alt)) + ' FT', cx, cy + R + 22);
+  ctx.font = '8.5px Verdana'; ctx.fillStyle = 'rgba(223,233,250,0.8)';
+  ctx.fillText('ALTIMETER', cx, cy + R + 35);
+  ctx.restore();
+}
+
+function draw() {
+  const t = Math.max(0, Math.min(1, alt / EXIT_ALT)); // 1 = exit, 0 = ground
+  ctx.save();
+  if (shake > 0) ctx.translate((Math.random() - 0.5) * shake, (Math.random() - 0.5) * shake);
+
+  // Sky — deep high-altitude blue easing to pale horizon blue
+  const sky = ctx.createLinearGradient(0, 0, 0, H);
+  sky.addColorStop(0, 'rgb(' + Math.round(38 + 84 * (1 - t)) + ',' + Math.round(84 + 84 * (1 - t)) + ',' + Math.round(160 + 55 * (1 - t)) + ')');
+  sky.addColorStop(1, 'rgb(' + Math.round(150 + 55 * (1 - t)) + ',' + Math.round(205 + 30 * (1 - t)) + ',245)');
+  ctx.fillStyle = sky;
+  ctx.fillRect(-12, -12, W + 24, H + 24);
+
+  // Wisps rushing past
+  ctx.fillStyle = 'rgba(255,255,255,0.5)';
+  for (const w of wisps) {
+    ctx.beginPath();
+    ctx.ellipse(w.x, w.y, w.s, w.s * 0.36, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // Ground — the patchwork of Girona, rising to meet you
+  const gf = groundFrac();
+  if (gf > 0.005) {
+    const gTop = H - gf * H;
+    ctx.save();
+    ctx.beginPath(); ctx.rect(0, gTop, W, gf * H + 12); ctx.clip();
+    for (const f of FIELDS) {
+      ctx.fillStyle = f.c;
+      ctx.fillRect(f.x, gTop + f.y * gf * H, f.w, gf * H / 6 + 2);
+    }
+    ctx.fillStyle = 'rgba(90,70,40,0.5)';
+    ctx.fillRect(0, gTop, W, 3);
+    ctx.restore();
+    // The DZ target
+    if (gameState === 'canopy' || gameState === 'over') {
+      const dzY = gTop + gf * H * 0.55;
+      const dzR = 14 + (1 - Math.min(1, alt / 6000)) * 30;
+      const dzPx = dzX * W;
+      const ringsDz = [['#e5534b', 1], ['#ffffff', 0.72], ['#e5534b', 0.44], ['#ffffff', 0.2]];
+      for (const [c, s] of ringsDz) {
+        ctx.beginPath(); ctx.ellipse(dzPx, dzY, dzR * s, dzR * s * 0.42, 0, 0, Math.PI * 2);
+        ctx.fillStyle = c; ctx.fill();
+      }
+      ctx.font = 'bold 11px Verdana'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillStyle = '#20300f';
+      ctx.fillText('DZ', dzPx, dzY - dzR - 8);
+    }
+  }
+
+  // Rings — glowing gates hanging in the sky (never inside the cloud)
+  for (const r of rings) {
+    if (r.passed) continue;
+    if (r.alt <= CLOUD_TOP && r.alt >= CLOUD_BOT) continue;
+    const dy = (alt - r.alt) * PX_PER_FT;
+    const ry = PLAYER_Y + dy;
+    if (ry < -70 || ry > H + 70) continue;
+    const rx = r.x * W;
+    ctx.save();
+    ctx.beginPath();
+    ctx.ellipse(rx, ry, 47, 15, 0, 0, Math.PI * 2);
+    ctx.strokeStyle = 'rgba(255,217,77,0.28)'; ctx.lineWidth = 9; ctx.stroke();
+    ctx.beginPath();
+    ctx.ellipse(rx, ry, 47, 15, 0, 0, Math.PI * 2);
+    ctx.strokeStyle = '#ffd94d'; ctx.lineWidth = 3.5; ctx.stroke();
+    ctx.restore();
+  }
+
+  // Particles (ring sparkles, landing dust)
+  for (const p of particles) {
+    ctx.globalAlpha = Math.max(0, p.ttl / p.max) * 0.9;
+    ctx.fillStyle = 'rgb(' + p.color + ')';
+    ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+
+  // The jumper
+  const tilt = gameState === 'canopy' ? pvx * 0.9 : pvx * 0.55;
+  const jY = gameState === 'over' && endKind === 'landed' ? H - groundFrac() * H * 0.45 - 6 : PLAYER_Y;
+  drawJumper(px * W, jY, tilt, gameState === 'canopy' || (gameState === 'over' && !!deployInfo));
+
+  // THE RAIN CLOUD — a whiteout that swallows everything but the altimeter
+  if (inCloud && (gameState === 'falling')) {
+    const grad = ctx.createLinearGradient(0, 0, 0, H);
+    grad.addColorStop(0, 'rgba(226,232,238,0.97)');
+    grad.addColorStop(0.5, 'rgba(203,213,225,0.98)');
+    grad.addColorStop(1, 'rgba(226,232,238,0.97)');
+    ctx.fillStyle = grad;
+    ctx.fillRect(-12, -12, W + 24, H + 24);
+    // rain streaks slanting past
+    ctx.strokeStyle = 'rgba(120,140,165,0.55)'; ctx.lineWidth = 2; ctx.lineCap = 'round';
+    ctx.beginPath();
+    for (let i = 0; i < 42; i++) {
+      const rx = ((i * 67 + simTime * 40) % (W + 40)) - 20;
+      const ry = ((i * 131 + simTime * 900) % (H + 60)) - 30;
+      ctx.moveTo(rx, ry); ctx.lineTo(rx - 5, ry + 26);
+    }
+    ctx.stroke();
+    // Eric, barely there in the murk
+    ctx.globalAlpha = 0.35;
+    drawJumper(px * W, PLAYER_Y, pvx * 0.55, false);
+    ctx.globalAlpha = 1;
+    ctx.font = 'bold 17px Verdana'; ctx.textAlign = 'center';
+    ctx.fillStyle = 'rgba(51,65,85,0.85)';
+    ctx.fillText('🌧️ IN THE CLOUD — WATCH THE ALTIMETER', W / 2, 120);
+  }
+
+  // Deploy-zone reminder while falling toward it
+  if (gameState === 'falling' && !inCloud) {
+    ctx.font = 'bold 13px Verdana'; ctx.textAlign = 'center';
+    if (alt > ZONE_HI) {
+      ctx.fillStyle = 'rgba(255,255,255,0.75)';
+      ctx.fillText('DEPLOY ZONE: 2,500–3,500 FT', W / 2, 34);
+    } else if (alt >= ZONE_LO) {
+      ctx.fillStyle = '#ffd94d';
+      ctx.fillText('🎯 IN THE GOLD ZONE — DEPLOY!', W / 2, 34);
+    } else if (alt >= HARD_DECK) {
+      ctx.fillStyle = '#ff7a72';
+      ctx.fillText('⚠️ BELOW THE ZONE — DEPLOY NOW', W / 2, 34);
+    } else {
+      ctx.fillStyle = '#ff5147';
+      ctx.fillText('🆘 HARD DECK — PULL!', W / 2, 34);
+    }
+  }
+
+  // Floaters
+  ctx.font = 'bold 14px Verdana'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  for (const f of floaters) {
+    ctx.globalAlpha = Math.min(1, f.ttl);
+    ctx.fillStyle = f.color;
+    ctx.fillText(f.text, f.x, f.y);
+  }
+  ctx.globalAlpha = 1;
+
+  ctx.restore();
+
+  // The altimeter is drawn last — the cloud never covers it.
+  drawAltimeter();
+}
+
+// ---------- HUD ----------
+const hudCache = {};
+function setText(id, val) {
+  if (hudCache[id] !== val) { hudCache[id] = val; document.getElementById(id).textContent = val; }
+}
+function updateHUD() {
+  setText('altTxt', fmt(Math.max(0, alt)) + ' ft');
+  setText('scoreTxt', String(score()));
+  setText('ringsTxt', String(ringsHit));
+  setText('bestTxt', fmt(best));
+}
+function setMsg(t) { document.getElementById('msg').textContent = t; }
+
+// ---------- Input ----------
+function setPointer(ev) {
+  const rect = canvas.getBoundingClientRect();
+  pointerX = Math.max(0, Math.min(1, (ev.clientX - rect.left) / rect.width));
+}
+canvas.addEventListener('pointerdown', ev => {
+  if (gameState !== 'falling' && gameState !== 'canopy') return;
+  ev.preventDefault();
+  pointerActive = true;
+  setPointer(ev);
+});
+canvas.addEventListener('pointermove', ev => { if (pointerActive) setPointer(ev); });
+canvas.addEventListener('pointerup', () => { pointerActive = false; });
+canvas.addEventListener('pointercancel', () => { pointerActive = false; });
+canvas.addEventListener('touchstart', ev => {
+  if (gameState !== 'falling' && gameState !== 'canopy') return;
+  ev.preventDefault();
+  pointerActive = true;
+  setPointer(ev.touches[0]);
+}, { passive: false });
+canvas.addEventListener('touchmove', ev => {
+  if (!pointerActive) return;
+  ev.preventDefault();
+  setPointer(ev.touches[0]);
+}, { passive: false });
+canvas.addEventListener('touchend', () => { pointerActive = false; });
+
+document.addEventListener('keydown', ev => {
+  if (ev.code === 'ArrowLeft' || ev.code === 'KeyA') { ev.preventDefault(); leftHeld = true; }
+  else if (ev.code === 'ArrowRight' || ev.code === 'KeyD') { ev.preventDefault(); rightHeld = true; }
+  else if (ev.code === 'ArrowUp' || ev.code === 'KeyW') { ev.preventDefault(); upHeld = true; }
+  else if (ev.code === 'ArrowDown' || ev.code === 'KeyS') { ev.preventDefault(); downHeld = true; }
+  else if (ev.code === 'Space') {
+    ev.preventDefault();
+    if (gameState === 'falling') deploy();
+    else if (gameState === 'menu') startJump();
+    else if (gameState === 'over') startJump();
+  } else if (ev.code === 'KeyP') {
+    togglePause();
+  } else if (ev.code === 'Enter') {
+    if (gameState === 'menu' || gameState === 'over') startJump();
+  }
+});
+document.addEventListener('keyup', ev => {
+  if (ev.code === 'ArrowLeft' || ev.code === 'KeyA') leftHeld = false;
+  else if (ev.code === 'ArrowRight' || ev.code === 'KeyD') rightHeld = false;
+  else if (ev.code === 'ArrowUp' || ev.code === 'KeyW') upHeld = false;
+  else if (ev.code === 'ArrowDown' || ev.code === 'KeyS') downHeld = false;
+});
+
+function togglePause() {
+  if (gameState !== 'falling' && gameState !== 'canopy') return;
+  paused = !paused;
+  statFlush();
+  document.getElementById('pauseBtn').textContent = paused ? '▶ Resume' : '⏸ Pause';
+  setMsg(paused ? 'Paused. The sky waits. It\'s good at that.' : 'Falling again!');
+  if (paused) AU.wind(0); else if (gameState === 'falling') AU.wind(0.7);
+}
+document.getElementById('pauseBtn').onclick = togglePause;
+document.getElementById('deployBtn').onclick = () => { AU.click(); deploy(); };
+document.getElementById('jumpBtn').onclick = () => { AU.click(); startJump(); };
+document.getElementById('againBtn').onclick = () => { AU.click(); startJump(); };
+if (best > 0) {
+  document.getElementById('bestLine').textContent = 'Your best jump so far: ' + fmt(best) + ' pts.';
+}
+
+// ---------- Main loop ----------
+let lastTs = 0;
+function frame(ts) {
+  const dt = Math.min(0.05, (ts - lastTs) / 1000 || 0);
+  lastTs = ts;
+  update(dt);
+  draw();
+  requestAnimationFrame(frame);
+}
+// Pre-start idle state: the plane door view behind the intro overlay
+gameState = 'menu'; paused = false;
+alt = EXIT_ALT; px = 0.5; pvx = 0;
+scorePts = 0; ringsHit = 0; ringsSeen = 0; cloudBonus = 0;
+deployInfo = null; landPts = 0; endKind = null;
+rings = []; wisps = []; floaters = []; particles = [];
+nextRingAlt = 0; inCloud = false; wasInCloud = false; gust = 0; gustT = 0;
+simTime = 0; shake = 0; dzX = 0.5; canopyRate = 0; driftPhase = 0;
+updateHUD();
+requestAnimationFrame(frame);
+
+// Test hooks (harmless in the browser; used by the headless verifier)
+if (typeof module !== 'undefined' && module.exports) {
+  module.exports = {
+    W, H, PLAYER_Y, EXIT_ALT, FALL_BASE, FALL_SPREAD, FALL_TUCK,
+    CLOUD_TOP, CLOUD_BOT, ZONE_LO, ZONE_HI, HARD_DECK,
+    RING_PTS, CLOUD_PTS, RING_TOL, SCORE_CAP,
+    gradeDeploy, resetJump, startJump, deploy, update, setMove, score,
+    roughLanding, touchDown,
+    get state() {
+      return {
+        gameState, paused, alt, px, scorePts, ringsHit, ringsSeen,
+        cloudBonus, deployInfo, landPts, endKind, inCloud, best, dzX,
+        playSeconds, rings
+      };
+    }
+  };
+}
+</script>
+</body>
+</html>

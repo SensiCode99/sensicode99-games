@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>SENSICODE99 stats bridge</title>
+</head>
+<body>
+<script>
+(function () {
+  'use strict';
+  /* Hands this origin's sensicode99_game_stats localStorage to the
+     sensicode99.com pages that embed this bridge, so personal bests
+     show on the portfolio as well as on the games hub. Read-only:
+     it only ever answers an explicit request from an allowed origin. */
+  var ALLOWED = ['https://sensicode99.com', 'https://www.sensicode99.com'];
+  function readStats() {
+    try { return JSON.parse(localStorage.getItem('sensicode99_game_stats') || '{}') || {}; }
+    catch (e) { return {}; }
+  }
+  window.addEventListener('message', function (event) {
+    if (ALLOWED.indexOf(event.origin) === -1) return;
+    if (event.data && event.data.type === 'sensicode99-stats-request') {
+      event.source.postMessage({ type: 'sensicode99-stats', stats: readStats() }, event.origin);
+    }
+  });
+})();
+</script>
+</body>
+</html>

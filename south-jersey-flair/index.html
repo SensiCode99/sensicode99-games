@@ -403,6 +403,416 @@
   }
   function fmt(n) { return n.toLocaleString('en-US'); }
 
+  /* ==== AUDIO ============================================================
+     South Jersey Flair music + SFX: 100% synthesized WebAudio — no audio
+     files. A Jersey-shore party bounce (96 BPM, C major) plays under the
+     show, and each of the six moves owns a distinct cue tone — a C-major
+     pentatonic ladder, low to high in button order, each with its own
+     timbre — so the routine can be learned by ear, Simon-style.
+     Failure-proof by design: the context is only created on a user
+     gesture, and every entry point is wrapped — if audio is blocked,
+     missing, or broken, the game plays exactly as it did without it. */
+  var AU = (function () {
+    var MUTE_KEY = 'sjf_muted';
+    var ctx = null;        // AudioContext (lazy — first user gesture only)
+    var master = null;     // master gain -> compressor -> destination
+    var musicBus = null;   // groove gain (faded in/out with the show)
+    var sfxBus = null;     // effects gain
+    var padFilter = null;  // shared lowpass for the chord pad + plucks
+    var bassFilter = null; // shared lowpass for the bass line
+    var noiseBuf = null;   // shared 1s white-noise buffer
+    var started = false;   // context successfully created at least once
+    var musicPlaying = false;
+    var schedTimer = null;
+    var step = 0;          // 8th-note position in the 32-step (4-bar) loop
+    var nextStepTime = 0;
+    var muted = false;
+    try { muted = localStorage.getItem(MUTE_KEY) === '1'; } catch (e) { /* private mode */ }
+
+    var BPM = 96;
+    var STEP_DUR = 60 / BPM / 2;   // one 8th note = 0.3125s
+    var MUSIC_LEVEL = 0.8;         // music bus level while the show runs
+    // One chord per bar: C — G — Am — F (I–V–vi–IV), the boardwalk loop.
+    // pad = chord voicing (MIDI); root/fifth = bass line notes (MIDI).
+    var BARS = [
+      { pad: [60, 64, 67, 71], root: 48, fifth: 55 },  // C  (Cmaj7 colour)
+      { pad: [59, 62, 67, 71], root: 43, fifth: 50 },  // G
+      { pad: [57, 60, 64, 69], root: 45, fifth: 52 },  // Am
+      { pad: [57, 60, 65, 69], root: 41, fifth: 48 }   // F  (Fmaj7 colour)
+    ];
+    function mf(m) { return 440 * Math.pow(2, (m - 69) / 12); }
+
+    function ensureCtx() {
+      if (ctx) {
+        if (ctx.state === 'suspended') { try { ctx.resume(); } catch (e) {} }
+        return true;
+      }
+      try {
+        var AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return false;
+        ctx = new AC();
+        var comp = ctx.createDynamicsCompressor();
+        comp.threshold.value = -16; comp.knee.value = 18; comp.ratio.value = 5;
+        comp.attack.value = 0.004; comp.release.value = 0.24;
+        comp.connect(ctx.destination);
+        master = ctx.createGain();
+        master.gain.value = muted ? 0 : 0.9;
+        master.connect(comp);
+        musicBus = ctx.createGain(); musicBus.gain.value = 0.0001; musicBus.connect(master);
+        sfxBus = ctx.createGain(); sfxBus.gain.value = 0.9; sfxBus.connect(master);
+        padFilter = ctx.createBiquadFilter(); padFilter.type = 'lowpass';
+        padFilter.frequency.value = 1500; padFilter.Q.value = 0.4; padFilter.connect(musicBus);
+        bassFilter = ctx.createBiquadFilter(); bassFilter.type = 'lowpass';
+        bassFilter.frequency.value = 430; bassFilter.Q.value = 0.4; bassFilter.connect(musicBus);
+        noiseBuf = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
+        var d = noiseBuf.getChannelData(0);
+        for (var i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+        started = true;
+        return true;
+      } catch (e) { ctx = null; return false; }
+    }
+
+    /* ------------------------- music voices ------------------------- */
+    function padNote(midi, t, dur) {
+      // brighter and bouncier than the bar games: quicker attack, shorter bleed
+      var g = ctx.createGain();
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(0.042, t + 0.22);
+      g.gain.setValueAtTime(0.042, t + Math.max(0.22, dur - 0.35));
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur + 0.3);
+      var o1 = ctx.createOscillator(); o1.type = 'triangle'; o1.frequency.value = mf(midi);
+      var o2 = ctx.createOscillator(); o2.type = 'sine'; o2.frequency.value = mf(midi); o2.detune.value = 5;
+      var g2 = ctx.createGain(); g2.gain.value = 0.5;
+      o1.connect(g); o2.connect(g2); g2.connect(g);
+      g.connect(padFilter);
+      o1.start(t); o2.start(t);
+      o1.stop(t + dur + 0.35); o2.stop(t + dur + 0.35);
+    }
+    function bassNote(midi, t, dur, peak) {
+      var g = ctx.createGain();
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(peak, t + 0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      var o = ctx.createOscillator(); o.type = 'sine'; o.frequency.value = mf(midi);
+      var o2 = ctx.createOscillator(); o2.type = 'triangle'; o2.frequency.value = mf(midi);
+      var g2 = ctx.createGain(); g2.gain.value = 0.35;
+      o.connect(g); o2.connect(g2); g2.connect(g);
+      g.connect(bassFilter);
+      o.start(t); o2.start(t);
+      o.stop(t + dur + 0.05); o2.stop(t + dur + 0.05);
+    }
+    function pluck(midi, t) {
+      // the party bounce: a short, springy chord-tone pluck on the offbeats
+      var g = ctx.createGain();
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(0.06, t + 0.005);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.17);
+      var o = ctx.createOscillator(); o.type = 'triangle'; o.frequency.value = mf(midi);
+      var o2 = ctx.createOscillator(); o2.type = 'sine'; o2.frequency.value = mf(midi); o2.detune.value = 4;
+      var g2 = ctx.createGain(); g2.gain.value = 0.5;
+      o.connect(g); o2.connect(g2); g2.connect(g);
+      g.connect(padFilter);
+      o.start(t); o2.start(t);
+      o.stop(t + 0.2); o2.stop(t + 0.2);
+    }
+
+    /* ------------------------- music scheduler ------------------------- */
+    var PLUCK_AT = { 1: 2, 3: 3, 5: 1, 6: 3, 7: 2 };  // 8th-step -> index into bar.pad
+    function scheduleStep(s, t) {
+      var bar = BARS[Math.floor(s / 8) % 4];
+      var inBar = s % 8;
+      if (inBar === 0) {
+        for (var i = 0; i < bar.pad.length; i++) padNote(bar.pad[i], t, STEP_DUR * 8);
+      }
+      if (inBar === 0) bassNote(bar.root, t, STEP_DUR * 2.2, 0.16);
+      if (inBar === 2) bassNote(bar.root, t, STEP_DUR * 0.9, 0.11);
+      if (inBar === 4) bassNote(bar.fifth, t, STEP_DUR * 1.3, 0.13);
+      if (inBar === 6) bassNote(bar.root, t, STEP_DUR * 0.9, 0.11);
+      if (inBar === 7) bassNote(bar.root + 12, t, STEP_DUR * 0.85, 0.09);
+      var pi = PLUCK_AT[inBar];
+      if (pi !== undefined) pluck(bar.pad[pi], t);
+    }
+    function tick() {
+      if (!ctx) return;
+      if (!musicPlaying || ctx.state !== 'running') {
+        // stay parked just ahead of the clock so resume never bursts
+        nextStepTime = Math.max(nextStepTime, ctx.currentTime + 0.06);
+        return;
+      }
+      if (nextStepTime < ctx.currentTime - 0.1) nextStepTime = ctx.currentTime + 0.05;
+      while (nextStepTime < ctx.currentTime + 0.18) {
+        try { scheduleStep(step, nextStepTime); } catch (e) { /* skip a step, keep bouncing */ }
+        nextStepTime += STEP_DUR;
+        step = (step + 1) % 32;
+      }
+    }
+    function startMusic() {
+      if (!ensureCtx()) return;
+      musicPlaying = true;
+      try {
+        musicBus.gain.cancelScheduledValues(ctx.currentTime);
+        musicBus.gain.setTargetAtTime(MUSIC_LEVEL, ctx.currentTime, 0.5);
+      } catch (e) {}
+      if (!schedTimer) {
+        step = 0;
+        nextStepTime = ctx.currentTime + 0.08;
+        schedTimer = setInterval(tick, 90);
+      }
+    }
+    function stopMusic() {
+      musicPlaying = false;
+      if (ctx && musicBus) {
+        try { musicBus.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.22); } catch (e) {}
+      }
+    }
+
+    /* ------------------------- sfx helpers ------------------------- */
+    function blip(midi, t, peak, dur, detune) {
+      var o = ctx.createOscillator(); o.type = 'sine'; o.frequency.value = mf(midi);
+      if (detune) o.detune.value = detune;
+      var g = ctx.createGain();
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(peak, t + 0.006);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.connect(g); g.connect(sfxBus);
+      o.start(t); o.stop(t + dur + 0.05);
+    }
+    function noiseHit(t, freq, q, peak, dur, type) {
+      var src = ctx.createBufferSource(); src.buffer = noiseBuf; src.loop = true;
+      src.playbackRate.value = 0.9 + Math.random() * 0.2;
+      var f = ctx.createBiquadFilter(); f.type = type || 'bandpass'; f.frequency.value = freq; f.Q.value = q;
+      var g = ctx.createGain();
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(peak, t + 0.008);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      src.connect(f); f.connect(g); g.connect(sfxBus);
+      src.start(t, Math.random() * 0.5); src.stop(t + dur + 0.05);
+    }
+
+    /* ------------------------- the six cue tones -------------------------
+       One learnable tone per move: a C-major pentatonic ladder ascending
+       in button order (key 1 lowest, key 6 highest), and every move gets
+       its own timbre so pitch AND texture say which move it was. The
+       same tone plays when the routine shows the move and when the
+       player presses it — that's what makes the sequence learnable. */
+    var CUES = [
+      { midi: 60, kind: 'flip'  },  // 1 Bottle Flip   — C4, warm triangle settle
+      { midi: 64, kind: 'tin'   },  // 2 Tin Toss      — E4, metallic inharmonic ring
+      { midi: 67, kind: 'pour'  },  // 3 Pour High     — G4, gliding sine + swish
+      { midi: 69, kind: 'flick' },  // 4 Garnish Flick — A4, quick pitch snap
+      { midi: 72, kind: 'glass' },  // 5 Glass Catch   — C5, pure glass ring
+      { midi: 76, kind: 'twirl' }   // 6 Napkin Twirl  — E5, airy noise swirl
+    ];
+    function cueVoice(type, freq, t, peak, dur, glideTo, glideT) {
+      var o = ctx.createOscillator(); o.type = type;
+      o.frequency.setValueAtTime(freq, t);
+      if (glideTo) o.frequency.exponentialRampToValueAtTime(glideTo, t + glideT);
+      var g = ctx.createGain();
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(peak, t + 0.007);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.connect(g); g.connect(sfxBus);
+      o.start(t); o.stop(t + dur + 0.05);
+    }
+    function cueToneAt(i, t) {
+      var c = CUES[i]; if (!c) return;
+      var f = mf(c.midi);
+      if (c.kind === 'flip') {
+        cueVoice('triangle', f * 1.06, t, 0.30, 0.34, f, 0.05);
+        cueVoice('sine', f, t, 0.13, 0.30, 0, 0);
+      } else if (c.kind === 'tin') {
+        cueVoice('sine', f, t, 0.24, 0.42, 0, 0);
+        cueVoice('sine', f * 2.76, t, 0.09, 0.30, 0, 0);
+        cueVoice('sine', f * 5.41, t, 0.035, 0.18, 0, 0);
+      } else if (c.kind === 'pour') {
+        cueVoice('sine', f * 1.18, t, 0.26, 0.42, f, 0.16);
+        noiseHit(t, 800, 0.6, 0.05, 0.28, 'lowpass');
+      } else if (c.kind === 'flick') {
+        cueVoice('sine', f * 1.6, t, 0.26, 0.22, f, 0.05);
+        cueVoice('triangle', f, t, 0.08, 0.12, 0, 0);
+      } else if (c.kind === 'glass') {
+        cueVoice('sine', f, t, 0.27, 0.55, 0, 0);
+        cueVoice('sine', f * 2, t, 0.07, 0.40, 0, 0);
+        cueVoice('sine', f * 3, t, 0.02, 0.25, 0, 0);
+      } else { // twirl — the sine rides a little gust of air
+        cueVoice('sine', f, t, 0.17, 0.40, 0, 0);
+        var src = ctx.createBufferSource(); src.buffer = noiseBuf; src.loop = true;
+        var bf = ctx.createBiquadFilter(); bf.type = 'bandpass'; bf.Q.value = 1.4;
+        bf.frequency.setValueAtTime(900, t);
+        bf.frequency.exponentialRampToValueAtTime(2600, t + 0.26);
+        var ng = ctx.createGain();
+        ng.gain.setValueAtTime(0.0001, t);
+        ng.gain.exponentialRampToValueAtTime(0.09, t + 0.06);
+        ng.gain.exponentialRampToValueAtTime(0.0001, t + 0.32);
+        src.connect(bf); bf.connect(ng); ng.connect(sfxBus);
+        src.start(t, Math.random() * 0.5); src.stop(t + 0.36);
+      }
+    }
+    function sCue(i) {
+      if (!ensureCtx()) return;
+      cueToneAt(i, ctx.currentTime);
+    }
+    function sCorrect(i) {
+      if (!ensureCtx()) return;
+      var t = ctx.currentTime;
+      cueToneAt(i, t);
+      var c = CUES[i]; if (!c) return;
+      // sparkle: the move's own octave + fifth, quick and bright
+      blip(c.midi + 12, t + 0.04, 0.07, 0.28, 0);
+      blip(c.midi + 19, t + 0.09, 0.055, 0.34, 0);
+    }
+
+    /* ------------------------- crowd + fail + sting ------------------------- */
+    function cheerSwell(big) {
+      // two detuned layers of bandpassed noise swelling up — a crowd, sort of
+      var t = ctx.currentTime;
+      var dur = big ? 1.2 : 0.85;
+      var peak = big ? 0.30 : 0.19;
+      var freqs = [950, 1250];
+      for (var i = 0; i < freqs.length; i++) {
+        var src = ctx.createBufferSource(); src.buffer = noiseBuf; src.loop = true;
+        src.playbackRate.value = 0.9 + i * 0.15;
+        var f = ctx.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = freqs[i]; f.Q.value = 0.45;
+        var g = ctx.createGain();
+        var t0 = t + i * 0.06;
+        var p = peak * (i === 0 ? 1 : 0.6);
+        g.gain.setValueAtTime(0.0001, t0);
+        g.gain.exponentialRampToValueAtTime(p, t0 + dur * 0.32);
+        g.gain.setValueAtTime(p * 0.8, t0 + dur * 0.55);
+        g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+        src.connect(f); f.connect(g); g.connect(sfxBus);
+        src.start(t0, Math.random() * 0.5); src.stop(t0 + dur + 0.05);
+      }
+    }
+    function arp(notes, t, stagger, peak) {
+      for (var i = 0; i < notes.length; i++) blip(notes[i], t + i * stagger, peak, 0.4, 0);
+    }
+    function sRoundClear() {
+      if (!ensureCtx()) return;
+      var t = ctx.currentTime;
+      cheerSwell(false);
+      arp([72, 76, 79, 84], t + 0.05, 0.06, 0.10);  // C5 E5 G5 C6
+    }
+    function sWild() {
+      if (!ensureCtx()) return;
+      var t = ctx.currentTime;
+      cheerSwell(true);
+      arp([72, 76, 79, 84, 88, 91], t + 0.05, 0.055, 0.11);  // up two octaves
+    }
+    function sWrong() {
+      if (!ensureCtx()) return;
+      var t = ctx.currentTime;
+      // a record dragged back — bandpassed noise swept down twice, kept soft
+      var src = ctx.createBufferSource(); src.buffer = noiseBuf; src.loop = true;
+      var f = ctx.createBiquadFilter(); f.type = 'bandpass'; f.Q.value = 2.2;
+      f.frequency.setValueAtTime(2300, t);
+      f.frequency.exponentialRampToValueAtTime(320, t + 0.10);
+      f.frequency.setValueAtTime(1900, t + 0.12);
+      f.frequency.exponentialRampToValueAtTime(240, t + 0.24);
+      var g = ctx.createGain();
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(0.15, t + 0.02);
+      g.gain.setValueAtTime(0.15, t + 0.10);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.26);
+      src.connect(f); f.connect(g); g.connect(sfxBus);
+      src.start(t, Math.random() * 0.5); src.stop(t + 0.30);
+      // dull thud underneath — the bottle hits the boards
+      var o = ctx.createOscillator(), og = ctx.createGain();
+      o.type = 'sine';
+      o.frequency.setValueAtTime(130, t);
+      o.frequency.exponentialRampToValueAtTime(48, t + 0.13);
+      og.gain.setValueAtTime(0.0001, t);
+      og.gain.exponentialRampToValueAtTime(0.28, t + 0.01);
+      og.gain.exponentialRampToValueAtTime(0.0001, t + 0.16);
+      o.connect(og); og.connect(sfxBus);
+      o.start(t); o.stop(t + 0.18);
+    }
+    function stingNote(midi, t) {
+      var o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = 'triangle'; o.frequency.value = mf(midi);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(0.16, t + 0.03);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.55);
+      o.connect(g); g.connect(sfxBus);
+      o.start(t); o.stop(t + 0.6);
+    }
+    function sGameOver() {
+      stopMusic();
+      if (!ensureCtx()) return;
+      var t = ctx.currentTime + 0.05;
+      // two-note closer in key — G4 down to C4, "that's the show"
+      stingNote(67, t);
+      stingNote(60, t + 0.3);
+    }
+    function sClick() {
+      if (!ensureCtx()) return;
+      blip(79, ctx.currentTime, 0.06, 0.04, 0);  // G5 tick
+    }
+
+    /* ------------------------- mute: button + M key ------------------------- */
+    var muteBtn = null;
+    function paintBtn() { if (muteBtn) muteBtn.textContent = muted ? '🔇' : '🔊'; }
+    function setMuted(m) {
+      muted = !!m;
+      try { localStorage.setItem(MUTE_KEY, muted ? '1' : '0'); } catch (e) {}
+      if (ctx && master) {
+        try { master.gain.setTargetAtTime(muted ? 0 : 0.9, ctx.currentTime, 0.03); } catch (e) {}
+      }
+      paintBtn();
+    }
+    function toggleMute() {
+      setMuted(!muted);
+      if (!muted) sClick();  // a little tick to confirm the sound is back
+    }
+    try {
+      var wrap = document.getElementById('wrap');
+      if (wrap) {
+        if (!wrap.style.position) wrap.style.position = 'relative';
+        muteBtn = document.createElement('button');
+        muteBtn.type = 'button';
+        muteBtn.title = 'Toggle sound (M)';
+        muteBtn.setAttribute('aria-label', 'Toggle sound');
+        muteBtn.setAttribute('style', 'position:absolute;right:10px;bottom:10px;z-index:60;width:42px;height:42px;border-radius:50%;border:1px solid #26334d;background:rgba(13,20,32,.86);font-size:19px;line-height:1;cursor:pointer;color:#fff;padding:0;');
+        muteBtn.addEventListener('click', function (ev) {
+          if (ev && ev.stopPropagation) ev.stopPropagation();
+          toggleMute();
+        });
+        wrap.appendChild(muteBtn);
+        paintBtn();
+      }
+    } catch (e) { /* no button, no problem */ }
+    try {
+      window.addEventListener('keydown', function (ev) {
+        if (!ev || ev.code !== 'KeyM') return;
+        var tg = ev.target;
+        if (tg && (tg.tagName === 'INPUT' || tg.tagName === 'TEXTAREA')) return;
+        toggleMute();
+      });
+    } catch (e) { /* M key is a bonus, not a dependency */ }
+    // keep the party in the room: hush everything while the tab is hidden
+    try {
+      document.addEventListener('visibilitychange', function () {
+        try {
+          if (!ctx) return;
+          if (document.hidden) { if (ctx.state === 'running') ctx.suspend(); }
+          else if (started && ctx.state === 'suspended') ctx.resume();
+        } catch (e) {}
+      });
+    } catch (e) { /* visibility handling is a bonus too */ }
+
+    return {
+      start: function () { try { startMusic(); } catch (e) {} },
+      stop: function () { try { stopMusic(); } catch (e) {} },
+      cue: function (i) { try { sCue(i); } catch (e) {} },
+      correct: function (i) { try { sCorrect(i); } catch (e) {} },
+      wrong: function () { try { sWrong(); } catch (e) {} },
+      roundClear: function () { try { sRoundClear(); } catch (e) {} },
+      wild: function () { try { sWild(); } catch (e) {} },
+      gameOver: function () { try { sGameOver(); } catch (e) {} },
+      click: function () { try { sClick(); } catch (e) {} }
+    };
+  })();
+
   /* ============================== dom ============================== */
   function el(id) { return document.getElementById(id); }
   var canvas = el('game'), ctx = canvas.getContext('2d');
@@ -422,6 +832,7 @@
   var showT = 0, phaseT = 0, stageMove = -1, stagePop = 0;
   var floaters = [], shards = [];
   var playSeconds = 0, statTick = 0, endStats = null, litBtn = -2;
+  var cueIdx = -1; // audio: which show step last played its cue tone
 
   function showStepDur() { return Math.max(0.40, 0.70 - (round - 1) * 0.022); }
 
@@ -469,6 +880,7 @@
     pauseScreen.classList.add('hidden');
     saveStats(function (s) { s.plays += 1; s.lastPlayed = new Date().toISOString(); });
     trkPlay();
+    AU.start();
     nextRound();
     refreshHUD();
   }
@@ -476,17 +888,18 @@
     round += 1;
     while (sequence.length < round + 2) sequence.push(Math.floor(rng() * 6)); // round 1 = 3 moves, +1 each round
     inputIdx = 0;
-    phase = 'show'; showT = 0; stageMove = -1;
+    phase = 'show'; showT = 0; stageMove = -1; cueIdx = -1;
     movesBox.classList.add('locked');
     setMsg('👀 Watch the routine… round ' + round + ' — ' + sequence.length + ' moves');
     refreshHUD();
   }
   function beginInput() {
-    phase = 'input'; inputIdx = 0; stageMove = -1; setLit(-1);
+    phase = 'input'; inputIdx = 0; stageMove = -1; cueIdx = -1; setLit(-1);
     movesBox.classList.remove('locked');
     setMsg('👆 Your turn — repeat all ' + sequence.length + ' moves!');
   }
   function roundClear() {
+    AU.roundClear();
     var bonus = 25 * round;
     score += bonus;
     hype = Math.min(100, hype + 15);
@@ -503,10 +916,12 @@
       inputIdx += 1; movesNailed += 1; score += 10;
       hype += 6;
       flashBtn(i, 'good');
+      AU.correct(i);
       stageMove = i; stagePop = 0;
       addFloater(W / 2 - 140 + inputIdx * 34, 168, '+10', '#7ed492');
       if (hype >= 100) {
         score += 50; hype = 55;
+        AU.wild();
         addFloater(W / 2, 150, '🎉 CROWD GOES WILD! +50', '#ff5ca8');
         burst(W / 2, 200, '#ff5ca8');
         setMsg('🎉 The crowd goes wild! +50');
@@ -519,18 +934,20 @@
     strikes += 1;
     hype = Math.max(0, hype - 20);
     flashBtn(i, 'bad');
+    AU.wrong();
     stageMove = -1;
     burst(W / 2, H - 90, '#e05656');
     addFloater(W / 2, H - 130, '💥 DROPPED!', '#e05656');
     refreshHUD();
     if (strikes >= 3) { endGame(); return 'gameover'; }
     setMsg('💥 Dropped! Watch it again… (' + (3 - strikes) + ' left)');
-    phase = 'show'; showT = 0; inputIdx = 0;
+    phase = 'show'; showT = 0; inputIdx = 0; cueIdx = -1;
     movesBox.classList.add('locked');
     return 'wrong';
   }
   function endGame() {
     phase = 'over';
+    AU.gameOver();
     setLit(-1);
     movesBox.classList.remove('locked');
     endStats = { score: score, round: round, moves: movesNailed };
@@ -550,8 +967,8 @@
   function togglePause(force) {
     if (phase === 'menu' || phase === 'over') return;
     paused = typeof force === 'boolean' ? force : !paused;
-    if (paused) pauseScreen.classList.remove('hidden');
-    else pauseScreen.classList.add('hidden');
+    if (paused) { pauseScreen.classList.remove('hidden'); AU.stop(); }
+    else { pauseScreen.classList.add('hidden'); AU.start(); }
   }
 
   /* ============================== update ============================== */
@@ -567,6 +984,7 @@
       } else {
         var within = showT - idx * dur;
         if (within < dur * 0.72) {
+          if (cueIdx !== idx) { cueIdx = idx; AU.cue(sequence[idx]); }
           stageMove = sequence[idx]; stagePop = within / (dur * 0.72);
           setLit(sequence[idx]);
         } else { stageMove = -1; setLit(-1); }
@@ -740,10 +1158,10 @@
       });
     })(bi);
   }
-  el('startBtn').addEventListener('click', startGame);
-  el('againBtn').addEventListener('click', startGame);
-  el('pauseBtn').addEventListener('click', function () { togglePause(); });
-  el('resumeBtn').addEventListener('click', function () { togglePause(false); });
+  el('startBtn').addEventListener('click', function () { AU.click(); startGame(); });
+  el('againBtn').addEventListener('click', function () { AU.click(); startGame(); });
+  el('pauseBtn').addEventListener('click', function () { AU.click(); togglePause(); });
+  el('resumeBtn').addEventListener('click', function () { AU.click(); togglePause(false); });
   window.addEventListener('keydown', function (ev) {
     if (ev.key >= '1' && ev.key <= '6') { pressMove(Number(ev.key) - 1); return; }
     if (ev.code === 'KeyP') { togglePause(); return; }
@@ -766,6 +1184,7 @@
       startGame: startGame,
       pressMove: pressMove,
       togglePause: togglePause,
+      AU: AU,
       update: update,
       setRng: function (fn) { rng = fn; },
       state: function () {

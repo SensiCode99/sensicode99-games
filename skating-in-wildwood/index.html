@@ -64,7 +64,7 @@
 </style>
 </head>
 <body>
-<h1>🛼 SKATING IN WILDWOOD <span class="sub">THE WILDWOOD, NEW JERSEY BOARDWALK — WATCH THE TRAM CAR.</span></h1>
+<h1>🛹 SKATING IN WILDWOOD <span class="sub">THE WILDWOOD, NEW JERSEY BOARDWALK — WATCH THE TRAM CAR.</span></h1>
 <div id="wrap">
   <div id="hud">
     <div class="stat">Distance<b id="distTxt">0 ft</b></div>
@@ -78,12 +78,12 @@
     <canvas id="game" width="768" height="432"></canvas>
 
     <div class="overlay" id="startScreen">
-      <h2>🛼 SKATING IN WILDWOOD</h2>
+      <h2>🛹 SKATING IN WILDWOOD</h2>
       <p>Summer on the Wildwood boardwalk: two and a half miles of planks, fries,
          ride piers — and roughly nine million people standing exactly where you
          want to skate. Lace up. How far down the boards can you get?</p>
       <div class="howto">
-        🛼 You roll on your own. <b>↑ / ↓</b> or <b>W / S</b> to switch lanes — on touch, <b>swipe</b> or <b>tap the top/bottom half</b>.<br>
+        🛹 You roll on your own. <b>↑ / ↓</b> or <b>W / S</b> to switch lanes — on touch, <b>swipe</b> or <b>tap the top/bottom half</b>.<br>
         🚶 Dodge the tourists, tour groups, bikes and trash cans. One hit and you wipe out.<br>
         🚃 The tram car takes <b>two lanes</b> — when you see <b>WATCH THE TRAM CAR!</b>, get clear.<br>
         🍟 Grab boardwalk fries (+10) and 🎟️ ride tickets (+25). Skim past trouble for style points.<br>
@@ -108,7 +108,7 @@
 "use strict";
 /* =====================================================================
    SKATING IN WILDWOOD — an original little lane-dodger.
-   Roller-skating down the Wildwood, NJ boardwalk: four lanes of planks,
+   Skateboarding down the Wildwood, NJ boardwalk: four lanes of planks,
    tourists, ride tickets, and one very territorial tram car.
    All art is emoji + canvas shapes. No external assets. No sound.
    ===================================================================== */
@@ -542,6 +542,176 @@ function drawFerrisWheel() {
   ctx.restore();
 }
 
+// ---------- The skater (a drawn skateboarder, not an emoji) ----------
+// Local coords: origin at the skater's center, +x = direction of travel,
+// +y = down. The board's wheels touch ground at about y = +22, matching
+// the bottom of his hitbox. Everything here is cosmetic — positions are
+// derived from existing state (distPx, simTime, lane offset) and nothing
+// in this section writes to game state.
+function rrPath(x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.lineTo(x + w - r, y);
+  ctx.arc(x + w - r, y + r, r, -Math.PI / 2, 0);
+  ctx.lineTo(x + w, y + h - r);
+  ctx.arc(x + w - r, y + h - r, r, 0, Math.PI / 2);
+  ctx.lineTo(x + r, y + h);
+  ctx.arc(x + r, y + h - r, r, Math.PI / 2, Math.PI);
+  ctx.lineTo(x, y + r);
+  ctx.arc(x + r, y + r, r, Math.PI, Math.PI * 1.5);
+  ctx.closePath();
+}
+function skaterShoe(ax, ay) {
+  // Shoe sits on the ankle point, toe forward, sole at ay + ~3.4.
+  ctx.fillStyle = '#f2ead8';
+  rrPath(ax - 3.5, ay + 0.2, 10.5, 3.4, 1.6);
+  ctx.fill();
+  ctx.fillStyle = '#e5534b';
+  rrPath(ax - 3.5, ay + 2.5, 10.5, 1.1, 0.5);
+  ctx.fill();
+}
+function drawSkater() {
+  // Carve lean: proportional to the lane distance still to travel, so he
+  // tips into a lane change and settles upright as he arrives — a carve,
+  // not a slide.
+  const lean = Math.max(-0.22, Math.min(0.22, (laneCenter(skater.lane) - skater.y) / 130));
+  const bob = Math.sin(simTime * 10) * 1.2;
+
+  // Push-off: distPx is still small at the start of a run, so the first
+  // ~190 px are the push-in — two pushes of the back foot, then it settles
+  // back on the deck. Purely cosmetic; the speed values are untouched.
+  let pushExt = 0;
+  if (gameState === 'playing' && !skater.dead) {
+    const p = distPx / 190;
+    if (p < 1) {
+      pushExt = Math.sin((p * 2 % 1) * Math.PI);
+      if (p > 0.8) pushExt *= (1 - p) / 0.2;
+    }
+  }
+  const spin = distPx / 3.6;   // wheel rotation — rolling without slipping
+
+  ctx.save();
+  ctx.translate(skater.x, skater.y + bob + pushExt * 1.6);
+  ctx.rotate(lean + (skater.dead ? 1.15 : 0));
+  if (skater.dead) ctx.translate(0, 6);
+  ctx.lineCap = 'round';
+
+  // Ground shadow
+  ctx.fillStyle = 'rgba(60,35,10,0.25)';
+  ctx.beginPath();
+  ctx.ellipse(0, 23.5, 24, 3.2, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Speed streaks behind the board once he's moving fast
+  const sf = Math.max(0, Math.min(1, (speed - START_SPEED - 30) / (MAX_SPEED - START_SPEED)));
+  if (sf > 0 && !skater.dead) {
+    ctx.strokeStyle = 'rgba(255,255,255,' + (0.35 * sf).toFixed(3) + ')';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(-24, 15); ctx.lineTo(-28 - 10 * sf - 4 * Math.sin(simTime * 13), 15);
+    ctx.moveTo(-24, 20); ctx.lineTo(-28 - 13 * sf - 4 * Math.cos(simTime * 11), 20);
+    ctx.stroke();
+  }
+
+  // --- The board: kicked deck, trucks, spinning wheels ---
+  ctx.beginPath();
+  ctx.moveTo(-20.5, 12.6);
+  ctx.lineTo(-15, 13.2);
+  ctx.lineTo(13, 13.2);
+  ctx.quadraticCurveTo(18.5, 13.0, 21, 10.6);       // nose kick
+  ctx.lineTo(21.8, 12.4);
+  ctx.quadraticCurveTo(18, 15.2, 12, 15.6);
+  ctx.lineTo(-14, 15.6);
+  ctx.quadraticCurveTo(-18.5, 15.4, -20.5, 14.2);  // tail kick
+  ctx.closePath();
+  ctx.fillStyle = '#b5651d';
+  ctx.fill();
+  ctx.lineWidth = 1;
+  ctx.strokeStyle = 'rgba(0,0,0,0.3)';
+  ctx.stroke();
+  ctx.fillStyle = '#6b7280';
+  ctx.fillRect(-13.2, 15.4, 4.4, 1.8);
+  ctx.fillRect(8.8, 15.4, 4.4, 1.8);
+  for (const wx of [-11, 11]) {
+    ctx.beginPath();
+    ctx.arc(wx, 18.4, 3.6, 0, Math.PI * 2);
+    ctx.fillStyle = '#f2ead8';
+    ctx.fill();
+    ctx.lineWidth = 1.1;
+    ctx.strokeStyle = '#374151';
+    ctx.stroke();
+    // A hub mark offset from center so the spin actually reads
+    ctx.beginPath();
+    ctx.arc(wx + Math.cos(spin) * 2.0, 18.4 + Math.sin(spin) * 2.0, 1.05, 0, Math.PI * 2);
+    ctx.fillStyle = '#374151';
+    ctx.fill();
+  }
+
+  const hip = { x: -1, y: -1 }, shoulder = { x: 3, y: -13 };
+  const lift = Math.abs(lean) * 16;   // arms rise for balance mid-carve
+
+  // --- Back leg (the pushing leg) + shoe ---
+  const bk = { x: -6 - 5.5 * pushExt, y: 5 + 6.5 * pushExt };
+  const ba = { x: -9 - 8 * pushExt, y: 9.8 + 9.1 * pushExt };
+  ctx.strokeStyle = '#33415c';
+  ctx.lineWidth = 5;
+  ctx.beginPath();
+  ctx.moveTo(hip.x, hip.y); ctx.lineTo(bk.x, bk.y); ctx.lineTo(ba.x, ba.y);
+  ctx.stroke();
+  skaterShoe(ba.x, ba.y);
+
+  // --- Back arm ---
+  ctx.strokeStyle = '#e8a97e';
+  ctx.lineWidth = 4.2;
+  ctx.beginPath();
+  ctx.moveTo(shoulder.x, shoulder.y); ctx.lineTo(-4, -9); ctx.lineTo(-8.5, -4.5 - lift * 0.5);
+  ctx.stroke();
+
+  // --- Torso ---
+  ctx.strokeStyle = '#2a9d8f';
+  ctx.lineWidth = 7.5;
+  ctx.beginPath();
+  ctx.moveTo(hip.x, hip.y); ctx.lineTo(shoulder.x, shoulder.y);
+  ctx.stroke();
+
+  // --- Front leg + shoe ---
+  ctx.strokeStyle = '#33415c';
+  ctx.lineWidth = 5;
+  ctx.beginPath();
+  ctx.moveTo(hip.x, hip.y); ctx.lineTo(6, 5); ctx.lineTo(7, 9.8);
+  ctx.stroke();
+  skaterShoe(7, 9.8);
+
+  // --- Front arm ---
+  ctx.strokeStyle = '#e8a97e';
+  ctx.lineWidth = 4.2;
+  ctx.beginPath();
+  ctx.moveTo(shoulder.x, shoulder.y); ctx.lineTo(9, -8.5); ctx.lineTo(12.5, -4 - lift * 0.5);
+  ctx.stroke();
+
+  // --- Head + cap ---
+  ctx.beginPath();
+  ctx.arc(5.5, -18.5, 5.3, 0, Math.PI * 2);
+  ctx.fillStyle = '#e8a97e';
+  ctx.fill();
+  ctx.beginPath();
+  ctx.arc(5.5, -19.2, 5.5, Math.PI * 1.02, Math.PI * 1.98);
+  ctx.closePath();
+  ctx.fillStyle = '#e5534b';
+  ctx.fill();
+  ctx.strokeStyle = '#c93a32';
+  ctx.lineWidth = 2.8;
+  ctx.beginPath();
+  ctx.moveTo(8, -20.6); ctx.lineTo(14.5, -19.4);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(8.8, -18.2, 0.85, 0, Math.PI * 2);
+  ctx.fillStyle = '#263238';
+  ctx.fill();
+
+  ctx.restore();
+}
+
 // ---------- Rendering ----------
 function draw() {
   ctx.save();
@@ -583,6 +753,21 @@ function draw() {
   // Sand strip
   ctx.fillStyle = '#e8d29a';
   ctx.fillRect(0, SKYLINE_BASE + 26, W, BW_TOP - SKYLINE_BASE - 26);
+  // Skate-ramp silhouettes on the sand at each pier checkpoint
+  ctx.fillStyle = 'rgba(50,44,84,0.5)';
+  const pierPx = PIER_FT * PX_PER_FT;
+  for (let k = Math.max(1, Math.floor(distPx / pierPx)); k * pierPx < distPx + W + 60; k++) {
+    const rx = k * pierPx - distPx;
+    if (rx < -60) continue;
+    ctx.beginPath();
+    ctx.moveTo(rx - 24, BW_TOP);
+    ctx.lineTo(rx + 24, BW_TOP);
+    ctx.lineTo(rx + 24, BW_TOP - 15);
+    ctx.quadraticCurveTo(rx + 8, BW_TOP - 14, rx - 2, BW_TOP - 6);
+    ctx.quadraticCurveTo(rx - 12, BW_TOP - 1, rx - 24, BW_TOP);
+    ctx.closePath();
+    ctx.fill();
+  }
   ctx.fillStyle = 'rgba(160,130,70,0.5)';
   for (let x = 14; x < W; x += 64) ctx.fillRect(x, BW_TOP - 10, 5, 3);
 
@@ -655,14 +840,8 @@ function draw() {
   }
   ctx.globalAlpha = 1;
 
-  // The skater
-  const lean = Math.max(-0.22, Math.min(0.22, (laneCenter(skater.lane) - skater.y) / 130));
-  ctx.save();
-  ctx.translate(skater.x, skater.y + Math.sin(simTime * 10) * 1.2);
-  ctx.rotate(lean);
-  ctx.font = '44px serif';
-  ctx.fillText('🛼', 0, 0);
-  ctx.restore();
+  // The skater — a drawn skateboarder (see drawSkater above)
+  drawSkater();
 
   // Banner (pier callouts + the tram warning)
   if (banner && banner.ttl > 0) {

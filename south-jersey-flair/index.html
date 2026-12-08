@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>South Jersey Flair — a SENSICODE99 game</title>
+<link rel="icon" type="image/x-icon" href="favicon.ico">
+<link rel="icon" type="image/png" sizes="64x64" href="favicon.png">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<link rel="canonical" href="https://games.sensicode99.com/south-jersey-flair/">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "VideoGame",
+  "name": "South Jersey Flair",
+  "url": "https://games.sensicode99.com/south-jersey-flair/",
+  "description": "South Jersey Flair: a free browser memory game. The bartender performs a flair routine — watch it, then repeat it move for move. Longer routines, bigger tips, three dropped bottles ends the show. No downloads, no sign-ups.",
+  "genre": "Memory Game",
+  "gamePlatform": "Web browser",
+  "applicationCategory": "Game",
+  "operatingSystem": "Any (web browser)",
+  "image": "https://games.sensicode99.com/south-jersey-flair/og.png",
+  "author": {
+    "@type": "Person",
+    "name": "Richard Ceglarski"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "SENSICODE99",
+    "url": "https://sensicode99.com/"
+  },
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD",
+    "availability": "https://schema.org/InStock"
+  }
+}
+</script>
+
+<!-- Open Graph / Twitter Card -->
+<meta property="og:type" content="website">
+<meta property="og:title" content="South Jersey Flair">
+<meta property="og:description" content="Watch the routine. Repeat the routine. A memory flair-bartending game straight off the Jersey Shore boardwalk.">
+<meta property="og:url" content="https://games.sensicode99.com/south-jersey-flair/">
+<meta property="og:image" content="https://games.sensicode99.com/south-jersey-flair/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="South Jersey Flair">
+<meta name="twitter:description" content="Watch the routine. Repeat the routine. A memory flair-bartending game straight off the Jersey Shore boardwalk.">
+<meta name="twitter:image" content="https://games.sensicode99.com/south-jersey-flair/og.png">
+<meta name="description" content="South Jersey Flair: a free browser memory game. The bartender performs a flair routine — watch it, then repeat it move for move. Longer routines, bigger tips, three dropped bottles ends the show. No downloads, no sign-ups.">
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; background: #070a12; color: #e8edf5;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    display: flex; flex-direction: column; align-items: center;
+    padding: 18px 12px 28px;
+    background-image: radial-gradient(1100px 500px at 50% -8%, rgba(255,180,84,.10), transparent 60%),
+                      radial-gradient(900px 480px at 85% 0%, rgba(124,92,255,.14), transparent 55%);
+  }
+  header.top { text-align: center; margin-bottom: 10px; }
+  header.top h1 { margin: 0; font-size: 26px; letter-spacing: 3px; font-weight: 900; }
+  header.top h1 .neon { color: #ffb454; text-shadow: 0 0 16px rgba(255,180,84,.85); }
+  header.top p { margin: 4px 0 0; color: #9fb0c7; font-size: 13.5px; }
+  header.top a { color: #6ea8ff; }
+  #wrap { width: min(96vw, 980px); }
+  /* ---------- HUD ---------- */
+  #hud {
+    display: flex; flex-wrap: wrap; gap: 8px; align-items: stretch;
+    background: #12182b; border: 1px solid #26334d; border-radius: 12px;
+    padding: 8px; margin-bottom: 8px;
+  }
+  .stat {
+    background: #0b0f17; border: 1px solid #26334d; border-radius: 8px;
+    padding: 5px 10px; font-size: 12.5px; min-width: 92px; text-align: center; flex: 1; color: #9fb0c7;
+  }
+  .stat b { display: block; font-size: 16px; color: #fff; margin-top: 1px; }
+  .stat.wide { flex: 2; }
+  #hypeBar { height: 9px; background: #232c47; border-radius: 5px; margin-top: 5px; overflow: hidden; }
+  #hypeFill { height: 100%; width: 0%; background: linear-gradient(90deg, #ffb454, #ff5ca8); border-radius: 5px; transition: width .18s ease; }
+  .hbtn {
+    background: #232c47; color: #e8edf5; border: 1px solid #3a4a75; border-radius: 8px;
+    font: inherit; font-size: 13px; font-weight: 700; padding: 6px 14px; cursor: pointer;
+  }
+  .hbtn:hover { background: #2d3a5f; }
+  /* ---------- Stage ---------- */
+  #gameBox { position: relative; }
+  canvas {
+    display: block; width: 100%; height: auto; border-radius: 16px;
+    border: 1px solid #26334d; background: #0b0f17;
+    box-shadow: 0 24px 60px rgba(0,0,0,.55);
+    touch-action: none;
+    -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none;
+  }
+  /* ---------- Overlays (compact, scrollable, never bury the button) ---------- */
+  .overlay {
+    position: absolute; inset: 0; z-index: 5; overflow-y: auto;
+    background: rgba(7,10,18,.9); border-radius: 16px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center; padding: 20px 18px;
+  }
+  .overlay h2 { font-size: 32px; margin: 0 0 8px; color: #ffb454; text-shadow: 0 0 16px rgba(255,180,84,.6); letter-spacing: 1px; }
+  .overlay p { font-size: 14.5px; line-height: 1.55; max-width: 560px; margin: 0 0 8px; color: #dbe4f2; }
+  .overlay .howto {
+    text-align: left; font-size: 13.5px; line-height: 1.65; color: #c6d2e6;
+    background: rgba(255,255,255,.05); border: 1px solid #26334d; border-radius: 10px;
+    padding: 10px 16px; margin: 6px 0 14px; max-width: 600px;
+  }
+  .bigbtn {
+    background: #7c5cff; color: #fff; border: 2px solid #a68dff; border-radius: 12px;
+    font: inherit; font-size: 18px; font-weight: 800; letter-spacing: 1px;
+    padding: 13px 34px; cursor: pointer; flex: none;
+  }
+  .bigbtn:hover { background: #8f71ff; }
+  .bestline { margin-top: 12px; font-size: 13px; color: #ffd94d; min-height: 16px; }
+  .hidden { display: none !important; }
+  /* ---------- Move buttons ---------- */
+  #moves { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 10px; }
+  .mvbtn {
+    --c: #7c5cff;
+    background: #12182b; color: #e8edf5; border: 2px solid var(--c); border-radius: 14px;
+    font: inherit; cursor: pointer; padding: 12px 6px 10px; min-height: 76px;
+    display: flex; flex-direction: column; align-items: center; gap: 2px;
+    transition: transform .06s ease, background .12s ease, box-shadow .12s ease;
+    -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none;
+    touch-action: manipulation;
+  }
+  .mvbtn .ic { font-size: 30px; line-height: 1.1; }
+  .mvbtn .nm { font-size: 14px; font-weight: 800; letter-spacing: .3px; }
+  .mvbtn .ky { font-size: 11px; color: #5f7089; font-weight: 700; }
+  .mvbtn.lit {
+    background: var(--c); color: #0b0f17; transform: scale(1.05);
+    box-shadow: 0 0 26px var(--c);
+  }
+  .mvbtn.lit .ky { color: rgba(11,15,23,.65); }
+  .mvbtn.good { background: #1d3a26; border-color: #3fae5a; }
+  .mvbtn.bad { background: #3d1a1a; border-color: #e05656; }
+  #moves.locked .mvbtn { opacity: .55; }
+  #msg { min-height: 22px; font-size: 14px; font-weight: 700; color: #ffd94d; margin-top: 10px; text-align: center; }
+  .hint { text-align: center; color: #5f7089; font-size: 12.5px; margin-top: 6px; line-height: 1.6; }
+  footer { margin-top: 12px; color: #5f7089; font-size: 12.5px; text-align: center; }
+  footer a { color: #9fb0c7; }
+  @media (max-width: 560px) {
+    header.top h1 { font-size: 21px; }
+    .overlay { padding: 14px 12px; justify-content: flex-start; }
+    .overlay h2 { font-size: 23px; }
+    .overlay p { font-size: 13px; }
+    .overlay .howto { font-size: 12px; padding: 8px 12px; }
+    .bigbtn { font-size: 16px; padding: 12px 26px; }
+    .stat { min-width: 70px; font-size: 11px; padding: 4px 6px; }
+    .stat b { font-size: 14px; }
+    .mvbtn { min-height: 68px; padding: 9px 4px 8px; }
+    .mvbtn .ic { font-size: 25px; }
+    .mvbtn .nm { font-size: 12px; }
+  }
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>SOUTH JERSEY <span class="neon">FLAIR</span></h1>
+  <p>A <a href="https://sensicode99.com">SENSICODE99</a> game · watch the routine · repeat the routine · don't drop the bottle</p>
+</header>
+
+<div id="wrap">
+  <div id="hud">
+    <div class="stat">Round<b id="roundTxt">–</b></div>
+    <div class="stat">Score<b id="scoreTxt">0</b></div>
+    <div class="stat">Bottles<b id="strikeTxt">🍾🍾🍾</b></div>
+    <div class="stat wide">Crowd hype<b style="display:none"></b><div id="hypeBar"><div id="hypeFill"></div></div></div>
+    <div class="stat">Best<b id="bestTxt">–</b></div>
+    <button class="hbtn" id="pauseBtn">⏸ Pause</button>
+  </div>
+
+  <div id="gameBox">
+    <canvas id="game" width="960" height="540" aria-label="South Jersey Flair memory game"></canvas>
+
+    <div class="overlay" id="startScreen">
+      <h2>🍾 SOUTH JERSEY FLAIR</h2>
+      <p>Down the shore, the bartender doesn't just pour — he performs. Watch his
+         flair routine light up move by move, then <b>repeat it back</b> in the
+         exact same order. Every round the routine grows. The crowd is watching,
+         the tips are flowing… just don't drop the bottle.</p>
+      <div class="howto">
+        👀 <b>Watch</b> the routine — each move flashes on stage and on the buttons below.<br>
+        👆 <b>Your turn:</b> tap the move buttons in the same order. Desktop: click, or press keys <b>1–6</b>.<br>
+        ⭐ +10 a move · round bonus grows every round · fill the hype meter for a <b>+50 CROWD GOES WILD</b> bonus.<br>
+        💥 Wrong move = a dropped bottle. <b>Three drops and the show is over.</b><br>
+        ⏸ <b>P</b> or the Pause button to pause.
+      </div>
+      <button class="bigbtn" id="startBtn">START THE ROUTINE</button>
+      <p class="bestline" id="bestLine"></p>
+    </div>
+
+    <div class="overlay hidden" id="endScreen">
+      <h2>💥 SHOW OVER</h2>
+      <p id="endText"></p>
+      <button class="bigbtn" id="againBtn">ENCORE</button>
+      <p class="bestline" id="endBestLine"></p>
+    </div>
+
+    <div class="overlay hidden" id="pauseScreen">
+      <h2>⏸ PAUSED</h2>
+      <p>The crowd holds its breath…</p>
+      <button class="bigbtn" id="resumeBtn">RESUME</button>
+    </div>
+  </div>
+
+  <div id="moves">
+    <button class="mvbtn" id="mv0" style="--c:#7c5cff"><span class="ic">🍾</span><span class="nm">Bottle Flip</span><span class="ky">KEY 1</span></button>
+    <button class="mvbtn" id="mv1" style="--c:#39c2d7"><span class="ic">🥫</span><span class="nm">Tin Toss</span><span class="ky">KEY 2</span></button>
+    <button class="mvbtn" id="mv2" style="--c:#ffd94d"><span class="ic">🍸</span><span class="nm">Pour High</span><span class="ky">KEY 3</span></button>
+    <button class="mvbtn" id="mv3" style="--c:#ff5ca8"><span class="ic">🍒</span><span class="nm">Garnish Flick</span><span class="ky">KEY 4</span></button>
+    <button class="mvbtn" id="mv4" style="--c:#f58a2d"><span class="ic">🥃</span><span class="nm">Glass Catch</span><span class="ky">KEY 5</span></button>
+    <button class="mvbtn" id="mv5" style="--c:#6ea8ff"><span class="ic">🌀</span><span class="nm">Napkin Twirl</span><span class="ky">KEY 6</span></button>
+  </div>
+
+  <div id="msg"></div>
+  <p class="hint">Watch the routine, then tap the moves back in order · keys 1–6 work too · P pauses</p>
+</div>
+
+<footer>
+  Free in your browser · no downloads · <a href="https://games.sensicode99.com">More SENSICODE99 games</a>
+</footer>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ============================== moves ============================== */
+  var MOVES = [
+    { name: 'Bottle Flip',   icon: '🍾', color: '#7c5cff' },
+    { name: 'Tin Toss',      icon: '🥫', color: '#39c2d7' },
+    { name: 'Pour High',     icon: '🍸', color: '#ffd94d' },
+    { name: 'Garnish Flick', icon: '🍒', color: '#ff5ca8' },
+    { name: 'Glass Catch',   icon: '🥃', color: '#f58a2d' },
+    { name: 'Napkin Twirl',  icon: '🌀', color: '#6ea8ff' }
+  ];
+  var rng = Math.random; // test hook can swap this
+
+  /* ============================== stats ============================== */
+  var STATS_KEY = 'sensicode99_game_stats';
+  var GAME_ID = 'south-jersey-flair';
+  function loadStats() {
+    try { return JSON.parse(localStorage.getItem(STATS_KEY) || '{}') || {}; }
+    catch (e) { return {}; }
+  }
+  function saveStats(patch) {
+    try {
+      var all = loadStats();
+      var s = all[GAME_ID] || { plays: 0, best: 0, bestLabel: '', seconds: 0, lastPlayed: '' };
+      patch(s);
+      all[GAME_ID] = s;
+      localStorage.setItem(STATS_KEY, JSON.stringify(all));
+    } catch (e) { /* private mode */ }
+  }
+
+  /* ============ SENSICODE99 global tracker (fire-and-forget) ============
+     Anonymous play/time reporting + the Top-10 leaderboard initials flow.
+     A dead or blocked tracker changes nothing: every call is wrapped. */
+  var TRACKER_URL = 'https://sensicode99-stats.sensimillhai.workers.dev';
+  var TRK_ID = 'south-jersey-flair';
+  var trkPending = 0;   /* seconds of play not yet reported */
+  var trkRunWave = 0;   /* mount-fund-defense only: highest wave cleared this run */
+  function trkSend(payload) {
+    try {
+      var body = JSON.stringify(payload);
+      if (navigator.sendBeacon) {
+        navigator.sendBeacon(TRACKER_URL + '/report', new Blob([body], { type: 'text/plain' }));
+      } else if (window.fetch) {
+        fetch(TRACKER_URL + '/report', { method: 'POST', body: body, keepalive: true, headers: { 'Content-Type': 'text/plain' } }).then(function () {}, function () {});
+      }
+    } catch (e) { /* tracker is optional — the game plays on */ }
+  }
+  function trkPlay() { trkSend({ game: TRK_ID, play: 1, seconds: 0 }); }
+  function trkTick(add) {
+    if (!(add > 0)) return;
+    trkPending += add;
+    if (trkPending >= 30) {
+      var chunk = Math.floor(trkPending / 30) * 30;
+      trkPending -= chunk;
+      trkSend({ game: TRK_ID, seconds: chunk });
+    }
+  }
+  function trkFlush() {
+    var whole = Math.floor(trkPending);
+    if (whole > 0) { trkPending -= whole; trkSend({ game: TRK_ID, seconds: whole }); }
+  }
+  if (window.addEventListener) window.addEventListener('pagehide', trkFlush);
+  function trkGameOver(score, label) {
+    trkFlush();
+    trkSend({ game: TRK_ID, seconds: 0, score: score, bestLabel: label });
+    trkBoardPrompt(score, label);
+  }
+  function trkFetchStats(cb) {
+    var done = false;
+    function finish(data) { if (!done) { done = true; cb(data); } }
+    try {
+      if (!window.fetch) { finish(null); return; }
+      setTimeout(function () { finish(null); }, 3000);
+      fetch(TRACKER_URL + '/stats', { cache: 'no-store' }).then(function (r) {
+        if (!r.ok) throw new Error('stats');
+        return r.json();
+      }).then(function (data) { finish(data); }).catch(function () { finish(null); });
+    } catch (e) { finish(null); }
+  }
+  function trkBoardPrompt(score, label) {
+    try {
+      if (!(score > 0)) return;
+      trkFetchStats(function (data) {
+        if (!data || !data.boards) return;
+        var board = data.boards[TRK_ID] || [];
+        var qualifies = board.length < 10 || score > board[board.length - 1].score;
+        if (qualifies) trkShowInitials(score, label);
+      });
+    } catch (e) { /* silent */ }
+  }
+    function trkClaimName(name) {
+    /* Members club: if this device plays under `name` but has no member
+       number yet, claim it (or fetch the number) — fire-and-forget. A taken
+       name or a dead tracker is ignored silently; the claim surfaces on the
+       hub / leaderboards pages handle the messaging. */
+    try {
+      var user = '', no = '';
+      try { user = localStorage.getItem('sensicode99_username') || ''; } catch (e) {}
+      try { no = localStorage.getItem('sensicode99_member_no') || ''; } catch (e) {}
+      if (no) return;
+      if (user && user !== name) return;
+      if (!window.fetch) return;
+      fetch(TRACKER_URL + '/register', { method: 'POST', body: JSON.stringify({ name: name }), headers: { 'Content-Type': 'text/plain' } })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (res) {
+          if (res && res.ok) {
+            try {
+              if (!user) localStorage.setItem('sensicode99_username', res.name || name);
+              if (typeof res.memberNo === 'number') localStorage.setItem('sensicode99_member_no', String(res.memberNo));
+            } catch (e) {}
+          }
+        })
+        .catch(function () { /* silent */ });
+    } catch (e) { /* silent */ }
+  }
+  function trkShowInitials(score, label) {
+    try {
+      if (document.getElementById('trkOverlay')) return;
+      var last = '';
+      try { last = localStorage.getItem('sensicode99_username') || localStorage.getItem(TRK_ID + '_initials') || ''; } catch (e) {}
+      var ov = document.createElement('div');
+      ov.id = 'trkOverlay';
+      ov.setAttribute('style', 'position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:9999;background:#0d1420;border:2px solid #ffd94d;border-radius:12px;padding:14px 16px;color:#e8edf5;font-family:ui-monospace,Menlo,Consolas,monospace;text-align:center;box-shadow:0 10px 34px rgba(0,0,0,.55);max-width:92vw;');
+      var head = document.createElement('div');
+      head.textContent = '🏆 TOP 10 — ENTER YOUR NAME';
+      head.setAttribute('style', 'font-size:15px;letter-spacing:.12em;margin-bottom:8px;');
+      ov.appendChild(head);
+      var row = document.createElement('div');
+      var input = document.createElement('input');
+      input.type = 'text';
+      input.maxLength = 10;
+      input.placeholder = 'YOUR NAME';
+      input.value = last;
+      input.setAttribute('style', 'width:230px;font-size:22px;text-align:center;letter-spacing:.18em;text-transform:uppercase;font-family:inherit;background:#131a28;color:#ffd94d;border:1px solid #26334d;border-radius:8px;padding:6px 4px 6px 10px;');
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.textContent = 'SAVE';
+      btn.setAttribute('style', 'margin-left:10px;font-size:16px;font-family:inherit;letter-spacing:.1em;background:#ffd94d;color:#0d1420;border:0;border-radius:8px;padding:9px 16px;cursor:pointer;font-weight:700;');
+      var close = document.createElement('button');
+      close.type = 'button';
+      close.textContent = '✕';
+      close.setAttribute('style', 'margin-left:8px;font-size:14px;background:transparent;color:#9fb0c7;border:0;cursor:pointer;');
+      close.onclick = function () { if (ov.parentNode) ov.parentNode.removeChild(ov); };
+      btn.onclick = function () {
+        btn.disabled = true;
+        var name = (input.value || '').toUpperCase().replace(/[^A-Z0-9_-]/g, '').slice(0, 10) || 'ACE';
+        try { localStorage.setItem(TRK_ID + '_initials', name); } catch (e) {}
+        trkClaimName(name);
+        function finish(msg) {
+          ov.innerHTML = '';
+          var line = document.createElement('div');
+          line.textContent = msg;
+          line.setAttribute('style', 'font-size:16px;letter-spacing:.08em;');
+          ov.appendChild(line);
+          setTimeout(function () { if (ov.parentNode) ov.parentNode.removeChild(ov); }, 4200);
+        }
+        try {
+          fetch(TRACKER_URL + '/report', { method: 'POST', body: JSON.stringify({ game: TRK_ID, board: { name: name, score: score, label: label } }), headers: { 'Content-Type': 'text/plain' } })
+            .then(function (r) { if (!r.ok) throw new Error('post'); return r.json(); })
+            .then(function (res) {
+              if (res && typeof res.rank === 'number' && res.rank > 0) finish('🏆 #' + res.rank + ' on the board!');
+              else if (res && res.rank === -1) finish("So close — didn't crack the Top 10");
+              else if (ov.parentNode) ov.parentNode.removeChild(ov);
+            })
+            .catch(function () { if (ov.parentNode) ov.parentNode.removeChild(ov); });
+        } catch (e) { if (ov.parentNode) ov.parentNode.removeChild(ov); }
+      };
+      row.appendChild(input);
+      row.appendChild(btn);
+      row.appendChild(close);
+      ov.appendChild(row);
+      document.body.appendChild(ov);
+      try { input.focus(); input.select(); } catch (e) {}
+    } catch (e) { /* silent */ }
+  }
+  function fmt(n) { return n.toLocaleString('en-US'); }
+
+  /* ============================== dom ============================== */
+  function el(id) { return document.getElementById(id); }
+  var canvas = el('game'), ctx = canvas.getContext('2d');
+  var W = 960, H = 540;
+  var roundTxt = el('roundTxt'), scoreTxt = el('scoreTxt'), strikeTxt = el('strikeTxt'),
+      bestTxt = el('bestTxt'), hypeFill = el('hypeFill'), msgEl = el('msg'),
+      movesBox = el('moves'), startScreen = el('startScreen'), endScreen = el('endScreen'),
+      pauseScreen = el('pauseScreen'), endText = el('endText'),
+      bestLine = el('bestLine'), endBestLine = el('endBestLine');
+  var mvBtns = [el('mv0'), el('mv1'), el('mv2'), el('mv3'), el('mv4'), el('mv5')];
+
+  /* ============================== state ============================== */
+  // phase: menu | show | input | clear | over   (paused overlays any play phase)
+  var phase = 'menu', paused = false;
+  var round = 0, sequence = [], inputIdx = 0;
+  var strikes = 0, score = 0, movesNailed = 0, hype = 0;
+  var showT = 0, phaseT = 0, stageMove = -1, stagePop = 0;
+  var floaters = [], shards = [];
+  var playSeconds = 0, statTick = 0, endStats = null, litBtn = -2;
+
+  function showStepDur() { return Math.max(0.40, 0.70 - (round - 1) * 0.022); }
+
+  function addFloater(x, y, text, color) {
+    floaters.push({ x: x, y: y, text: text, color: color || '#ffd94d', t: 0, life: 1.1 });
+  }
+  function burst(x, y, color) {
+    for (var i = 0; i < 9; i++) {
+      shards.push({ x: x, y: y, vx: (Math.random() - 0.5) * 360, vy: -(100 + Math.random() * 260), t: 0, color: color });
+    }
+  }
+  function setMsg(t) { msgEl.textContent = t || ''; }
+
+  function refreshHUD() {
+    roundTxt.textContent = round > 0 ? String(round) : '–';
+    scoreTxt.textContent = fmt(score);
+    var s = '';
+    for (var i = 0; i < 3; i++) s += i < (3 - strikes) ? '🍾' : '💥';
+    strikeTxt.textContent = s;
+    hypeFill.style.width = Math.round(hype) + '%';
+    var all = loadStats(), st = all[GAME_ID];
+    bestTxt.textContent = st && st.best > 0 ? fmt(st.best) : '–';
+  }
+  function setLit(i) {
+    if (i === litBtn) return;
+    litBtn = i;
+    for (var k = 0; k < 6; k++) {
+      if (k === i) mvBtns[k].classList.add('lit'); else mvBtns[k].classList.remove('lit');
+    }
+  }
+  function flashBtn(i, cls) {
+    var b = mvBtns[i];
+    b.classList.add(cls);
+    setTimeout(function () { b.classList.remove(cls); }, 260);
+  }
+
+  /* ============================== flow ============================== */
+  function startGame() {
+    round = 0; sequence = []; inputIdx = 0;
+    strikes = 0; score = 0; movesNailed = 0; hype = 0;
+    floaters = []; shards = []; endStats = null;
+    playSeconds = 0; statTick = 0; paused = false;
+    startScreen.classList.add('hidden');
+    endScreen.classList.add('hidden');
+    pauseScreen.classList.add('hidden');
+    saveStats(function (s) { s.plays += 1; s.lastPlayed = new Date().toISOString(); });
+    trkPlay();
+    nextRound();
+    refreshHUD();
+  }
+  function nextRound() {
+    round += 1;
+    while (sequence.length < round + 2) sequence.push(Math.floor(rng() * 6)); // round 1 = 3 moves, +1 each round
+    inputIdx = 0;
+    phase = 'show'; showT = 0; stageMove = -1;
+    movesBox.classList.add('locked');
+    setMsg('👀 Watch the routine… round ' + round + ' — ' + sequence.length + ' moves');
+    refreshHUD();
+  }
+  function beginInput() {
+    phase = 'input'; inputIdx = 0; stageMove = -1; setLit(-1);
+    movesBox.classList.remove('locked');
+    setMsg('👆 Your turn — repeat all ' + sequence.length + ' moves!');
+  }
+  function roundClear() {
+    var bonus = 25 * round;
+    score += bonus;
+    hype = Math.min(100, hype + 15);
+    phase = 'clear'; phaseT = 0;
+    setLit(-1);
+    addFloater(W / 2, 210, 'ROUND ' + round + ' NAILED! +' + bonus, '#7ed492');
+    burst(W / 2, 250, '#ffd94d');
+    setMsg('🎉 Routine nailed! Round bonus +' + bonus);
+    refreshHUD();
+  }
+  function pressMove(i) {
+    if (phase !== 'input' || paused) return 'ignored';
+    if (i === sequence[inputIdx]) {
+      inputIdx += 1; movesNailed += 1; score += 10;
+      hype += 6;
+      flashBtn(i, 'good');
+      stageMove = i; stagePop = 0;
+      addFloater(W / 2 - 140 + inputIdx * 34, 168, '+10', '#7ed492');
+      if (hype >= 100) {
+        score += 50; hype = 55;
+        addFloater(W / 2, 150, '🎉 CROWD GOES WILD! +50', '#ff5ca8');
+        burst(W / 2, 200, '#ff5ca8');
+        setMsg('🎉 The crowd goes wild! +50');
+      }
+      if (inputIdx >= sequence.length) { roundClear(); return 'roundclear'; }
+      refreshHUD();
+      return 'correct';
+    }
+    // wrong move — dropped bottle
+    strikes += 1;
+    hype = Math.max(0, hype - 20);
+    flashBtn(i, 'bad');
+    stageMove = -1;
+    burst(W / 2, H - 90, '#e05656');
+    addFloater(W / 2, H - 130, '💥 DROPPED!', '#e05656');
+    refreshHUD();
+    if (strikes >= 3) { endGame(); return 'gameover'; }
+    setMsg('💥 Dropped! Watch it again… (' + (3 - strikes) + ' left)');
+    phase = 'show'; showT = 0; inputIdx = 0;
+    movesBox.classList.add('locked');
+    return 'wrong';
+  }
+  function endGame() {
+    phase = 'over';
+    setLit(-1);
+    movesBox.classList.remove('locked');
+    endStats = { score: score, round: round, moves: movesNailed };
+    var label = 'Round ' + round + ' · ' + fmt(score) + ' pts';
+    saveStats(function (s) {
+      if (score > s.best) { s.best = score; s.bestLabel = label; }
+    });
+    trkGameOver(score, fmt(score) + ' pts');
+    endText.textContent = 'You reached round ' + round + ' — ' + fmt(score) + ' style points, ' +
+      movesNailed + ' moves nailed. The shore crowd still loves you.';
+    var all = loadStats(), st = all[GAME_ID];
+    endBestLine.textContent = st && st.best > 0 ? '🏆 Best show: ' + st.bestLabel : '';
+    endScreen.classList.remove('hidden');
+    setMsg('');
+    refreshHUD();
+  }
+  function togglePause(force) {
+    if (phase === 'menu' || phase === 'over') return;
+    paused = typeof force === 'boolean' ? force : !paused;
+    if (paused) pauseScreen.classList.remove('hidden');
+    else pauseScreen.classList.add('hidden');
+  }
+
+  /* ============================== update ============================== */
+  function update(dt) {
+    if (paused) return;
+    if (phase === 'show') {
+      showT += dt;
+      var dur = showStepDur();
+      var idx = Math.floor(showT / dur);
+      if (idx >= sequence.length) {
+        // brief beat, then hand over
+        if (showT >= sequence.length * dur + 0.35) { setLit(-1); stageMove = -1; beginInput(); }
+      } else {
+        var within = showT - idx * dur;
+        if (within < dur * 0.72) {
+          stageMove = sequence[idx]; stagePop = within / (dur * 0.72);
+          setLit(sequence[idx]);
+        } else { stageMove = -1; setLit(-1); }
+      }
+    } else if (phase === 'clear') {
+      phaseT += dt;
+      if (phaseT >= 1.15) nextRound();
+    }
+    if (stagePop < 1) stagePop = Math.min(1, stagePop + dt * 5);
+    floaters = floaters.filter(function (f) { f.t += dt; return f.t < f.life; });
+    shards = shards.filter(function (s) {
+      s.t += dt; s.vy += 1500 * dt; s.x += s.vx * dt; s.y += s.vy * dt;
+      return s.t < 0.7 && s.y < H;
+    });
+    playSeconds += dt; statTick += dt;
+    if (statTick >= 5) {
+      var add = Math.floor(playSeconds); playSeconds -= add; statTick = 0;
+      if (add > 0) saveStats(function (s) { s.seconds += add; });
+      trkTick(add);
+    }
+  }
+
+  /* ============================== draw ============================== */
+  function rr(x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+  var bulbCols = ['#ffd94d', '#ff5ca8', '#6ea8ff', '#7ed492', '#f58a2d', '#c9b8ff'];
+  function drawStage(t) {
+    var g = ctx.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, '#1a1030'); g.addColorStop(0.55, '#120c22'); g.addColorStop(1, '#0a0714');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    // back-bar shelves
+    ctx.fillStyle = 'rgba(255,255,255,0.04)';
+    ctx.fillRect(36, 108, W - 72, 3); ctx.fillRect(36, 168, W - 72, 3);
+    for (var i = 0; i < 26; i++) {
+      var bx = 50 + i * 34, sy = i % 2 === 0 ? 108 : 168;
+      var bh = 24 + ((i * 13) % 15);
+      ctx.fillStyle = bulbCols[i % bulbCols.length] + '3d';
+      rr(bx, sy - bh, 12, bh, 4); ctx.fill();
+    }
+    // boardwalk string lights
+    ctx.strokeStyle = 'rgba(255,255,255,0.16)'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(0, 18);
+    for (var sx = 0; sx <= W; sx += 60) ctx.lineTo(sx, 18 + Math.sin(sx / 90) * 10 + 8);
+    ctx.stroke();
+    for (var b = 0; b < 32; b++) {
+      var lx = 15 + b * 30, ly = 26 + Math.sin(lx / 90) * 10 + 8;
+      var tw = 0.65 + 0.35 * Math.sin(t * 2.4 + b * 1.7);
+      ctx.fillStyle = bulbCols[b % bulbCols.length];
+      ctx.globalAlpha = tw;
+      ctx.shadowColor = bulbCols[b % bulbCols.length]; ctx.shadowBlur = 12 * tw;
+      ctx.beginPath(); ctx.arc(lx, ly, 5, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.globalAlpha = 1; ctx.shadowBlur = 0;
+    // neon sign
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.font = '900 27px system-ui, sans-serif';
+    ctx.shadowColor = 'rgba(255,180,84,.9)'; ctx.shadowBlur = 15;
+    ctx.fillStyle = '#ffc478';
+    ctx.fillText('SOUTH JERSEY FLAIR', W / 2, 66);
+    ctx.shadowBlur = 0;
+    // bar counter
+    var cg = ctx.createLinearGradient(0, 448, 0, H);
+    cg.addColorStop(0, '#5a3a22'); cg.addColorStop(1, '#2e1c0e');
+    ctx.fillStyle = cg; ctx.fillRect(0, 448, W, H - 448);
+    ctx.fillStyle = 'rgba(255,217,77,.28)'; ctx.fillRect(0, 448, W, 3);
+    // crowd silhouettes bobbing with hype
+    var bob = Math.sin(t * (2 + hype / 22)) * (1.5 + hype / 26);
+    ctx.fillStyle = '#05070d';
+    for (var c = 0; c < 14; c++) {
+      var cx2 = 34 + c * 68, cy2 = 512 + ((c * 29) % 9) + bob * ((c % 3) - 1) * 0.4;
+      ctx.beginPath(); ctx.arc(cx2, cy2, 15, 0, Math.PI * 2); ctx.fill();
+      ctx.fillRect(cx2 - 17, cy2 + 10, 34, 22);
+    }
+    // bartender
+    ctx.font = '54px system-ui, sans-serif';
+    ctx.fillText('🤹', 108, 402 + Math.sin(t * 2.2) * 3);
+  }
+  function drawCenterpiece(t) {
+    var cx = W / 2, cy = 292;
+    if (phase === 'show' || phase === 'input' || phase === 'clear') {
+      // progress pips
+      var n = sequence.length;
+      if (n > 0) {
+        var pw = 26, gap = 8, total = n * pw + (n - 1) * gap;
+        var x0 = cx - total / 2;
+        for (var i = 0; i < n; i++) {
+          var done = phase === 'clear' || (phase === 'input' && i < inputIdx);
+          var mv = MOVES[sequence[i]];
+          ctx.fillStyle = done ? mv.color : 'rgba(255,255,255,0.13)';
+          rr(x0 + i * (pw + gap), 196, pw, 10, 5); ctx.fill();
+        }
+      }
+    }
+    if (stageMove >= 0) {
+      var m = MOVES[stageMove];
+      var pop = 0.7 + 0.3 * stagePop;
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.scale(pop, pop);
+      ctx.strokeStyle = m.color; ctx.lineWidth = 5;
+      ctx.shadowColor = m.color; ctx.shadowBlur = 30;
+      ctx.beginPath(); ctx.arc(0, 0, 74, 0, Math.PI * 2); ctx.stroke();
+      ctx.shadowBlur = 0;
+      ctx.font = '82px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(m.icon, 0, 2);
+      ctx.font = '900 27px system-ui, sans-serif'; ctx.fillStyle = m.color;
+      ctx.fillText(m.name.toUpperCase(), 0, 108);
+      ctx.restore();
+    } else if (phase === 'input') {
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.font = '900 30px system-ui, sans-serif'; ctx.fillStyle = '#e8edf5';
+      ctx.fillText('👆 YOUR TURN!', cx, cy - 26);
+      ctx.font = '600 17px system-ui, sans-serif'; ctx.fillStyle = '#9fb0c7';
+      ctx.fillText('Move ' + (inputIdx + 1) + ' of ' + sequence.length, cx, cy + 12);
+    } else if (phase === 'show') {
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.font = '900 30px system-ui, sans-serif'; ctx.fillStyle = '#e8edf5';
+      ctx.fillText('👀 WATCH…', cx, cy - 20);
+    } else if (phase === 'menu') {
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.font = '64px system-ui, sans-serif';
+      ctx.fillText('🍾', cx, cy - 10);
+    }
+  }
+  function drawFloaters() {
+    ctx.textAlign = 'center'; ctx.font = '800 17px system-ui, sans-serif';
+    floaters.forEach(function (f) {
+      ctx.globalAlpha = Math.max(0, 1 - f.t / f.life);
+      ctx.fillStyle = f.color;
+      ctx.fillText(f.text, f.x, f.y - f.t * 30);
+    });
+    ctx.globalAlpha = 1;
+    shards.forEach(function (s) {
+      ctx.globalAlpha = Math.max(0, 1 - s.t / 0.7);
+      ctx.fillStyle = s.color;
+      ctx.fillRect(s.x - 3, s.y - 3, 6, 6);
+    });
+    ctx.globalAlpha = 1;
+  }
+  function draw(t) {
+    ctx.clearRect(0, 0, W, H);
+    drawStage(t);
+    drawCenterpiece(t);
+    drawFloaters();
+  }
+
+  /* ============================== loop ============================== */
+  var lastTs = 0, clockT = 0;
+  function frame(ts) {
+    var dt = Math.min(0.05, (ts - lastTs) / 1000 || 0);
+    lastTs = ts; clockT += dt;
+    if (phase !== 'menu' && phase !== 'over') update(dt);
+    draw(clockT);
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+
+  /* ============================== input ============================== */
+  for (var bi = 0; bi < 6; bi++) {
+    (function (idx) {
+      mvBtns[idx].addEventListener('pointerdown', function (ev) {
+        ev.preventDefault();
+        pressMove(idx);
+      });
+    })(bi);
+  }
+  el('startBtn').addEventListener('click', startGame);
+  el('againBtn').addEventListener('click', startGame);
+  el('pauseBtn').addEventListener('click', function () { togglePause(); });
+  el('resumeBtn').addEventListener('click', function () { togglePause(false); });
+  window.addEventListener('keydown', function (ev) {
+    if (ev.key >= '1' && ev.key <= '6') { pressMove(Number(ev.key) - 1); return; }
+    if (ev.code === 'KeyP') { togglePause(); return; }
+    if (ev.code === 'Space' || ev.code === 'Enter') {
+      if (phase === 'menu' || phase === 'over') { ev.preventDefault(); startGame(); }
+    }
+  });
+
+  /* ============================== init ============================== */
+  (function init() {
+    var all = loadStats(), st = all[GAME_ID];
+    if (st && st.best > 0) bestLine.textContent = '🏆 Best show: ' + st.bestLabel;
+    refreshHUD();
+  })();
+
+  /* ============================== test hooks ============================== */
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = {
+      MOVES: MOVES,
+      startGame: startGame,
+      pressMove: pressMove,
+      togglePause: togglePause,
+      update: update,
+      setRng: function (fn) { rng = fn; },
+      state: function () {
+        return { phase: phase, round: round, sequence: sequence.slice(), inputIdx: inputIdx,
+                 strikes: strikes, score: score, movesNailed: movesNailed, hype: hype, paused: paused };
+      }
+    };
+  }
+})();
+</script>
+</body>
+</html>

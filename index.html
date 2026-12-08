@@ -15,6 +15,10 @@
   .card:hover { transform: translateY(-4px); border-color: #7c5cff; box-shadow: 0 12px 32px rgba(124,92,255,.25); }
   .card h2 { margin: 0 0 10px; font-size: 1.35rem; }
   .card p { margin: 0; color: #9fb0c7; line-height: 1.5; }
+  .badges { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
+  .badge { font-size: .72rem; letter-spacing: .02em; color: #c9b8ff; background: rgba(124,92,255,.14); border: 1px solid rgba(124,92,255,.35); padding: 3px 9px; border-radius: 999px; white-space: nowrap; }
+  .card p.stats { margin-top: 12px; font-size: .85rem; color: #e8edf5; }
+  .card p.stats.none { color: #5f7089; font-style: italic; }
   footer { margin-top: 48px; color: #5f7089; font-size: .9rem; text-align: center; }
   footer a { color: #9fb0c7; }
 </style>
@@ -26,16 +30,61 @@
     <a class="card" href="mount-fund-defense/">
       <h2>🐴 Mount Fund Defense</h2>
       <p>A tower defense where every tower comes out of the mount fund. Defend the pile, hit 100g, buy the mount.</p>
+      <div class="badges"><span class="badge">Tower Defense</span><span class="badge">~15 min runs</span><span class="badge">Strategy</span><span class="badge">📱 Mobile ready</span></div>
+      <p class="stats none" data-game="mount-fund-defense">Not played yet</p>
     </a>
     <a class="card" href="pet-park-panic/">
       <h2>🐾 Pet Park Panic</h2>
       <p>Catch the treats, dodge the onions. Starring the real pets of the SensimillHAI Discord.</p>
+      <div class="badges"><span class="badge">Arcade Catcher</span><span class="badge">~3 min runs</span><span class="badge">Chill</span><span class="badge">📱 Mobile ready</span></div>
+      <p class="stats none" data-game="pet-park-panic">Not played yet</p>
     </a>
     <a class="card" href="corpse-run/">
       <h2>👻 Corpse Run</h2>
       <p>Benedict died. Again. Sprint back to your corpse as a ghost — jump the raptors, dodge the vipers, grab the gold.</p>
+      <div class="badges"><span class="badge">Endless Runner</span><span class="badge">~2 min runs</span><span class="badge">Reflexes</span><span class="badge">📱 Mobile ready</span></div>
+      <p class="stats none" data-game="corpse-run">Not played yet</p>
+    </a>
+    <a class="card" href="surfing-110th-street/">
+      <h2>🏄 Surfing at 110th Street</h2>
+      <p>Ride the pocket at Nun's Beach, Stone Harbor — one of the cleanest beaches in the world. Stay on the face, throw tricks, mind the jellyfish.</p>
+      <div class="badges"><span class="badge">Wave Balance</span><span class="badge">~2 min runs</span><span class="badge">Skill</span><span class="badge">📱 Mobile ready</span></div>
+      <p class="stats none" data-game="surfing-110th-street">Not played yet</p>
+    </a>
+    <a class="card" href="skating-in-wildwood/">
+      <h2>🛼 Skating in Wildwood</h2>
+      <p>Roll the Wildwood boardwalk — dodge the tourists, grab the fries, and whatever you do, watch the tram car.</p>
+      <div class="badges"><span class="badge">Lane Dodger</span><span class="badge">~3 min runs</span><span class="badge">Reflexes</span><span class="badge">📱 Mobile ready</span></div>
+      <p class="stats none" data-game="skating-in-wildwood">Not played yet</p>
     </a>
   </div>
   <footer>Built by <a href="https://github.com/SensiCode99">SensiCode99</a> · <a href="https://sensicode99.com">sensicode99.com</a></footer>
+<script>
+  // Your own stats, written by the games themselves into this shared key.
+  function fmtPlayed(seconds) {
+    seconds = Math.max(0, Math.floor(seconds || 0));
+    if (seconds < 60) return seconds + 's';
+    if (seconds < 3600) return Math.floor(seconds / 60) + ' min';
+    var h = Math.floor(seconds / 3600), m = Math.floor((seconds % 3600) / 60);
+    return m > 0 ? h + 'h ' + m + 'm' : h + 'h';
+  }
+  function statsText(entry) {
+    if (!entry || (!(entry.best > 0) && !(entry.seconds > 0))) return null;
+    var parts = [];
+    if (entry.bestLabel) parts.push('🏆 Best: ' + entry.bestLabel);
+    parts.push('⏱ Played: ' + fmtPlayed(entry.seconds));
+    return parts.join(' · ');
+  }
+  (function () {
+    var all = {};
+    try { all = JSON.parse(localStorage.getItem('sensicode99_game_stats') || '{}'); } catch (e) { all = {}; }
+    var els = document.querySelectorAll('[data-game]');
+    for (var i = 0; i < els.length; i++) {
+      var text = statsText(all[els[i].getAttribute('data-game')]);
+      if (text) { els[i].textContent = text; els[i].classList.remove('none'); }
+      else { els[i].textContent = 'Not played yet'; els[i].classList.add('none'); }
+    }
+  })();
+</script>
 </body>
 </html>

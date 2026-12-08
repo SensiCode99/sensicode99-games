@@ -81,13 +81,15 @@
       <h2>🛹 SKATING IN WILDWOOD</h2>
       <p>Summer on the Wildwood boardwalk: two and a half miles of planks, fries,
          ride piers — and roughly nine million people standing exactly where you
-         want to skate. Lace up. How far down the boards can you get?</p>
+         want to skate. You are <b>Kevin Smith</b>, boardwalk local and skateboard
+         loyalist, out for his run down the boards. Lace up. How far can Kevin get?</p>
       <div class="howto">
         🛹 You roll on your own. <b>↑ / ↓</b> or <b>W / S</b> to switch lanes — on touch, <b>swipe</b> or <b>tap the top/bottom half</b>.<br>
         🚶 Dodge the tourists, tour groups, bikes and trash cans. One hit and you wipe out.<br>
         🚃 The tram car takes <b>two lanes</b> — when you see <b>WATCH THE TRAM CAR!</b>, get clear.<br>
         🍟 Grab boardwalk fries (+10) and 🎟️ ride tickets (+25). Skim past trouble for style points.<br>
-        🎡 Every 1000 ft you pass a pier… and the boards get a little faster.
+        🎡 Every 1000 ft you pass a pier… and the boards get a little faster.<br>
+        🛼 <b>Fruit booters</b> (inline skaters) roll straight at you — bump one for <b>+50</b>. Chain knockdowns for streak bonuses. He gets back up. Eventually.
       </div>
       <button class="bigbtn" id="startBtn">START SKATING</button>
       <p id="bestLine" style="margin-top:12px; font-size:12px; color:#bdbd9d;"></p>
@@ -133,6 +135,17 @@ const SPEED_RAMP_PER_FT = 0.012;   // steady ramp on top of the pier bumps
 const PIER_FT = 1000;              // checkpoint spacing
 const LANE_SWITCH_SPEED = 1100;    // px/s the skater slides between lanes
 const NEAR_MISS_PTS = 15;
+const BOOTER_PTS = 50;
+const BOOTER_TAUNTS = ['FRUIT BOOTER DOWN!', 'BOOTED!', 'NICE BOOTS. 🛼', 'FRUIT BOOTER!', 'SKATES > BLADES'];
+// Tricks: pure vertical — up and back down into the same spot, any lane.
+// Airborne above JUMP_CLEAR px clears obstacles up to 36px tall (trash, bikes).
+const TRICKS = {
+  ollie: { dur: 0.52, peak: 46, pts: 0 },
+  kick:  { dur: 0.58, peak: 50, pts: 25 },
+  tre:   { dur: 0.68, peak: 58, pts: 50 },
+  fs:    { dur: 0.74, peak: 56, pts: 75 }
+};
+const JUMP_CLEAR = 24;
 const FT_PER_POINT = 25;           // +1 score just for rolling 25 ft
 const TRAM_WARN_S = 1.6;           // seconds of "WATCH THE TRAM CAR!" first
 const TRAM_MIN_FT = 500;           // tram cars only show up after this
@@ -165,9 +178,10 @@ const DEATH_LINES = {
 // ---------- Game state ----------
 let gameState;                     // 'menu' | 'playing' | 'dead'
 let paused;
-let skater, obstacles, pickups, particles, floaters;
+let skater, obstacles, pickups, particles, floaters, booters;
 let distPx, score, scoreAcc, speed, piersPassed;
-let spawnIn, pickupIn, pendingTram, banner;
+let spawnIn, pickupIn, booterIn, pendingTram, banner;
+let bootersDown, booterStreak, streakT;
 let scrollSky, scrollOcean, simTime, shake, wheelAngle;
 let best = parseInt(localStorage.getItem('skating_wildwood_best') || '0', 10);
 
@@ -197,15 +211,16 @@ if (best > 0) hubWrite(best, best.toLocaleString('en-US') + ' pts', 0); // seed 
 function resetGame() {
   gameState = 'playing';
   paused = false;
-  skater = { x: SKATER_X, lane: 1, y: laneCenter(1), dead: false };
-  obstacles = []; pickups = []; particles = []; floaters = [];
+  skater = { x: SKATER_X, lane: 1, y: laneCenter(1), dead: false, air: null, switchT: 0 };
+  obstacles = []; pickups = []; particles = []; floaters = []; booters = [];
   distPx = 0; score = 0; scoreAcc = 0; speed = START_SPEED; piersPassed = 0;
   spawnIn = 560;                   // first trouble arrives with a little breathing room
   pickupIn = 380;
+  booterIn = 1000; bootersDown = 0; booterStreak = 0; streakT = 0;
   pendingTram = null; banner = null;
   scrollSky = 0; scrollOcean = 0; simTime = 0; shake = 0;
   document.getElementById('pauseBtn').textContent = '⏸ Pause';
-  setMsg('Beautiful day on the boards. Mind the tourists — and watch the tram car!');
+  setMsg('Beautiful day on the boards, Kevin. Mind the tourists — and watch the tram car!');
   updateHUD();
 }
 
@@ -269,6 +284,36 @@ function spawnRandomPickup() {
   return 30;
 }
 
+// ---------- Fruit booters (inline skaters — bump them, they go down) ----------
+function spawnBooter(lane, x) {
+  const b = {
+    lane: Math.max(0, Math.min(LANES - 1, lane)), x,
+    wob: Math.random() * Math.PI * 2,
+    state: 'skate',            // 'skate' | 'down' | 'up'
+    t: 0
+  };
+  booters.push(b);
+  return b;
+}
+
+function knockDownBooter(b) {
+  b.state = 'down'; b.t = 0; b.vx = 150;   // the bump launches him forward a little
+  booterStreak = streakT > 0 ? booterStreak + 1 : 1;
+  streakT = 3.5;
+  const pts = BOOTER_PTS * booterStreak;
+  score += pts;
+  bootersDown++;
+  shake = Math.max(shake, 2.5);
+  sparkle(b.x, laneCenter(b.lane) - 8);
+  puff(b.x, laneCenter(b.lane) + 14, 5);
+  if (booterStreak > 1) {
+    addFloater('BOOTER STREAK x' + booterStreak + '! +' + pts, b.x, laneCenter(b.lane) - 38, '#ff9f43');
+  } else {
+    addFloater(BOOTER_TAUNTS[Math.floor(Math.random() * BOOTER_TAUNTS.length)] + ' +' + pts, b.x, laneCenter(b.lane) - 38, '#ff9f43');
+  }
+  if (bootersDown === 1) setMsg('🛼 Fruit booter down! Four little wheels in a row were a mistake. +' + pts);
+}
+
 // ---------- Skater ----------
 function moveLane(dir) {
   if (gameState !== 'playing' || paused) return;
@@ -281,6 +326,19 @@ function moveLane(dir) {
 
 function skaterHitbox() {
   return { x: skater.x - 14, y: skater.y - 21, w: 28, h: 42 };
+}
+
+function jumpHeight() {
+  if (!skater || !skater.air) return 0;
+  const p = Math.min(1, skater.air.t / skater.air.dur);
+  return Math.sin(Math.PI * p) * TRICKS[skater.air.type].peak;
+}
+
+function startTrick(type) {
+  if (gameState !== 'playing' || paused || !skater || skater.dead || skater.air) return false;
+  skater.air = { type, t: 0, dur: TRICKS[type].dur };
+  puff(skater.x - 8, skater.y + 20, 3);
+  return true;
 }
 
 function obstacleLanes(o) {
@@ -336,7 +394,9 @@ function die(cause) {
   hubFlush();
   document.getElementById('endText').textContent =
     cause + ' Distance: ' + Math.floor(distFt()) + ' ft — Score: ' + score + '. ' +
-    'Best score: ' + best + '. The boards will be there tomorrow.';
+    'Best score: ' + best + '.' +
+    (bootersDown > 0 ? ' Fruit booters downed: ' + bootersDown + ' 🛼' : '') +
+    ' The boards will be there tomorrow.';
   document.getElementById('endScreen').classList.remove('hidden');
   updateHUD();
 }
@@ -375,6 +435,23 @@ function update(dt) {
   const dy = targetY - skater.y;
   if (Math.abs(dy) <= LANE_SWITCH_SPEED * dt) skater.y = targetY;
   else skater.y += Math.sign(dy) * LANE_SWITCH_SPEED * dt;
+
+  // Riding switch after a frontside flip — counts down, then he reverts.
+  if (skater.switchT > 0) skater.switchT = Math.max(0, skater.switchT - dt);
+
+  // Tricks: the jump is pure vertical — lane and spot unchanged, he comes
+  // back down exactly where he left. Landing a flip pays style points.
+  if (skater.air) {
+    skater.air.t += dt;
+    if (skater.air.t >= skater.air.dur) {
+      const done = skater.air.type;
+      skater.air = null;
+      puff(skater.x - 6, skater.y + 20, 5);
+      if (done === 'kick') { score += TRICKS.kick.pts; addFloater('KICKFLIP! +' + TRICKS.kick.pts, skater.x + 26, skater.y - 36, '#f5c542'); }
+      else if (done === 'tre') { score += TRICKS.tre.pts; addFloater('360 FLIP! +' + TRICKS.tre.pts, skater.x + 26, skater.y - 36, '#ff9f43'); shake = Math.max(shake, 2); }
+      else if (done === 'fs') { score += TRICKS.fs.pts; addFloater('FRONTSIDE FLIP! +' + TRICKS.fs.pts, skater.x + 26, skater.y - 36, '#ff6b9d'); shake = Math.max(shake, 2.5); skater.switchT = 0.9; }
+    }
+  }
   // A little wheel-dust while rolling
   if (Math.random() < 0.3) {
     particles.push({
@@ -405,7 +482,10 @@ function update(dt) {
   const sh = skaterHitbox();
   for (const o of obstacles) {
     o.x -= dx + (OBSTACLES[o.key].extra || 0) * dt;
-    if (rectsOverlap(sh, obstacleHitbox(o))) { die(DEATH_LINES[o.key]); return; }
+    // Airborne high enough? Low obstacles (trash cans, bikes) pass underneath.
+    // Tourists, groups and the tram car are NOT jumpable.
+    const clearsIt = jumpHeight() > JUMP_CLEAR && OBSTACLES[o.key].h > 0 && OBSTACLES[o.key].h <= 36;
+    if (!clearsIt && rectsOverlap(sh, obstacleHitbox(o))) { die(DEATH_LINES[o.key]); return; }
     if (!o.passed && o.x + OBSTACLES[o.key].w / 2 < skater.x - 16) {
       o.passed = true;
       // Skimmed past something one lane over? Style points.
@@ -439,6 +519,34 @@ function update(dt) {
   }
   pickups = pickups.filter(p => !p.taken && p.x > -40);
 
+  // Fruit booters: they roll toward you, showing off. Bump one and he goes
+  // down (no wipeout — he's the wipeout). He gets up after a bit and skates
+  // off, dignity pending.
+  if (streakT > 0) { streakT -= dt; if (streakT <= 0) booterStreak = 0; }
+  booterIn -= dx;
+  if (booterIn <= 0) {
+    spawnBooter(Math.floor(Math.random() * LANES), W + 60);
+    booterIn = 1300 + Math.random() * 1100;
+  }
+  for (const b of booters) {
+    const cy = laneCenter(b.lane);
+    if (b.state === 'skate') {
+      b.x -= dx + 55 * dt;                 // oncoming — he's coming right at you
+      const bb = { x: b.x - 13, y: cy - 21, w: 26, h: 42 };
+      if (rectsOverlap(sh, bb)) knockDownBooter(b);
+    } else if (b.state === 'down') {
+      // Tumbles forward from the bump, then slides — stays on screen long
+      // enough to enjoy the stars before he gets up.
+      b.x += (b.vx || 0) * dt - dx * 0.35;
+      b.vx = Math.max(0, (b.vx || 0) - 320 * dt);
+      b.t += dt;
+      if (b.t > 1.6) { b.state = 'up'; b.t = 0; }
+    } else {                               // 'up' — skates off, no second bump
+      b.x -= dx + 170 * dt;
+    }
+  }
+  booters = booters.filter(b => b.x > -70);
+
   // Particles & floaters
   for (const p of particles) { p.x += p.vx * dt; p.y += p.vy * dt; p.ttl -= dt; }
   particles = particles.filter(p => p.ttl > 0);
@@ -463,8 +571,9 @@ function makeSkyline(seed, count) {
   const shops = [];
   let x = 0;
   for (let i = 0; i < count; i++) {
-    const w = 70 + rnd() * 90;
-    shops.push({ x, w, h: 34 + rnd() * 46, awning: rnd() < 0.6 });
+    let w = 70 + rnd() * 90, h = 34 + rnd() * 46, parlor = false;
+    if (i === 3) { parlor = true; w = 158; h = 72; }   // the Killing Sword landmark
+    shops.push({ x, w, h, awning: parlor ? false : rnd() < 0.6, parlor });
     x += w + 10 + rnd() * 30;
   }
   return shops;
@@ -481,6 +590,61 @@ function drawSkyline(scroll) {
     for (const s of SKYLINE) {
       const x = baseX + s.x;
       if (x + s.w < 0 || x > W) continue;
+      if (s.parlor) {
+        // KILLING SWORD — a proper tattoo parlor: black storefront, big neon
+        // name, glass windows full of flash sheets, neon OPEN sign, and an
+        // A-frame board out front.
+        const top = SKYLINE_BASE - s.h;
+        ctx.fillStyle = '#121218';
+        ctx.fillRect(x, top, s.w, s.h);
+        // Sign band with the name
+        ctx.fillStyle = '#20090d';
+        ctx.fillRect(x, top, s.w, 32);
+        ctx.strokeStyle = 'rgba(255,93,93,0.9)';
+        ctx.lineWidth = 1.4;
+        ctx.strokeRect(x + 1, top + 1, s.w - 2, 30);
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#ff5d5d';
+        ctx.font = 'bold 14px system-ui, sans-serif';
+        ctx.fillText('KILLING SWORD', x + s.w / 2, top + 15);
+        ctx.fillStyle = '#ffd23e';
+        ctx.font = 'bold 9px system-ui, sans-serif';
+        ctx.fillText('T A T T O O   P A R L O R', x + s.w / 2, top + 28);
+        ctx.textAlign = 'left';
+        // Storefront glass: two windows + a door, flash sheets taped inside
+        const gy = top + 38, gh = s.h - 42;
+        ctx.fillStyle = 'rgba(38,52,66,0.95)';
+        ctx.fillRect(x + 6, gy, 58, gh);
+        ctx.fillRect(x + s.w - 64, gy, 58, gh);
+        ctx.fillStyle = '#0c0c12';
+        ctx.fillRect(x + s.w / 2 - 11, gy, 22, gh);           // door
+        ctx.fillStyle = '#ffd23e';
+        ctx.fillRect(x + s.w / 2 + 5, gy + gh / 2, 2.4, 2.4); // door knob
+        ctx.font = '9px system-ui, sans-serif';
+        for (const wx of [x + 10, x + s.w - 60]) {
+          for (let f = 0; f < 3; f++) {
+            const fx = wx + 4 + f * 17, fy = gy + 5;
+            ctx.fillStyle = '#f2ead8';
+            ctx.fillRect(fx, fy, 13, gh - 10);
+            ctx.fillStyle = '#263238';
+            ctx.fillText(['★', '♥', '⚓'][f], fx + 2.5, fy + 11);
+            ctx.fillStyle = '#c93a32';
+            ctx.fillText(['✦', '♠', '♦'][f], fx + 2.5, fy + 21);
+          }
+        }
+        // Neon OPEN in the right window
+        ctx.fillStyle = '#ff6bda';
+        ctx.font = 'bold 8px system-ui, sans-serif';
+        ctx.fillText('OPEN', x + s.w - 34, gy + gh - 4);
+        // A-frame sandwich board on the boards out front
+        const bx = x + s.w / 2 - 8, by = SKYLINE_BASE;
+        ctx.strokeStyle = '#d9c9a8'; ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(bx + 4, by - 9); ctx.lineTo(bx + 8, by); ctx.stroke();
+        ctx.fillStyle = '#d9c9a8';
+        ctx.font = 'bold 5.5px system-ui, sans-serif';
+        ctx.fillText('INK', bx + 1.2, by - 2.5);
+        continue;
+      }
       ctx.fillStyle = 'rgba(64,54,102,0.80)';
       ctx.fillRect(x, SKYLINE_BASE - s.h, s.w, s.h);
       // Lit shop windows
@@ -542,6 +706,76 @@ function drawFerrisWheel() {
   ctx.restore();
 }
 
+// ---------- The fruit booter (a drawn inline skater — four wheels in a row) ----------
+function drawInlineBoot(x, y) {
+  // The gag, drawn faithfully: a boot on a frame with FOUR little wheels in a line.
+  ctx.fillStyle = '#3a3f4a';
+  rrPath(x - 8, y - 6, 16, 6, 2); ctx.fill();          // the boot itself
+  ctx.strokeStyle = '#c8ccd4'; ctx.lineWidth = 1.6;
+  ctx.beginPath(); ctx.moveTo(x - 8, y + 1); ctx.lineTo(x + 8, y + 1); ctx.stroke(); // frame
+  ctx.fillStyle = '#e8e8e8';
+  for (let i = 0; i < 4; i++) { ctx.beginPath(); ctx.arc(x - 6 + i * 4, y + 3.4, 1.7, 0, Math.PI * 2); ctx.fill(); }
+}
+function drawBooterFigure(armL, armR, down) {
+  // Legs + boots
+  ctx.strokeStyle = '#e8b08a'; ctx.lineWidth = 4.5; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(-2, -2); ctx.lineTo(-6, 13); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(3, -2); ctx.lineTo(7, 13); ctx.stroke();
+  drawInlineBoot(-6, 16); drawInlineBoot(7, 16);
+  // Knee pads (safety first)
+  ctx.fillStyle = '#22242c';
+  ctx.beginPath(); ctx.arc(-4, 6, 3, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.arc(5, 6, 3, 0, Math.PI * 2); ctx.fill();
+  // Shorts + tank top
+  ctx.fillStyle = '#f2f0eb'; rrPath(-7, -8, 15, 8, 2); ctx.fill();
+  ctx.fillStyle = '#19b3a6'; rrPath(-6, -19, 14, 12, 3); ctx.fill();
+  // Windmilling arms — the international sign of an inline skater in trouble
+  ctx.strokeStyle = '#e8b08a'; ctx.lineWidth = 4;
+  ctx.beginPath(); ctx.moveTo(0, -15); ctx.lineTo(Math.cos(armL) * 14, -15 + Math.sin(armL) * 14); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(2, -15); ctx.lineTo(2 + Math.cos(armR) * 14, -15 + Math.sin(armR) * 14); ctx.stroke();
+  // Head: helmet, shades, and a grin that fades with dignity
+  ctx.fillStyle = '#e8b08a'; ctx.beginPath(); ctx.arc(1, -25, 6.5, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#ff7f2a';
+  ctx.beginPath(); ctx.arc(1, -26, 6.8, Math.PI, Math.PI * 2); ctx.fill();
+  ctx.fillRect(-6, -26.5, 14, 2.4);
+  ctx.fillStyle = '#14151c'; ctx.fillRect(-3.5, -26, 10, 3);   // sunglasses
+  ctx.strokeStyle = '#14151c'; ctx.lineWidth = 1.1;
+  ctx.beginPath();
+  if (down) ctx.arc(1, -19.5, 2.4, Math.PI * 1.15, Math.PI * 1.85);  // upside-down grin: a grimace
+  else ctx.arc(1, -22.5, 2.6, Math.PI * 0.15, Math.PI * 0.85);
+  ctx.stroke();
+}
+function drawBooter(b) {
+  const cy = laneCenter(b.lane);
+  ctx.save();
+  ctx.fillStyle = 'rgba(0,0,0,0.18)';
+  ctx.beginPath(); ctx.ellipse(b.x, cy + 23, 15, 3.4, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.translate(b.x, cy);
+  if (b.state === 'down') {
+    ctx.translate(0, 10); ctx.rotate(-1.25); ctx.translate(0, -6);
+    drawBooterFigure(2.6, 0.5, true);
+    ctx.restore();
+    // Circling stars — cartoon physics, no fruit booters were harmed
+    ctx.fillStyle = '#ffd23e';
+    for (let i = 0; i < 3; i++) {
+      const a = simTime * 5 + i * (Math.PI * 2 / 3);
+      const sx = b.x + Math.cos(a) * 15, sy = cy - 16 + Math.sin(a) * 4.5;
+      ctx.beginPath();
+      for (let k = 0; k < 8; k++) {
+        const r = k % 2 ? 1.6 : 3.6, aa = a + k * Math.PI / 4;
+        const px = sx + Math.cos(aa) * r, py = sy + Math.sin(aa) * r;
+        if (k === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.closePath(); ctx.fill();
+    }
+    return;
+  }
+  const wob = Math.sin(simTime * 10 + b.wob);
+  if (b.state === 'up') drawBooterFigure(-2.4, -0.7, false);       // arms up: "I'm fine!"
+  else drawBooterFigure(-0.7 + wob * 0.85, 2.4 - wob * 0.85, false); // full windmill
+  ctx.restore();
+}
+
 // ---------- The skater (a drawn skateboarder, not an emoji) ----------
 // Local coords: origin at the skater's center, +x = direction of travel,
 // +y = down. The board's wheels touch ground at about y = +22, matching
@@ -576,6 +810,9 @@ function drawSkater() {
   // not a slide.
   const lean = Math.max(-0.22, Math.min(0.22, (laneCenter(skater.lane) - skater.y) / 130));
   const bob = Math.sin(simTime * 10) * 1.2;
+  const airP = skater.air ? Math.min(1, skater.air.t / skater.air.dur) : 0;
+  const airH = jumpHeight();
+  const tuck = skater.air ? Math.sin(Math.PI * airP) : 0;
 
   // Push-off: distPx is still small at the start of a run, so the first
   // ~190 px are the push-in — two pushes of the back foot, then it settles
@@ -591,20 +828,27 @@ function drawSkater() {
   const spin = distPx / 3.6;   // wheel rotation — rolling without slipping
 
   ctx.save();
-  ctx.translate(skater.x, skater.y + bob + pushExt * 1.6);
+  ctx.translate(skater.x, skater.y + bob + pushExt * 1.6 - airH);
   ctx.rotate(lean + (skater.dead ? 1.15 : 0));
+  // Facing: a frontside flip yaws him 180° in the air; he lands riding
+  // switch (mirrored) and reverts back to regular as switchT runs out.
+  let faceM = 1;
+  if (skater.air && skater.air.type === 'fs') faceM = Math.cos(Math.PI * airP);
+  else if (skater.switchT > 0) faceM = skater.switchT > 0.25 ? -1 : -1 + (0.25 - skater.switchT) / 0.25 * 2;
+  if (faceM !== 1) ctx.scale(Math.abs(faceM) < 0.05 ? (faceM < 0 ? -0.05 : 0.05) : faceM, 1);
   if (skater.dead) ctx.translate(0, 6);
   ctx.lineCap = 'round';
 
-  // Ground shadow
-  ctx.fillStyle = 'rgba(60,35,10,0.25)';
+  // Ground shadow — stays on the boards when he jumps, shrinking as he rises
+  const shScale = 1 - Math.min(0.45, airH / 120);
+  ctx.fillStyle = 'rgba(60,35,10,' + (0.25 - Math.min(0.13, airH * 0.0022)).toFixed(3) + ')';
   ctx.beginPath();
-  ctx.ellipse(0, 23.5, 24, 3.2, 0, 0, Math.PI * 2);
+  ctx.ellipse(0, 23.5 + airH, 24 * shScale, 3.2 * shScale, 0, 0, Math.PI * 2);
   ctx.fill();
 
   // Speed streaks behind the board once he's moving fast
   const sf = Math.max(0, Math.min(1, (speed - START_SPEED - 30) / (MAX_SPEED - START_SPEED)));
-  if (sf > 0 && !skater.dead) {
+  if (sf > 0 && !skater.dead && faceM > 0) {
     ctx.strokeStyle = 'rgba(255,255,255,' + (0.35 * sf).toFixed(3) + ')';
     ctx.lineWidth = 2;
     ctx.beginPath();
@@ -614,6 +858,15 @@ function drawSkater() {
   }
 
   // --- The board: kicked deck, trucks, spinning wheels ---
+  // Mid-trick, the board does its own thing under his feet: a kickflip rolls
+  // over its long axis (the deck squashes through edge-on), a 360 flip spins.
+  if (skater.air && skater.air.type !== 'ollie') {
+    ctx.save();
+    ctx.translate(0, 15);
+    if (skater.air.type === 'kick' || skater.air.type === 'fs') ctx.scale(1, Math.cos(airP * Math.PI * 2));
+    else { ctx.rotate(airP * Math.PI * 2); ctx.scale(0.35 + 0.65 * Math.abs(Math.cos(airP * Math.PI)), 1); }
+    ctx.translate(0, -15);
+  }
   ctx.beginPath();
   ctx.moveTo(-20.5, 12.6);
   ctx.lineTo(-15, 13.2);
@@ -646,13 +899,14 @@ function drawSkater() {
     ctx.fillStyle = '#374151';
     ctx.fill();
   }
+  if (skater.air && skater.air.type !== 'ollie') ctx.restore();
 
   const hip = { x: -1, y: -1 }, shoulder = { x: 3, y: -13 };
   const lift = Math.abs(lean) * 16;   // arms rise for balance mid-carve
 
   // --- Back leg (the pushing leg) + shoe ---
-  const bk = { x: -6 - 5.5 * pushExt, y: 5 + 6.5 * pushExt };
-  const ba = { x: -9 - 8 * pushExt, y: 9.8 + 9.1 * pushExt };
+  const bk = { x: -6 - 5.5 * pushExt, y: 5 + 6.5 * pushExt - 2 * tuck };
+  const ba = { x: -9 - 8 * pushExt, y: 9.8 + 9.1 * pushExt - 4 * tuck };
   ctx.strokeStyle = '#33415c';
   ctx.lineWidth = 5;
   ctx.beginPath();
@@ -678,9 +932,9 @@ function drawSkater() {
   ctx.strokeStyle = '#33415c';
   ctx.lineWidth = 5;
   ctx.beginPath();
-  ctx.moveTo(hip.x, hip.y); ctx.lineTo(6, 5); ctx.lineTo(7, 9.8);
+  ctx.moveTo(hip.x, hip.y); ctx.lineTo(6, 5 - 2 * tuck); ctx.lineTo(7, 9.8 - 4 * tuck);
   ctx.stroke();
-  skaterShoe(7, 9.8);
+  skaterShoe(7, 9.8 - 4 * tuck);
 
   // --- Front arm ---
   ctx.strokeStyle = '#e8a97e';
@@ -840,6 +1094,7 @@ function draw() {
   }
   ctx.globalAlpha = 1;
 
+  for (const b of booters) drawBooter(b);
   // The skater — a drawn skateboarder (see drawSkater above)
   drawSkater();
 
@@ -923,6 +1178,13 @@ document.addEventListener('keydown', ev => {
     ev.preventDefault();
     if (gameState === 'menu') startFromMenu();
     else if (gameState === 'dead') restart();
+    else if (gameState === 'playing' && ev.code === 'Space') startTrick('ollie');
+  } else if (ev.code === 'KeyE') {
+    if (gameState === 'playing') startTrick('kick');
+  } else if (ev.code === 'KeyQ') {
+    if (gameState === 'playing') startTrick('tre');
+  } else if (ev.code === 'KeyX') {
+    if (gameState === 'playing') startTrick('fs');
   } else if (ev.code === 'KeyP') {
     togglePause();
   }
@@ -963,10 +1225,10 @@ function frame(ts) {
 }
 // Pre-start idle state so the boardwalk renders behind the start overlay
 gameState = 'menu'; paused = false;
-skater = { x: SKATER_X, lane: 1, y: laneCenter(1), dead: false };
-obstacles = []; pickups = []; particles = []; floaters = [];
+skater = { x: SKATER_X, lane: 1, y: laneCenter(1), dead: false, air: null, switchT: 0 };
+obstacles = []; pickups = []; particles = []; floaters = []; booters = [];
 distPx = 0; score = 0; scoreAcc = 0; speed = START_SPEED; piersPassed = 0;
-spawnIn = 560; pickupIn = 380; pendingTram = null; banner = null;
+spawnIn = 560; pickupIn = 380; booterIn = 1000; bootersDown = 0; booterStreak = 0; streakT = 0; pendingTram = null; banner = null;
 scrollSky = 0; scrollOcean = 0; simTime = 0; shake = 0; wheelAngle = 0;
 updateHUD();
 requestAnimationFrame(frame);
@@ -977,11 +1239,11 @@ if (typeof module !== 'undefined' && module.exports) {
     W, H, LANES, BW_TOP, BW_BOT, LANE_H, SKATER_X, PX_PER_FT,
     START_SPEED, MAX_SPEED, SPEED_PER_PIER, PIER_FT, NEAR_MISS_PTS,
     TRAM_WARN_S, OBSTACLES, PICKUPS,
-    resetGame, update, moveLane, spawnObstacle, spawnPickup, spawnRandom,
+    resetGame, update, moveLane, spawnObstacle, spawnPickup, spawnRandom, spawnBooter, startTrick, jumpHeight, TRICKS,
     startTramWarning, skaterHitbox, obstacleHitbox, obstacleLanes, laneCenter,
     rectsOverlap, distFt,
     get state() {
-      return { gameState, paused, skater, obstacles, pickups, score, speed, distPx, piersPassed, pendingTram, banner, best };
+      return { gameState, paused, skater, obstacles, pickups, booters, bootersDown, booterStreak, score, speed, distPx, piersPassed, pendingTram, banner, best };
     }
   };
 }

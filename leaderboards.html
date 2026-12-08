@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Leaderboards — SENSICODE99 Games</title>
-<meta name="description" content="Live Top 10 leaderboards for all thirteen SENSICODE99 browser games — real plays, real scores, arcade initials. No accounts, no downloads.">
+<meta name="description" content="Live Top 10 leaderboards for all thirteen SENSICODE99 browser games — real plays, real scores, arcade initials, counted live.">
 <link rel="canonical" href="https://games.sensicode99.com/leaderboards.html">
 <link rel="icon" type="image/x-icon" href="favicon.ico">
 <link rel="icon" type="image/png" sizes="64x64" href="favicon.png">
@@ -85,7 +85,7 @@
 <div class="wrap">
   <header>
     <h1><span class="trophy">🏆</span> LEADERBOARDS</h1>
-    <p>Top 10 for every game — counted live from real plays. No accounts. Set the first score, or take the crown.</p>
+    <p>Top 10 for every game — counted live from real plays. Set the first score, or take the crown.</p>
   </header>
   <nav>
     <a href="https://games.sensicode99.com/">🎮 THE GAMES</a>
@@ -95,7 +95,11 @@
 
   <div class="strip" id="communityStrip"></div>
 
-  <div class="claim" id="claimBox"></div>
+  <div class="claim">
+    <h2>🎟️ ONE NAME. EVERY BOARD.</h2>
+    <p>Set a top score in any game, save your name once, and it follows you across all 13 boards — taps included.</p>
+    <div id="claimBox"></div>
+  </div>
 
   <h2>👆 TOP TAPPERS — THE +1 UP GAME</h2>
   <div class="grid">
@@ -178,7 +182,9 @@
       strip.textContent = '🌍 No plays counted yet — be the first name on a board.';
     }
   }
-  /* ---- members club: claim a no-strings username ---- */
+  /* ---- one name, every board: the profile chip ----
+     Claiming happens in the games (set a top score, save your name once).
+     This chip only shows who you're playing as — and lets you change it. */
   var claimBox = document.getElementById('claimBox');
   var membersTotal = null;
   function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
@@ -189,52 +195,64 @@
     if (old) old.parentNode.removeChild(old);
     var c = document.createElement('p');
     c.className = 'count';
-    c.textContent = membersTotal + (membersTotal === 1 ? ' member' : ' members') + ' in the club';
+    c.textContent = membersTotal + (membersTotal === 1 ? ' name claimed' : ' names claimed');
     claimBox.appendChild(c);
   }
-  function memberLine() {
-    var name = lsGet('sensicode99_username');
-    if (!name || !claimBox) return false;
-    var no = lsGet('sensicode99_member_no');
-    claimBox.innerHTML = '';
-    var p = document.createElement('p');
-    p.className = 'member';
-    p.textContent = '\uD83C\uDF9F\uFE0F You\'re in, ' + name + (no ? ' — Member #' + no : '');
-    claimBox.appendChild(p);
-    paintCount();
-    return true;
-  }
-  function claimForm() {
+  function paintChip() {
     if (!claimBox) return;
     claimBox.innerHTML = '';
-    var h = document.createElement('h2');
-    h.textContent = '\uD83C\uDF9F\uFE0F JOIN THE CLUB';
-    claimBox.appendChild(h);
-    var p = document.createElement('p');
-    p.textContent = 'No email. No password. Just your name on every board.';
-    claimBox.appendChild(p);
+    var name = lsGet('sensicode99_username');
+    var row = document.createElement('div');
+    row.className = 'row';
+    if (name) {
+      var no = lsGet('sensicode99_member_no');
+      var p = document.createElement('p');
+      p.className = 'member';
+      p.textContent = '\uD83C\uDF9F\uFE0F PLAYING AS ' + name + (no ? ' \u00B7 MEMBER #' + no : '');
+      row.appendChild(p);
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.textContent = 'CHANGE';
+      btn.onclick = chipEdit;
+      row.appendChild(btn);
+    } else {
+      var line = document.createElement('p');
+      line.textContent = 'Set a top score in any game and your name sticks across every board.';
+      row.appendChild(line);
+    }
+    claimBox.appendChild(row);
+    paintCount();
+  }
+  function chipEdit() {
+    if (!claimBox) return;
+    claimBox.innerHTML = '';
     var row = document.createElement('div');
     row.className = 'row';
     var input = document.createElement('input');
     input.type = 'text';
     input.maxLength = 10;
     input.placeholder = 'YOUR NAME';
+    input.value = lsGet('sensicode99_username') || '';
     input.setAttribute('aria-label', 'Your username');
     input.setAttribute('autocomplete', 'off');
     var btn = document.createElement('button');
     btn.type = 'button';
-    btn.textContent = 'CLAIM YOUR NAME';
+    btn.textContent = 'SAVE';
+    var cancel = document.createElement('button');
+    cancel.type = 'button';
+    cancel.textContent = 'CANCEL';
+    cancel.onclick = paintChip;
     var msg = document.createElement('p');
     msg.className = 'msg';
     function submit() {
       var name = (input.value || '').toUpperCase().replace(/[^A-Z0-9_-]/g, '').slice(0, 10);
       if (!name) { msg.textContent = 'Type a name first — letters, numbers, _ and -.'; return; }
       btn.disabled = true;
-      msg.textContent = 'Claiming\u2026';
+      msg.textContent = 'Saving\u2026';
       try {
         fetch(TRACKER_URL + '/register', { method: 'POST', body: JSON.stringify({ name: name }), headers: { 'Content-Type': 'text/plain' } })
           .then(function (r) {
-            if (r.status === 409) { msg.textContent = "That name's claimed — try another."; btn.disabled = false; return null; }
+            if (r.status === 409) { msg.textContent = "That name's taken."; btn.disabled = false; return null; }
             if (!r.ok) throw new Error('register');
             return r.json();
           })
@@ -242,20 +260,23 @@
             if (!res) return;
             lsSet('sensicode99_username', res.name || name);
             if (typeof res.memberNo === 'number') { lsSet('sensicode99_member_no', String(res.memberNo)); membersTotal = res.memberNo; }
-            memberLine();
+            paintChip();
           })
-          .catch(function () { msg.textContent = "Couldn't reach the clubhouse — try again in a bit."; btn.disabled = false; });
-      } catch (e) { msg.textContent = "Couldn't reach the clubhouse — try again in a bit."; btn.disabled = false; }
+          .catch(function () { msg.textContent = "Couldn't save that — try again in a bit."; btn.disabled = false; });
+      } catch (e) { msg.textContent = "Couldn't save that — try again in a bit."; btn.disabled = false; }
     }
     btn.onclick = submit;
     input.addEventListener('keydown', function (ev) { if (ev.key === 'Enter') submit(); });
     row.appendChild(input);
     row.appendChild(btn);
+    row.appendChild(cancel);
     claimBox.appendChild(row);
     claimBox.appendChild(msg);
     paintCount();
+    try { input.focus(); input.select(); } catch (e) {}
   }
-  if (!memberLine()) claimForm();
+  paintChip();
+
   try {
     fetch(TRACKER_URL + '/stats', { mode: 'cors' })
       .then(function (r) { return r.ok ? r.json() : null; })

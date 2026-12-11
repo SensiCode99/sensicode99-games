@@ -2,7 +2,7 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://games.sensicode99.com/</loc>
-    <lastmod>2026-12-08</lastmod>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://games.sensicode99.com/last-call/</loc>
@@ -76,5 +76,9 @@
   <url>
     <loc>https://games.sensicode99.com/wetlands/</loc>
     <lastmod>2026-12-09</lastmod>
+  </url>
+  <url>
+    <loc>https://games.sensicode99.com/wooly-the-bull/</loc>
+    <lastmod>2026-12-11</lastmod>
   </url>
 </urlset>

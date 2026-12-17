@@ -102,6 +102,24 @@
 const $ = s => document.querySelector(s);
 const META = window.ROOMS_META || { ROOMS:{}, FAMILIES:{}, MOODS:[] };
 function lsGet(k, dflt){ try{ const v = localStorage.getItem(k); return v===null ? dflt : JSON.parse(v); }catch(e){ return dflt; } }
+/* migration: the old single saved session becomes Session 1 of the journal */
+(function(){
+  try{
+    if(localStorage.getItem('sensidose.journal')) return;
+    const j = { next:1, entries:[] };
+    const raw = localStorage.getItem('sensidose.session');
+    const s = raw ? JSON.parse(raw) : null;
+    if(s && s.roomKey){
+      const lib = (typeof LIBRARY!=='undefined' && Array.isArray(LIBRARY)) ? LIBRARY : [];
+      const n = lib.filter(t=> t && t.room===s.roomKey).length;
+      const frac = n<=1 ? .5 : (s.idx||0)/(n-1);
+      const stage = frac<.34 ? 'come-up' : (frac>.72 ? 'comedown' : 'peak');
+      j.entries.push({ n:1, roomKey:s.roomKey, trackKey:s.trackKey||s.roomKey, moodName:s.moodName||null, started:s.ts||Date.now(), updated:s.ts||Date.now(), dose:(s.dose===0||s.dose===1||s.dose===2)?s.dose:1, tracks:(s.idx||0)+1, hearts:0, minutes:0, stage:stage, idx:s.idx||0, trackId:s.trackId||null, pos:s.pos||0 });
+      j.next = 2;
+    }
+    localStorage.setItem('sensidose.journal', JSON.stringify(j));
+  }catch(e){}
+})();
 function poolCount(key){
   const lib = (typeof LIBRARY!=='undefined' && Array.isArray(LIBRARY)) ? LIBRARY : [];
   const blocked = (typeof BLOCKLIST!=='undefined' && Array.isArray(BLOCKLIST)) ? BLOCKLIST.map(b=> String(b).toLowerCase()) : [];

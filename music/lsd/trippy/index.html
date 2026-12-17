@@ -1114,6 +1114,20 @@ function journalLatestN(){
   const e = stashJournal.entries[0];
   return (window.PAGE && e.roomKey===window.PAGE.room) ? e.n : null;
 }
+/* ---- migration: the old single saved session becomes Session 1 ---- */
+function journalMigrate(){
+  if(stashJournal) return;
+  stashJournal = { next:1, entries:[] };
+  const s = lsGet(LS_KEYS.session, null);
+  if(s && s.roomKey){
+    let stage = 'peak';
+    try{ stage = phaseWord(s.idx||0, s.trackKey||s.roomKey).replace('the ',''); }catch(e){}
+    stashJournal.entries.push({ n:1, roomKey:s.roomKey, trackKey:s.trackKey||s.roomKey, moodName:s.moodName||null, started:s.ts||Date.now(), updated:s.ts||Date.now(), dose:(s.dose===0||s.dose===1||s.dose===2)?s.dose:1, tracks:(s.idx||0)+1, hearts:0, minutes:0, stage:stage, idx:s.idx||0, trackId:s.trackId||null, pos:s.pos||0 });
+    stashJournal.next = 2;
+  }
+  journalSave();
+}
+journalMigrate();
 
 /* ---- dosage preference ---- */
 function applyDose(d){

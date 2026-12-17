@@ -147,6 +147,12 @@
   #stashPanel h4{margin:0 0 6px;}
   #stashPanel .prow{display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-top:10px;}
   .stash-note{color:var(--mut); font-size:.85rem; margin-top:10px;}
+  #journalList{margin-top:8px; display:flex; flex-direction:column; gap:8px;}
+  .jentry{border:1px solid var(--line); border-radius:12px; padding:10px 12px; background:rgba(255,255,255,.02);}
+  .jentry .jhead{font-weight:700;}
+  .jentry .jmeta{color:var(--mut); font-size:.85rem; margin-top:2px; line-height:1.45;}
+  .jentry .jrow{display:flex; flex-wrap:wrap; gap:8px; margin-top:8px;}
+  .jempty{color:var(--mut); font-size:.9rem; margin:6px 0;}
   #passport{display:flex; flex-wrap:wrap; gap:6px; margin-top:8px;}
   .stamp{font-size:.78rem; padding:4px 10px; border-radius:999px; border:1px solid var(--line); color:var(--mut); opacity:.45;}
   .stamp.got{opacity:1; color:var(--txt); border-color:var(--sc); background:var(--sb);}
@@ -286,6 +292,8 @@
         <h4>♥ Your Stash — your personal memory</h4>
         <p id="stashStats"></p>
         <div id="passport"></div>
+        <h4 style="margin-top:14px">🗒 Your Sessions</h4>
+        <div id="journalList"></div>
         <div class="prow">
           <button class="cbtn" id="stashPlay" type="button">▶ Play your stash</button>
           <button class="cbtn" id="forgetBtn" type="button">Forget me</button>
@@ -1253,6 +1261,50 @@ function renderStash(){
     const r = ROOMS[k], fam = famDef(k), has = (stashStats.rooms[k]||{}).visits>0;
     return '<span class="stamp'+(has?' got':'')+'" style="--sb:'+r.pal[1]+'; --sc:'+r.pal[2]+'">'+fam.emoji+' '+r.label+(has?' ✓':'')+'</span>';
   }).join('');
+  renderJournal();
+}
+/* ---- session journal UI: latest on top, every entry resumable ---- */
+function journalWhen(ts){
+  const d = new Date(ts);
+  return d.toLocaleDateString(undefined,{ weekday:'short', month:'short', day:'numeric' }) + ' · ' + d.toLocaleTimeString(undefined,{ hour:'numeric', minute:'2-digit' });
+}
+function journalDetail(e){
+  const bits = [ e.tracks + ' track' + (e.tracks===1 ? '' : 's') ];
+  if(e.hearts) bits.push(e.hearts + ' ♥');
+  bits.push('reached the ' + e.stage);
+  bits.push(Math.round(e.minutes||0) + ' min');
+  bits.push(DOSE_NAMES[e.dose] || 'Standard');
+  return bits.join(' · ');
+}
+function journalMatchesPage(e){
+  if(!window.PAGE) return false;
+  return e.roomKey===window.PAGE.room && (e.moodName ? e.moodName===(window.PAGE.mood||null) : (e.trackKey||e.roomKey)===(window.PAGE.trackKey||window.PAGE.room));
+}
+function renderJournal(){
+  const host = $('#journalList'); if(!host) return;
+  const entries = (stashJournal && stashJournal.entries) || [];
+  if(!entries.length){ host.innerHTML = '<p class="jempty">No sessions yet — your journal starts with your first trip.</p>'; return; }
+  const back = document.querySelector('.backlink');
+  const lobbyBase = back ? back.getAttribute('href') : '';
+  host.innerHTML = '';
+  entries.forEach(e=>{
+    const div = document.createElement('div'); div.className = 'jentry';
+    const label = e.moodName ? ('the '+e.moodName+' mood') : roomLabel(e.roomKey);
+    div.innerHTML = '<div class="jhead">Session '+e.n+' — '+label+'</div><div class="jmeta">'+journalWhen(e.started)+'<br>'+journalDetail(e)+'</div>';
+    const row = document.createElement('div'); row.className = 'jrow';
+    if(journalMatchesPage(e)){
+      const b = document.createElement('button'); b.className = 'cbtn'; b.type = 'button'; b.textContent = '▶ Resume this session';
+      b.addEventListener('click', ()=>{ journalTarget = e.n; $('#stashPanel').classList.remove('on'); doRestore(e); });
+      row.appendChild(b);
+    } else {
+      const a = document.createElement('a'); a.className = 'cbtn';
+      a.href = lobbyBase + (e.moodName ? ('mood/'+e.moodName+'/') : (e.roomKey+'/')) + '?resume=1&session=' + e.n;
+      a.textContent = '▶ Resume this session';
+      row.appendChild(a);
+    }
+    div.appendChild(row);
+    host.appendChild(div);
+  });
 }
 $('#stashBtn').addEventListener('click', ()=>{
   const p = $('#stashPanel');
@@ -1265,13 +1317,16 @@ $('#stashPlay').addEventListener('click', ()=>{
   else location.href = './';
 });
 $('#forgetBtn').addEventListener('click', ()=>{
-  if(!confirm('Forget everything? This wipes your name, favorites, passport, skips and saved session on this device.')) return;
+  if(!confirm('Forget everything? This wipes your name, favorites, passport, skips, saved session and session journal on this device.')) return;
   Object.keys(localStorage).filter(k=> k.indexOf('sensidose.')===0 || k==='sensidose-name').forEach(k=> localStorage.removeItem(k));
   stashStats = { rooms:{}, lastRoom:null }; stashFavs = []; stashSkips = {}; stashHistory = {};
+  stashJournal = null; journalOpen = null; journalTarget = null;
   renderStash();
   const rc = $('#resumeCard'); if(rc) rc.classList.remove('on');
   toast('Forgotten. Fresh slate — the rooms are still here.');
 });
+/* on the stash page itself, the memory panel starts open */
+if(window.PAGE && window.PAGE.room==='stash'){ $('#stashPanel').classList.add('on'); renderStash(); }
 
 /* =====================================================================
    THE TRIP SEQUENCER — how a room's pool becomes tonight's trip.

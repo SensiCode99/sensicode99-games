@@ -559,14 +559,25 @@ function loadPlaylistIntoPlayer(){
     return;
   }
   if(ytReady && ytPlayer && ytPlayer.loadPlaylist){
+    /* a session already underway (a restore, an early click) keeps its
+       track — the player finishing loading must not rewind it to 0 */
+    const keepIdx = (state.started && state.idx>=0) ? state.idx : -1;
     ytPlayer.loadPlaylist(ids, 0, 0);
-    state.idx = state.ytIdxs[0]; markNow();
+    if(keepIdx>=0){
+      state.idx = keepIdx;
+      const pos = state.ytIdxs.indexOf(keepIdx);
+      if(pos>0 && ytPlayer.playVideoAt) ytPlayer.playVideoAt(pos);
+    } else {
+      state.idx = state.ytIdxs[0];
+    }
+    markNow();
     if(!state.started) ytPlayer.pauseVideo && ytPlayer.pauseVideo();
   } else if(ytApiFailed){
     /* fallback: plain embed iframe with playlist param */
     const wrap = $('#ytPlayer');
     wrap.innerHTML = '<iframe title="SensiDose player" src="https://www.youtube.com/embed/'+ids[0]+'?playlist='+ids.slice(1).join(',')+'&rel=0&playsinline=1" frameborder="0" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen style="width:100%;height:100%"></iframe>';
-    state.idx = state.ytIdxs[0]; markNow();
+    if(!(state.started && state.idx>=0)) state.idx = state.ytIdxs[0];
+    markNow();
   }
 }
 function currentTrack(){ return state.idx>=0 ? state.order[state.idx] : null; }

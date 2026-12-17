@@ -1,0 +1,1114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Velvet — a SENSICODE99 game</title>
+<link rel="icon" type="image/x-icon" href="favicon.ico">
+<link rel="icon" type="image/png" sizes="64x64" href="favicon.png">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<link rel="canonical" href="https://games.sensicode99.com/velvet/">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "VideoGame",
+  "name": "Velvet",
+  "url": "https://games.sensicode99.com/velvet/",
+  "description": "Velvet: a free browser fine-dining bartending game. Precision pours, perfect dilution, delicate garnishes. Three steps, one chance each, judged to the point. No downloads, no sign-ups.",
+  "genre": "Fine Dining",
+  "gamePlatform": "Web browser",
+  "applicationCategory": "Game",
+  "operatingSystem": "Any (web browser)",
+  "image": "https://games.sensicode99.com/velvet/og.png",
+  "author": {
+    "@type": "Person",
+    "name": "Richard Ceglarski"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "SENSICODE99",
+    "url": "https://sensicode99.com/"
+  },
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD",
+    "availability": "https://schema.org/InStock"
+  }
+}
+</script>
+
+<!-- Open Graph / Twitter Card -->
+<meta property="og:type" content="website">
+<meta property="og:title" content="Velvet">
+<meta property="og:description" content="Fine dining precision: measured pours, perfect dilution, garnishes set down gently.">
+<meta property="og:url" content="https://games.sensicode99.com/velvet/">
+<meta property="og:image" content="https://games.sensicode99.com/velvet/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Velvet">
+<meta name="twitter:description" content="Fine dining precision: measured pours, perfect dilution, garnishes set down gently.">
+<meta name="twitter:image" content="https://games.sensicode99.com/velvet/og.png">
+<meta name="description" content="Velvet: a free browser fine-dining bartending game. Precision pours, perfect dilution, delicate garnishes. Three steps, one chance each, judged to the point. No downloads, no sign-ups.">
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; background: #070a12; color: #e8edf5;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    display: flex; flex-direction: column; align-items: center;
+    padding: 18px 12px 28px;
+    background-image: radial-gradient(1100px 500px at 50% -8%, rgba(47,110,74,.16), transparent 60%),
+                      radial-gradient(900px 480px at 85% 0%, rgba(217,164,65,.10), transparent 55%);
+  }
+  header.top { text-align: center; margin-bottom: 10px; }
+  header.top h1 { margin: 0; font-size: 26px; letter-spacing: 3px; font-weight: 900; }
+  header.top h1 .neon { color: #d9a441; text-shadow: 0 0 16px rgba(217,164,65,.7); }
+  header.top p { margin: 4px 0 0; color: #9fb0c7; font-size: 13.5px; }
+  header.top a { color: #6ea8ff; }
+  #wrap { width: min(96vw, 980px); }
+  canvas {
+    display: block; width: 100%; height: auto; border-radius: 16px;
+    border: 1px solid #26334d; background: #0b0f17;
+    box-shadow: 0 24px 60px rgba(0,0,0,.55);
+    touch-action: none; cursor: pointer;
+    -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none;
+  }
+  .hint { text-align: center; color: #5f7089; font-size: 12.5px; margin-top: 10px; line-height: 1.6; }
+  footer { margin-top: 12px; color: #5f7089; font-size: 12.5px; text-align: center; }
+  footer a { color: #9fb0c7; }
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>VEL<span class="neon">VET</span></h1>
+  <p>A <a href="https://sensicode99.com">SENSICODE99</a> game · fine dining bartending · precision is the whole menu</p>
+</header>
+
+<div id="wrap">
+  <canvas id="game" width="960" height="540" aria-label="Velvet fine dining bartending game"></canvas>
+  <p class="hint">Step 1 — HOLD to pour, release inside the target band. Step 2 — tap to stop the needle in the gold.<br>
+  Step 3 — tap to set the garnish down gently, right on the rim. Every step is scored.</p>
+</div>
+
+<footer>
+  Free in your browser · no downloads · <a href="https://games.sensicode99.com">More SENSICODE99 games</a>
+</footer>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ============================== data ============================== */
+  var DRINKS = [
+    { name: 'Smoked Old Fashioned', price: 28, spirit: 'bourbon', pour: 2.0, tech: 'Stirred', zone: 0.50, garnish: '🍊', garnishName: 'expressed coin',
+      line: 'Precisely two ounces. Stirred to silk. The coin, expressed — never dropped.' },
+    { name: 'Crystal Martini', price: 30, spirit: 'gin', pour: 2.5, tech: 'Stirred', zone: 0.32, garnish: '🫒', garnishName: 'single olive',
+      line: 'Two and a half, ice cold, crystal clear. One olive. Exactly one.' },
+    { name: 'Golden Hour', price: 26, spirit: 'aperitivo', pour: 1.75, tech: 'Built', zone: 0.68, garnish: '🌸', garnishName: 'edible flower',
+      line: 'A light hand — one and three-quarter ounces. And the flower must float, not sink.' },
+    { name: 'Midnight Garden', price: 32, spirit: 'gin', pour: 2.25, tech: 'Shaken', zone: 0.44, garnish: '🌿', garnishName: 'herb sprig',
+      line: 'Shaken hard, served quiet. The garden goes on last, and it goes on gently.' },
+    { name: 'Velvet Negroni', price: 29, spirit: 'campari', pour: 2.0, tech: 'Stirred', zone: 0.58, garnish: '🍒', garnishName: 'brandied cherry',
+      line: 'Equal parts, zero shortcuts. The cherry is placed — never tossed.' }
+  ];
+  var FACES = ['🎩', '🧐', '💎', '👑', '🦚', '🎭'];
+
+  /* ============================== stats ============================== */
+  var STATS_KEY = 'sensicode99_game_stats';
+  var GAME_ID = 'velvet';
+  function loadStats() {
+    try { return JSON.parse(localStorage.getItem(STATS_KEY) || '{}') || {}; }
+    catch (e) { return {}; }
+  }
+  function saveStats(patch) {
+    try {
+      var all = loadStats();
+      var s = all[GAME_ID] || { plays: 0, best: 0, bestLabel: '', seconds: 0, lastPlayed: '' };
+      patch(s);
+      all[GAME_ID] = s;
+      localStorage.setItem(STATS_KEY, JSON.stringify(all));
+    } catch (e) { /* private mode */ }
+  }
+
+  /* ============ SENSICODE99 global tracker (fire-and-forget) ============
+     Anonymous play/time reporting + the Top-10 leaderboard initials flow.
+     A dead or blocked tracker changes nothing: every call is wrapped. */
+  var TRACKER_URL = 'https://sensicode99-stats.sensimillhai.workers.dev';
+  var TRK_ID = 'velvet';
+  var trkPending = 0;   /* seconds of play not yet reported */
+  var trkRunWave = 0;   /* mount-fund-defense only: highest wave cleared this run */
+  function trkSend(payload) {
+    try {
+      var body = JSON.stringify(payload);
+      if (navigator.sendBeacon) {
+        navigator.sendBeacon(TRACKER_URL + '/report', new Blob([body], { type: 'text/plain' }));
+      } else if (window.fetch) {
+        fetch(TRACKER_URL + '/report', { method: 'POST', body: body, keepalive: true, headers: { 'Content-Type': 'text/plain' } }).then(function () {}, function () {});
+      }
+    } catch (e) { /* tracker is optional — the game plays on */ }
+  }
+  function trkPlay() { trkSend({ game: TRK_ID, play: 1, seconds: 0 }); }
+  function trkTick(add) {
+    if (!(add > 0)) return;
+    trkPending += add;
+    if (trkPending >= 30) {
+      var chunk = Math.floor(trkPending / 30) * 30;
+      trkPending -= chunk;
+      trkSend({ game: TRK_ID, seconds: chunk });
+    }
+  }
+  function trkFlush() {
+    var whole = Math.floor(trkPending);
+    if (whole > 0) { trkPending -= whole; trkSend({ game: TRK_ID, seconds: whole }); }
+  }
+  if (window.addEventListener) window.addEventListener('pagehide', trkFlush);
+  function trkGameOver(score, label) {
+    trkFlush();
+    trkSend({ game: TRK_ID, seconds: 0, score: score, bestLabel: label });
+    trkBoardPrompt(score, label);
+  }
+  function trkFetchStats(cb) {
+    var done = false;
+    function finish(data) { if (!done) { done = true; cb(data); } }
+    try {
+      if (!window.fetch) { finish(null); return; }
+      setTimeout(function () { finish(null); }, 3000);
+      fetch(TRACKER_URL + '/stats', { cache: 'no-store' }).then(function (r) {
+        if (!r.ok) throw new Error('stats');
+        return r.json();
+      }).then(function (data) { finish(data); }).catch(function () { finish(null); });
+    } catch (e) { finish(null); }
+  }
+  function trkBoardPrompt(score, label) {
+    try {
+      if (!(score > 0)) return;
+      trkFetchStats(function (data) {
+        if (!data || !data.boards) return;
+        var board = data.boards[TRK_ID] || [];
+        var qualifies = board.length < 10 || score > board[board.length - 1].score;
+        if (qualifies) trkShowInitials(score, label);
+      });
+    } catch (e) { /* silent */ }
+  }
+    function trkClaimName(name) {
+    /* Members club: if this device plays under `name` but has no member
+       number yet, claim it (or fetch the number) — fire-and-forget. A taken
+       name or a dead tracker is ignored silently; the claim surfaces on the
+       hub / leaderboards pages handle the messaging. */
+    try {
+      var user = '', no = '';
+      try { user = localStorage.getItem('sensicode99_username') || ''; } catch (e) {}
+      try { no = localStorage.getItem('sensicode99_member_no') || ''; } catch (e) {}
+      if (no) return;
+      if (user && user !== name) return;
+      if (!window.fetch) return;
+      fetch(TRACKER_URL + '/register', { method: 'POST', body: JSON.stringify({ name: name }), headers: { 'Content-Type': 'text/plain' } })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (res) {
+          if (res && res.ok) {
+            try {
+              if (!user) localStorage.setItem('sensicode99_username', res.name || name);
+              if (typeof res.memberNo === 'number') localStorage.setItem('sensicode99_member_no', String(res.memberNo));
+            } catch (e) {}
+          }
+        })
+        .catch(function () { /* silent */ });
+    } catch (e) { /* silent */ }
+  }
+  function trkShowInitials(score, label) {
+    try {
+      if (document.getElementById('trkOverlay')) return;
+      var last = '';
+      try { last = localStorage.getItem('sensicode99_username') || localStorage.getItem(TRK_ID + '_initials') || ''; } catch (e) {}
+      var ov = document.createElement('div');
+      ov.id = 'trkOverlay';
+      ov.setAttribute('style', 'position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:9999;background:#0d1420;border:2px solid #ffd94d;border-radius:12px;padding:14px 16px;color:#e8edf5;font-family:ui-monospace,Menlo,Consolas,monospace;text-align:center;box-shadow:0 10px 34px rgba(0,0,0,.55);max-width:92vw;');
+      var head = document.createElement('div');
+      head.textContent = '🏆 TOP 10 — ENTER YOUR NAME';
+      head.setAttribute('style', 'font-size:15px;letter-spacing:.12em;margin-bottom:8px;');
+      ov.appendChild(head);
+      var row = document.createElement('div');
+      var input = document.createElement('input');
+      input.type = 'text';
+      input.maxLength = 10;
+      input.placeholder = 'YOUR NAME';
+      input.value = last;
+      input.setAttribute('style', 'width:230px;font-size:22px;text-align:center;letter-spacing:.18em;text-transform:uppercase;font-family:inherit;background:#131a28;color:#ffd94d;border:1px solid #26334d;border-radius:8px;padding:6px 4px 6px 10px;');
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.textContent = 'SAVE';
+      btn.setAttribute('style', 'margin-left:10px;font-size:16px;font-family:inherit;letter-spacing:.1em;background:#ffd94d;color:#0d1420;border:0;border-radius:8px;padding:9px 16px;cursor:pointer;font-weight:700;');
+      var close = document.createElement('button');
+      close.type = 'button';
+      close.textContent = '✕';
+      close.setAttribute('style', 'margin-left:8px;font-size:14px;background:transparent;color:#9fb0c7;border:0;cursor:pointer;');
+      close.onclick = function () { if (ov.parentNode) ov.parentNode.removeChild(ov); };
+      btn.onclick = function () {
+        btn.disabled = true;
+        var name = (input.value || '').toUpperCase().replace(/[^A-Z0-9_-]/g, '').slice(0, 10) || 'ACE';
+        try { localStorage.setItem(TRK_ID + '_initials', name); } catch (e) {}
+        trkClaimName(name);
+        function finish(msg) {
+          ov.innerHTML = '';
+          var line = document.createElement('div');
+          line.textContent = msg;
+          line.setAttribute('style', 'font-size:16px;letter-spacing:.08em;');
+          ov.appendChild(line);
+          setTimeout(function () { if (ov.parentNode) ov.parentNode.removeChild(ov); }, 4200);
+        }
+        try {
+          fetch(TRACKER_URL + '/report', { method: 'POST', body: JSON.stringify({ game: TRK_ID, board: { name: name, score: score, label: label } }), headers: { 'Content-Type': 'text/plain' } })
+            .then(function (r) { if (!r.ok) throw new Error('post'); return r.json(); })
+            .then(function (res) {
+              if (res && typeof res.rank === 'number' && res.rank > 0) finish('🏆 #' + res.rank + ' on the board!');
+              else if (res && res.rank === -1) finish("So close — didn't crack the Top 10");
+              else if (ov.parentNode) ov.parentNode.removeChild(ov);
+            })
+            .catch(function () { if (ov.parentNode) ov.parentNode.removeChild(ov); });
+        } catch (e) { if (ov.parentNode) ov.parentNode.removeChild(ov); }
+      };
+      row.appendChild(input);
+      row.appendChild(btn);
+      row.appendChild(close);
+      ov.appendChild(row);
+      document.body.appendChild(ov);
+      try { input.focus(); input.select(); } catch (e) {}
+    } catch (e) { /* silent */ }
+  }
+
+  /* ==== AUDIO =============================================================
+     Velvet music + SFX: the Flair!/Last Call engine (rollout #3), given a
+     fine-dining skin of its own — 100% synthesized WebAudio, no audio
+     files. Where Flair! is a reggae bar groove and Last Call a cocktail
+     lounge, Velvet is a hushed dining room: 58 BPM, lush extended chords
+     (Fmaj7–Em7–Dm9–Cmaj7) swelling slowly under a rare, delicate high
+     pluck, and NO percussion at all — the air is the point. The effects
+     are table-side sounds at a whisper: pours, crystal, a spoon's swirl.
+     Same rules as the other games: the context is only created on a user
+     gesture, and every entry point is wrapped — if audio is blocked,
+     missing, or broken, the game plays exactly as it did without it. */
+  var AU = (function () {
+    var MUTE_KEY = 'velvet_muted';
+    var ctx = null;        // AudioContext (lazy — first user gesture only)
+    var master = null;     // master gain -> compressor -> destination
+    var musicBus = null;   // music gain (faded in/out with service)
+    var sfxBus = null;     // effects gain
+    var padFilter = null;  // shared lowpass for the chord pad
+    var bassFilter = null; // shared lowpass for the bass line
+    var noiseBuf = null;   // shared 1s white-noise buffer
+    var started = false;   // context successfully created at least once
+    var musicPlaying = false;
+    var schedTimer = null;
+    var step = 0;          // 8th-note position in the 32-step (4-bar) loop
+    var nextStepTime = 0;
+    var muted = false;
+    try { muted = localStorage.getItem(MUTE_KEY) === '1'; } catch (e) { /* private mode */ }
+
+    var BPM = 58;
+    var STEP_DUR = 60 / BPM / 2;   // one 8th note ≈ 0.517s
+    var MUSIC_LEVEL = 0.8;         // music bus level while service runs
+    // One chord per bar: Fmaj7 — Em7 — Dm9 — Cmaj7. A slow descending
+    // walk of extended chords that lands, four bars later, on home.
+    // pad = chord voicing (MIDI); root/fifth = bass line notes (MIDI).
+    var BARS = [
+      { pad: [53, 57, 60, 64], root: 41, fifth: 48 },      // Fmaj7 — F2 / C3
+      { pad: [52, 55, 59, 62], root: 40, fifth: 47 },      // Em7 — E2 / B2
+      { pad: [50, 53, 57, 60, 64], root: 38, fifth: 45 },  // Dm9 — D2 / A2
+      { pad: [48, 52, 55, 59], root: 36, fifth: 43 }       // Cmaj7 — C2 / G2
+    ];
+    // The pluck — a delicate high note, piano-soft, that appears a handful
+    // of times per loop (and not even every loop: each is gated at 72%).
+    // step = position in the 32-step loop; note = MIDI.
+    var PLUCKS = [
+      { step: 5, note: 79 },   // G5 — the 9th of Fmaj7
+      { step: 11, note: 83 },  // B5 — the fifth of Em7, high
+      { step: 21, note: 88 },  // E6 — the 9th of Dm9, the sparkle
+      { step: 26, note: 79 },  // G5 — the fifth of Cmaj7
+      { step: 30, note: 83 }   // B5 — the major 7th, last word before home
+    ];
+    function mf(m) { return 440 * Math.pow(2, (m - 69) / 12); }
+
+    function ensureCtx() {
+      if (ctx) {
+        if (ctx.state === 'suspended') { try { ctx.resume(); } catch (e) {} }
+        return true;
+      }
+      try {
+        var AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return false;
+        ctx = new AC();
+        var comp = ctx.createDynamicsCompressor();
+        comp.threshold.value = -16; comp.knee.value = 18; comp.ratio.value = 5;
+        comp.attack.value = 0.004; comp.release.value = 0.24;
+        comp.connect(ctx.destination);
+        master = ctx.createGain();
+        master.gain.value = muted ? 0 : 0.9;
+        master.connect(comp);
+        musicBus = ctx.createGain(); musicBus.gain.value = 0.0001; musicBus.connect(master);
+        sfxBus = ctx.createGain(); sfxBus.gain.value = 0.9; sfxBus.connect(master);
+        padFilter = ctx.createBiquadFilter(); padFilter.type = 'lowpass';
+        padFilter.frequency.value = 720; padFilter.Q.value = 0.4; padFilter.connect(musicBus);
+        bassFilter = ctx.createBiquadFilter(); bassFilter.type = 'lowpass';
+        bassFilter.frequency.value = 300; bassFilter.Q.value = 0.4; bassFilter.connect(musicBus);
+        noiseBuf = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
+        var d = noiseBuf.getChannelData(0);
+        for (var i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+        started = true;
+        return true;
+      } catch (e) { ctx = null; return false; }
+    }
+
+    /* ------------------------- music voices ------------------------- */
+    // the Velvet pad: the same triangle+sine pairing as the other games,
+    // but breathing far more slowly — a 1.5s swell in, and a release that
+    // bleeds over a second into the next chord. Nothing here has an edge.
+    function padNote(midi, t, dur) {
+      var g = ctx.createGain();
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(0.030, t + 1.5);
+      g.gain.setValueAtTime(0.030, t + Math.max(1.5, dur - 1.1));
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur + 1.1);
+      var o1 = ctx.createOscillator(); o1.type = 'triangle'; o1.frequency.value = mf(midi);
+      var o2 = ctx.createOscillator(); o2.type = 'sine'; o2.frequency.value = mf(midi); o2.detune.value = 5;
+      var g2 = ctx.createGain(); g2.gain.value = 0.5;
+      o1.connect(g); o2.connect(g2); g2.connect(g);
+      g.connect(padFilter);
+      o1.start(t); o2.start(t);
+      o1.stop(t + dur + 1.2); o2.stop(t + dur + 1.2);
+    }
+    function bassNote(midi, t, dur, peak) {
+      var g = ctx.createGain();
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(peak, t + 0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      var o = ctx.createOscillator(); o.type = 'sine'; o.frequency.value = mf(midi);
+      var o2 = ctx.createOscillator(); o2.type = 'triangle'; o2.frequency.value = mf(midi);
+      var g2 = ctx.createGain(); g2.gain.value = 0.35;
+      o.connect(g); o2.connect(g2); g2.connect(g);
+      g.connect(bassFilter);
+      o.start(t); o2.start(t);
+      o.stop(t + dur + 0.05); o2.stop(t + dur + 0.05);
+    }
+    // the pluck — a single delicate high note with a piano's long tail:
+    // triangle fundamental, a whisper of sine an octave up for the hammer,
+    // and over two seconds of release into the room's quiet
+    function pluck(midi, t) {
+      var g = ctx.createGain();
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(0.055, t + 0.008);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 2.1);
+      var o1 = ctx.createOscillator(); o1.type = 'triangle'; o1.frequency.value = mf(midi);
+      var o2 = ctx.createOscillator(); o2.type = 'sine'; o2.frequency.value = mf(midi) * 2;
+      var g2 = ctx.createGain(); g2.gain.value = 0.25;
+      o1.connect(g); o2.connect(g2); g2.connect(g);
+      g.connect(musicBus);
+      o1.start(t); o2.start(t);
+      o1.stop(t + 2.2); o2.stop(t + 2.2);
+    }
+
+    /* ------------------------- music scheduler ------------------------- */
+    function scheduleStep(s, t) {
+      var bar = BARS[Math.floor(s / 8) % 4];
+      var inBar = s % 8;
+      if (inBar === 0) {
+        for (var i = 0; i < bar.pad.length; i++) padNote(bar.pad[i], t, STEP_DUR * 8);
+      }
+      // bass at a whisper and barely there: the root, held; one fifth,
+      // late in the bar, softer still. The rest is air.
+      if (inBar === 0) bassNote(bar.root, t, STEP_DUR * 4, 0.10);
+      if (inBar === 6) bassNote(bar.fifth, t, STEP_DUR * 1.6, 0.05);
+      for (var j = 0; j < PLUCKS.length; j++) {
+        if (PLUCKS[j].step === s && Math.random() < 0.72) pluck(PLUCKS[j].note, t);
+      }
+    }
+    function tick() {
+      if (!ctx) return;
+      if (!musicPlaying || ctx.state !== 'running') {
+        // stay parked just ahead of the clock so resume never bursts
+        nextStepTime = Math.max(nextStepTime, ctx.currentTime + 0.06);
+        return;
+      }
+      if (nextStepTime < ctx.currentTime - 0.1) nextStepTime = ctx.currentTime + 0.05;
+      while (nextStepTime < ctx.currentTime + 0.18) {
+        try { scheduleStep(step, nextStepTime); } catch (e) { /* skip a step, keep breathing */ }
+        nextStepTime += STEP_DUR;
+        step = (step + 1) % 32;
+      }
+    }
+    function startMusic() {
+      if (!ensureCtx()) return;
+      musicPlaying = true;
+      try {
+        musicBus.gain.cancelScheduledValues(ctx.currentTime);
+        musicBus.gain.setTargetAtTime(MUSIC_LEVEL, ctx.currentTime, 0.5);
+      } catch (e) {}
+      if (!schedTimer) {
+        step = 0;
+        nextStepTime = ctx.currentTime + 0.08;
+        schedTimer = setInterval(tick, 90);
+      }
+    }
+    function stopMusic() {
+      musicPlaying = false;
+      if (ctx && musicBus) {
+        try { musicBus.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.22); } catch (e) {}
+      }
+    }
+
+    /* ------------------------- sfx voices ------------------------- */
+    function blip(midi, t, peak, dur, detune) {
+      var o = ctx.createOscillator(); o.type = 'sine'; o.frequency.value = mf(midi);
+      if (detune) o.detune.value = detune;
+      var g = ctx.createGain();
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(peak, t + 0.006);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.connect(g); g.connect(sfxBus);
+      o.start(t); o.stop(t + dur + 0.05);
+    }
+    function noiseHit(t, freq, q, peak, dur, type) {
+      var src = ctx.createBufferSource(); src.buffer = noiseBuf; src.loop = true;
+      src.playbackRate.value = 0.9 + Math.random() * 0.2;
+      var f = ctx.createBiquadFilter(); f.type = type || 'bandpass'; f.frequency.value = freq; f.Q.value = q;
+      var g = ctx.createGain();
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(peak, t + 0.008);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      src.connect(f); f.connect(g); g.connect(sfxBus);
+      src.start(t, Math.random() * 0.5); src.stop(t + dur + 0.05);
+    }
+    // the crystal ping — a high sine with a detuned twin and a long,
+    // shimmering tail. Velvet's sound of "exactly right".
+    function crystal(t, peak) {
+      blip(91, t, peak, 0.9, 0);        // G6
+      blip(91, t, peak * 0.4, 0.9, 7);  // the twin, shimmering
+      blip(96, t + 0.03, peak * 0.27, 0.7, 0);  // a faint C7 halo
+    }
+    function sPourStart() {
+      if (!ensureCtx()) return;
+      var t = ctx.currentTime;
+      // a smooth liquid glug — one sine sinking slowly, over a low swish
+      // of liquid. Unhurried, like everything else in this room.
+      var o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = 'sine';
+      o.frequency.setValueAtTime(300, t);
+      o.frequency.exponentialRampToValueAtTime(150, t + 0.42);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(0.16, t + 0.05);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.5);
+      o.connect(g); g.connect(sfxBus);
+      o.start(t); o.stop(t + 0.55);
+      noiseHit(t, 480, 0.5, 0.05, 0.4, 'lowpass');
+    }
+    function sPourEnd(perfect) {
+      if (!ensureCtx()) return;
+      var t = ctx.currentTime;
+      if (perfect) { crystal(t, 0.075); return; }
+      // bottle set back down — one soft low tick, no judgement in it
+      var o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = 'sine';
+      o.frequency.setValueAtTime(170, t);
+      o.frequency.exponentialRampToValueAtTime(95, t + 0.06);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(0.07, t + 0.008);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.09);
+      o.connect(g); g.connect(sfxBus);
+      o.start(t); o.stop(t + 0.11);
+    }
+    function sTechnique(tech, inGold) {
+      if (!ensureCtx()) return;
+      var t = ctx.currentTime;
+      if (tech === 'Shaken') {
+        // the shaker, kept civilised: three short pulses, high and dry
+        noiseHit(t, 5200, 0.8, 0.10, 0.07, 'bandpass');
+        noiseHit(t + 0.09, 5200, 0.8, 0.085, 0.07, 'bandpass');
+        noiseHit(t + 0.18, 4800, 0.8, 0.07, 0.09, 'bandpass');
+      } else if (tech === 'Stirred') {
+        // the swirl — bandpassed noise circling up and back down, the
+        // spoon making its rounds of the mixing glass
+        var src = ctx.createBufferSource(); src.buffer = noiseBuf; src.loop = true;
+        var f = ctx.createBiquadFilter(); f.type = 'bandpass'; f.Q.value = 2.0;
+        f.frequency.setValueAtTime(700, t);
+        f.frequency.exponentialRampToValueAtTime(1700, t + 0.2);
+        f.frequency.exponentialRampToValueAtTime(800, t + 0.42);
+        var g = ctx.createGain();
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.exponentialRampToValueAtTime(0.075, t + 0.06);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + 0.45);
+        src.connect(f); f.connect(g); g.connect(sfxBus);
+        src.start(t, Math.random() * 0.5); src.stop(t + 0.5);
+      } else {  // Built — poured over ice, in the glass, nothing wasted
+        noiseHit(t, 900, 0.6, 0.09, 0.22, 'lowpass');  // the gentle settle
+        blip(93, t + 0.05, 0.028, 0.12, 0);            // one ice tick
+      }
+      if (inGold) crystal(t + 0.02, 0.05);  // the needle stopped in the gold
+    }
+    function sGarnish(perfect) {
+      if (!ensureCtx()) return;
+      var t = ctx.currentTime;
+      // a tiny bright tick — the garnish meeting the rim
+      blip(96, t, 0.05, 0.1, 0);
+      if (perfect) blip(96, t + 0.055, 0.035, 0.12, 4);  // set down gently, twice-soft
+    }
+    function sGarnishDrop() {
+      if (!ensureCtx()) return;
+      var t = ctx.currentTime;
+      // the garnish hits the floor — hushed, as even mistakes are here
+      noiseHit(t, 700, 0.5, 0.06, 0.12, 'lowpass');
+      var o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = 'sine';
+      o.frequency.setValueAtTime(140, t);
+      o.frequency.exponentialRampToValueAtTime(70, t + 0.07);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(0.08, t + 0.008);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.1);
+      o.connect(g); g.connect(sfxBus);
+      o.start(t); o.stop(t + 0.12);
+    }
+    function harpNote(midi, t) {
+      var g = ctx.createGain();
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(0.075, t + 0.01);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 1.3);
+      var o1 = ctx.createOscillator(); o1.type = 'sine'; o1.frequency.value = mf(midi);
+      var o2 = ctx.createOscillator(); o2.type = 'triangle'; o2.frequency.value = mf(midi);
+      var g2 = ctx.createGain(); g2.gain.value = 0.3;
+      o1.connect(g); o2.connect(g2); g2.connect(g);
+      g.connect(sfxBus);
+      o1.start(t); o2.start(t);
+      o1.stop(t + 1.4); o2.stop(t + 1.4);
+    }
+    function sServe(total) {
+      if (!ensureCtx()) return;
+      var t = ctx.currentTime;
+      if (total >= 90) {
+        // EXQUISITE — a gentle harp arpeggio up the Cmaj7 chord, the
+        // room's highest compliment, still spoken softly
+        var notes = [72, 76, 79, 83, 88];  // C5 E5 G5 B5 E6
+        for (var i = 0; i < notes.length; i++) harpNote(notes[i], t + i * 0.07);
+      } else if (total >= 72) {
+        // Lovely — two soft crystal notes, a nod from the pass
+        blip(88, t, 0.06, 0.7, 0);
+        blip(93, t + 0.09, 0.05, 0.8, 0);
+      } else {
+        // Acceptable — one warm, neutral tick; the service moves on
+        blip(69, t, 0.045, 0.25, 0);
+      }
+    }
+    function sSendBack() {
+      if (!ensureCtx()) return;
+      var t = ctx.currentTime;
+      // a low disappointed tone — a slow glide down through a soft
+      // lowpass. The critic's quiet "no": felt, not heard across the room.
+      var f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 620; f.Q.value = 0.4;
+      var g = ctx.createGain();
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(0.12, t + 0.05);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.68);
+      f.connect(g); g.connect(sfxBus);
+      var o = ctx.createOscillator(); o.type = 'sine';
+      o.frequency.setValueAtTime(220, t);
+      o.frequency.exponentialRampToValueAtTime(146.83, t + 0.5);
+      var o2 = ctx.createOscillator(); o2.type = 'triangle';
+      o2.frequency.setValueAtTime(220, t);
+      o2.frequency.exponentialRampToValueAtTime(146.83, t + 0.5);
+      var g2 = ctx.createGain(); g2.gain.value = 0.35;
+      o.connect(f); o2.connect(g2); g2.connect(f);
+      o.start(t); o2.start(t);
+      o.stop(t + 0.72); o2.stop(t + 0.72);
+    }
+    function closerNote(midi, t) {
+      var o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = 'triangle'; o.frequency.value = mf(midi);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(0.13, t + 0.05);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 1.1);
+      o.connect(g); g.connect(sfxBus);
+      o.start(t); o.stop(t + 1.2);
+    }
+    function sGameOver() {
+      stopMusic();
+      if (!ensureCtx()) return;
+      var t = ctx.currentTime + 0.05;
+      // two-note closer — E4 down to C4, landing in the Cmaj7 home chord,
+      // spaced wide and rung soft: the room exhales, service is done
+      closerNote(64, t);
+      closerNote(60, t + 0.55);
+    }
+    function sClick() {
+      if (!ensureCtx()) return;
+      blip(79, ctx.currentTime, 0.045, 0.04, 0);  // G5 tick, a touch softer here
+    }
+
+    /* ------------------------- mute: button + M key ------------------------- */
+    var muteBtn = null;
+    function paintBtn() { if (muteBtn) muteBtn.textContent = muted ? '🔇' : '🔊'; }
+    function setMuted(m) {
+      muted = !!m;
+      try { localStorage.setItem(MUTE_KEY, muted ? '1' : '0'); } catch (e) {}
+      if (ctx && master) {
+        try { master.gain.setTargetAtTime(muted ? 0 : 0.9, ctx.currentTime, 0.03); } catch (e) {}
+      }
+      paintBtn();
+    }
+    function toggleMute() {
+      setMuted(!muted);
+      if (!muted) sClick();  // a little tick to confirm the sound is back
+    }
+    try {
+      var wrap = document.getElementById('wrap');
+      if (wrap) {
+        if (!wrap.style.position) wrap.style.position = 'relative';
+        muteBtn = document.createElement('button');
+        muteBtn.type = 'button';
+        muteBtn.title = 'Toggle sound (M)';
+        muteBtn.setAttribute('aria-label', 'Toggle sound');
+        muteBtn.setAttribute('style', 'position:absolute;right:10px;bottom:10px;z-index:60;width:42px;height:42px;border-radius:50%;border:1px solid #26334d;background:rgba(13,20,32,.86);font-size:19px;line-height:1;cursor:pointer;color:#fff;padding:0;');
+        muteBtn.addEventListener('click', function (ev) {
+          if (ev && ev.stopPropagation) ev.stopPropagation();
+          toggleMute();
+        });
+        wrap.appendChild(muteBtn);
+        paintBtn();
+      }
+    } catch (e) { /* no button, no problem */ }
+    try {
+      window.addEventListener('keydown', function (ev) {
+        if (!ev || ev.code !== 'KeyM') return;
+        var tg = ev.target;
+        if (tg && (tg.tagName === 'INPUT' || tg.tagName === 'TEXTAREA')) return;
+        toggleMute();
+      });
+    } catch (e) { /* M key is a bonus, not a dependency */ }
+    // keep the room hushed while the tab is away: suspend everything hidden
+    try {
+      document.addEventListener('visibilitychange', function () {
+        try {
+          if (!ctx) return;
+          if (document.hidden) { if (ctx.state === 'running') ctx.suspend(); }
+          else if (started && ctx.state === 'suspended') ctx.resume();
+        } catch (e) {}
+      });
+    } catch (e) { /* visibility handling is a bonus too */ }
+
+    return {
+      start: function () { try { startMusic(); } catch (e) {} },
+      gameOver: function () { try { sGameOver(); } catch (e) {} },
+      pourStart: function () { try { sPourStart(); } catch (e) {} },
+      pourEnd: function (perfect) { try { sPourEnd(perfect); } catch (e) {} },
+      technique: function (tech, inGold) { try { sTechnique(tech, inGold); } catch (e) {} },
+      garnish: function (perfect) { try { sGarnish(perfect); } catch (e) {} },
+      garnishDrop: function () { try { sGarnishDrop(); } catch (e) {} },
+      serve: function (total) { try { sServe(total); } catch (e) {} },
+      sendBack: function () { try { sSendBack(); } catch (e) {} },
+      click: function () { try { sClick(); } catch (e) {} }
+    };
+  })();
+
+  /* ============================== canvas ============================== */
+  var W = 960, H = 540;
+  var canvas = document.getElementById('game');
+  var ctx = canvas.getContext('2d');
+
+  /* ============================== state ============================== */
+  var state = 'menu'; // menu | playing | over
+  var earnings = 0, served = 0, rep = 3, precisionSum = 0, bestPrecision = 0;
+  var guest = null; // {face, drink}
+  var step = 'pour'; // pour | chill | garnish
+  var holding = false, pourOz = 0, pourScore = 0;
+  var needle = 0, needleDir = 1, chillScore = 0;
+  var garnishY = 0, garnishScore = 0, garnishPlaced = false;
+  var betweenT = 0; // pause between guests
+  var floaters = [];
+  var playSeconds = 0, statTick = 0;
+  var endStats = null;
+  var elapsed = 0;
+
+  var GLASS = { x: W / 2, top: 300, bot: 452 };
+  var RIM_Y = 316;
+
+  function addFloater(x, y, text, color) {
+    floaters.push({ x: x, y: y, text: text, color: color || '#ffd94d', t: 0, life: 1.5 });
+  }
+  function newGuest() {
+    var drink = DRINKS[Math.floor(Math.random() * DRINKS.length)];
+    guest = { face: FACES[Math.floor(Math.random() * FACES.length)], drink: drink };
+    step = 'pour';
+    holding = false; pourOz = 0; pourScore = 0;
+    needle = 0; needleDir = 1; chillScore = 0;
+    garnishY = 150; garnishScore = 0; garnishPlaced = false;
+  }
+  function startService() {
+    state = 'playing';
+    earnings = 0; served = 0; rep = 3; precisionSum = 0; bestPrecision = 0;
+    floaters = []; endStats = null; betweenT = 0; elapsed = 0;
+    playSeconds = 0; statTick = 0;
+    newGuest();
+    saveStats(function (s) { s.plays += 1; s.lastPlayed = new Date().toISOString(); });
+    trkPlay();
+    AU.start();
+  }
+  function endService() {
+    state = 'over';
+    endStats = { earnings: earnings, served: served,
+                 avg: served ? Math.round(precisionSum / served) : 0, best: bestPrecision };
+    saveStats(function (s) {
+      if (earnings > s.best) { s.best = earnings; s.bestLabel = '$' + earnings + ' earned'; }
+    });
+    trkGameOver(earnings, '$' + earnings + ' earned');
+    AU.gameOver();
+  }
+  function sentBack(why) {
+    AU.sendBack();
+    rep -= 1;
+    addFloater(GLASS.x, 240, '💎 Sent back — ' + why, '#e05656');
+    if (rep <= 0) { endService(); return; }
+    betweenT = 1.4;
+    guest = null;
+  }
+  function serve() {
+    var total = Math.round(pourScore + chillScore + garnishScore);
+    precisionSum += total;
+    bestPrecision = Math.max(bestPrecision, total);
+    if (total >= 50) AU.serve(total);
+    var d = guest.drink;
+    if (total >= 90) {
+      earnings += d.price + 18; served += 1;
+      addFloater(GLASS.x, 240, '✨ EXQUISITE — ' + total + '/100 · +$' + (d.price + 18), '#ffd94d');
+    } else if (total >= 72) {
+      earnings += d.price + 9; served += 1;
+      addFloater(GLASS.x, 240, '💎 Lovely — ' + total + '/100 · +$' + (d.price + 9), '#7ed492');
+    } else if (total >= 50) {
+      earnings += d.price + 3; served += 1;
+      addFloater(GLASS.x, 240, 'Acceptable — ' + total + '/100 · +$' + (d.price + 3), '#9fb0c7');
+    } else {
+      sentBack('a ' + total + '/100 will not do');
+      return;
+    }
+    betweenT = 1.4;
+    guest = null;
+  }
+  /* ---- step actions (also the input handlers) ---- */
+  function beginPour() {
+    if (state === 'playing' && guest && step === 'pour' && !holding) { holding = true; AU.pourStart(); }
+  }
+  function endPour() {
+    if (!holding || !guest) return;
+    holding = false;
+    var target = guest.drink.pour;
+    if (pourOz > target + 0.85) { sentBack('flooded. Heavy hands sink ships.'); return; }
+    pourScore = Math.max(0, 40 - Math.abs(pourOz - target) * 55);
+    AU.pourEnd(Math.abs(pourOz - target) <= 0.25);
+    step = 'chill';
+  }
+  function lockChill() {
+    if (!guest || step !== 'chill') return;
+    var dist = Math.abs(needle - guest.drink.zone);
+    chillScore = Math.max(0, 30 - dist * 90);
+    AU.technique(guest.drink.tech, dist <= 0.07);
+    step = 'garnish';
+  }
+  function placeGarnish() {
+    if (!guest || step !== 'garnish' || garnishPlaced) return;
+    garnishPlaced = true;
+    var dist = Math.abs(garnishY - RIM_Y);
+    garnishScore = Math.max(0, 30 - dist * 0.55);
+    AU.garnish(dist <= 12);
+    serve();
+  }
+  function update(dt) {
+    elapsed += dt;
+    floaters = floaters.filter(function (f) { f.t += dt; return f.t < f.life; });
+    if (betweenT > 0) {
+      betweenT -= dt;
+      if (betweenT <= 0 && state === 'playing') newGuest();
+      return;
+    }
+    if (!guest) return;
+    if (step === 'pour' && holding) {
+      pourOz = Math.min(3, pourOz + dt * 2);
+      if (pourOz >= 3) endPour();
+    }
+    if (step === 'chill') {
+      needle += needleDir * dt * 1.35;
+      if (needle > 1) { needle = 1; needleDir = -1; }
+      if (needle < 0) { needle = 0; needleDir = 1; }
+    }
+    if (step === 'garnish' && !garnishPlaced) {
+      garnishY += dt * 62;
+      if (garnishY > GLASS.bot + 26) {
+        garnishPlaced = true;
+        garnishScore = 0;
+        addFloater(GLASS.x, 250, 'The garnish hits the floor…', '#e05656');
+        AU.garnishDrop();
+        serve();
+      }
+    }
+    playSeconds += dt; statTick += dt;
+    if (statTick >= 5) {
+      var add = Math.floor(playSeconds); playSeconds -= add; statTick = 0;
+      if (add > 0) saveStats(function (s) { s.seconds += add; });
+      trkTick(add);
+    }
+  }
+
+  /* ============================== draw ============================== */
+  function rr(x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+  function drawRoom() {
+    var g = ctx.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, '#0c1a12'); g.addColorStop(0.6, '#0a140e'); g.addColorStop(1, '#060a07');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    // marble bar
+    var mg = ctx.createLinearGradient(0, 452, 0, H);
+    mg.addColorStop(0, '#2c2f33'); mg.addColorStop(1, '#17191c');
+    ctx.fillStyle = mg; ctx.fillRect(0, 452, W, H - 452);
+    ctx.fillStyle = 'rgba(217,164,65,.5)'; ctx.fillRect(0, 452, W, 2);
+    // gold rail deco
+    ctx.fillStyle = 'rgba(217,164,65,.16)';
+    for (var i = 0; i < 12; i++) ctx.fillRect(60 + i * 74, 96, 2, 44);
+    ctx.fillRect(60, 96, W - 120, 2);
+  }
+  function drawGuest() {
+    if (!guest) return;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.font = '54px system-ui, sans-serif';
+    ctx.fillText(guest.face, 168, 208);
+    // speech card
+    ctx.fillStyle = 'rgba(16,22,35,.94)'; ctx.strokeStyle = '#d9a441'; ctx.lineWidth = 1.5;
+    rr(238, 128, 660, 108, 14); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#d9a441'; ctx.font = '800 19px system-ui, sans-serif';
+    ctx.fillText('“' + guest.drink.name + '” — $' + guest.drink.price, 568, 156);
+    ctx.fillStyle = '#e8edf5'; ctx.font = 'italic 400 14.5px system-ui, sans-serif';
+    ctx.fillText(guest.drink.line, 568, 184);
+    ctx.fillStyle = '#9fb0c7'; ctx.font = '600 12.5px system-ui, sans-serif';
+    var stepLabel = step === 'pour' ? 'STEP 1 · THE POUR — hold, release at ' + guest.drink.pour + ' oz'
+      : step === 'chill' ? 'STEP 2 · ' + guest.drink.tech.toUpperCase() + ' — stop the needle in the gold'
+      : 'STEP 3 · THE GARNISH — set the ' + guest.drink.garnishName + ' on the rim, gently';
+    ctx.fillText(stepLabel, 568, 212);
+  }
+  function drawGlass() {
+    var gx = GLASS.x;
+    // coupe glass
+    ctx.strokeStyle = 'rgba(230,238,245,.8)'; ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(gx - 56, GLASS.top);
+    ctx.quadraticCurveTo(gx - 50, GLASS.top + 62, gx - 8, GLASS.top + 74);
+    ctx.lineTo(gx + 8, GLASS.top + 74);
+    ctx.quadraticCurveTo(gx + 50, GLASS.top + 62, gx + 56, GLASS.top);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(gx, GLASS.top + 74); ctx.lineTo(gx, GLASS.bot - 8);
+    ctx.moveTo(gx - 26, GLASS.bot); ctx.lineTo(gx + 26, GLASS.bot);
+    ctx.stroke();
+    // liquid by pour amount
+    var frac = Math.min(1, pourOz / 3);
+    if (frac > 0.02) {
+      var ly = GLASS.top + 66 - frac * 52;
+      ctx.fillStyle = guest && guest.drink.spirit === 'campari' ? 'rgba(190,40,50,.75)' : 'rgba(217,164,65,.7)';
+      ctx.beginPath();
+      ctx.moveTo(gx - 50 + (GLASS.top + 66 - ly) * 0.12, ly);
+      ctx.lineTo(gx + 50 - (GLASS.top + 66 - ly) * 0.12, ly);
+      ctx.quadraticCurveTo(gx + 46, GLASS.top + 60, gx + 8, GLASS.top + 70);
+      ctx.lineTo(gx - 8, GLASS.top + 70);
+      ctx.quadraticCurveTo(gx - 46, GLASS.top + 60, gx - 50 + (GLASS.top + 66 - ly) * 0.12, ly);
+      ctx.fill();
+    }
+    // rim marker
+    ctx.strokeStyle = 'rgba(255,217,77,.35)'; ctx.lineWidth = 1;
+    ctx.setLineDash([4, 5]);
+    ctx.beginPath(); ctx.moveTo(gx - 66, RIM_Y); ctx.lineTo(gx + 66, RIM_Y); ctx.stroke();
+    ctx.setLineDash([]);
+  }
+  function drawPourGauge() {
+    if (!guest || step !== 'pour') return;
+    var gx = GLASS.x + 130, gy = 268, gh = 150;
+    ctx.fillStyle = 'rgba(255,255,255,.07)'; rr(gx, gy, 26, gh, 8); ctx.fill();
+    var target = guest.drink.pour;
+    var yFor = function (oz) { return gy + gh - (oz / 3) * gh; };
+    // target band ±0.25
+    ctx.fillStyle = 'rgba(126,212,146,.55)';
+    ctx.fillRect(gx, yFor(target + 0.25), 26, yFor(target - 0.25) - yFor(target + 0.25));
+    // red flood zone
+    ctx.fillStyle = 'rgba(224,86,86,.5)';
+    ctx.fillRect(gx, yFor(3), 26, yFor(target + 0.85) - yFor(3));
+    // fill
+    ctx.fillStyle = '#d9a441';
+    var fh = (pourOz / 3) * gh;
+    if (fh > 0) { rr(gx, gy + gh - fh, 26, fh, 8); ctx.fill(); }
+    ctx.fillStyle = '#e8edf5'; ctx.font = '700 13px system-ui, sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    ctx.fillText(pourOz.toFixed(2) + ' oz', gx + 34, gy + gh - fh);
+    ctx.fillStyle = '#9fb0c7'; ctx.font = '600 11.5px system-ui, sans-serif';
+    ctx.fillText('target ' + target + ' oz', gx + 34, yFor(target));
+    ctx.textAlign = 'center';
+  }
+  function drawNeedle() {
+    if (!guest || step !== 'chill') return;
+    var bx = GLASS.x - 190, bw = 380, by = 486;
+    ctx.fillStyle = 'rgba(255,255,255,.07)'; rr(bx, by, bw, 20, 10); ctx.fill();
+    var zx = bx + guest.drink.zone * bw;
+    ctx.fillStyle = 'rgba(255,217,77,.8)';
+    ctx.fillRect(zx - bw * 0.07, by + 3, bw * 0.14, 14);
+    var nx = bx + needle * bw;
+    ctx.fillStyle = '#fff'; ctx.fillRect(nx - 2.5, by - 3, 5, 26);
+    ctx.fillStyle = '#9fb0c7'; ctx.font = '600 11.5px system-ui, sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText(guest.drink.tech === 'Shaken' ? 'SHAKE — stop it in the gold' : guest.drink.tech === 'Built' ? 'BUILD — stop it in the gold' : 'STIR — stop the needle in the gold', GLASS.x, by - 12);
+  }
+  function drawGarnish() {
+    if (!guest || step !== 'garnish') return;
+    ctx.font = '30px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(guest.drink.garnish, GLASS.x, garnishY);
+  }
+  function drawHUD() {
+    ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    ctx.font = '800 19px system-ui, sans-serif'; ctx.fillStyle = '#7ed492';
+    ctx.fillText('💵 $' + earnings, 16, 22);
+    ctx.fillStyle = '#e8edf5'; ctx.font = '700 14.5px system-ui, sans-serif';
+    ctx.fillText('🍸 Served: ' + served, 16, 45);
+    ctx.textAlign = 'right';
+    var s = '';
+    for (var i = 0; i < 3; i++) s += i < rep ? '💎' : '▫️';
+    ctx.font = '16px system-ui, sans-serif'; ctx.fillText(s, W - 16, 24);
+    ctx.textAlign = 'center';
+  }
+  function drawFloaters() {
+    ctx.textAlign = 'center'; ctx.font = '800 17px system-ui, sans-serif';
+    floaters.forEach(function (f) {
+      ctx.globalAlpha = Math.max(0, 1 - f.t / f.life);
+      ctx.fillStyle = f.color;
+      ctx.fillText(f.text, f.x, f.y - f.t * 26);
+    });
+    ctx.globalAlpha = 1;
+  }
+  function drawButton(x, y, w, h, label, fill) {
+    ctx.fillStyle = fill; rr(x, y, w, h, 12); ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.font = '800 19px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(label, x + w / 2, y + h / 2 + 1);
+    return { x: x, y: y, w: w, h: h };
+  }
+  var menuBtn = null, againBtn = null;
+  function drawMenu() {
+    drawRoom();
+    ctx.fillStyle = 'rgba(7,10,18,.76)'; ctx.fillRect(0, 0, W, H);
+    ctx.textAlign = 'center';
+    ctx.font = '900 54px system-ui, sans-serif';
+    ctx.shadowColor = 'rgba(217,164,65,.8)'; ctx.shadowBlur = 20;
+    ctx.fillStyle = '#d9a441'; ctx.fillText('VELVET', W / 2, 138);
+    ctx.shadowBlur = 0;
+    ctx.font = '600 16.5px system-ui, sans-serif'; ctx.fillStyle = '#e8edf5';
+    ctx.fillText('Fine dining. Delicate ingredients. Zero room for heavy hands.', W / 2, 186);
+    ctx.font = '400 15px system-ui, sans-serif'; ctx.fillStyle = '#9fb0c7';
+    ctx.fillText('Every cocktail is three judged steps: the pour (hold, release on the measure),', W / 2, 222);
+    ctx.fillText('the technique (stop the needle in the gold), the garnish (set it on the rim, gently).', W / 2, 246);
+    ctx.fillText('Score 90+ for EXQUISITE. Flood a pour or score under 50 and it comes back.', W / 2, 270);
+    ctx.fillText('Three send-backs and the critics close you down.', W / 2, 294);
+    menuBtn = drawButton(W / 2 - 120, 328, 240, 54, 'OPEN THE BAR', '#7c5cff');
+    var all = loadStats(), s = all[GAME_ID];
+    if (s && s.best > 0) {
+      ctx.fillStyle = '#ffd94d'; ctx.font = '700 14.5px system-ui, sans-serif';
+      ctx.fillText('🏆 Best service: $' + s.best + ' earned', W / 2, 416);
+    }
+  }
+  function drawOver() {
+    drawRoom();
+    ctx.fillStyle = 'rgba(7,10,18,.82)'; ctx.fillRect(0, 0, W, H);
+    ctx.textAlign = 'center';
+    ctx.font = '900 42px system-ui, sans-serif'; ctx.fillStyle = '#d9a441';
+    ctx.shadowColor = 'rgba(217,164,65,.8)'; ctx.shadowBlur = 16;
+    ctx.fillText('SERVICE OVER', W / 2, 148);
+    ctx.shadowBlur = 0;
+    if (endStats) {
+      ctx.font = '700 21px system-ui, sans-serif'; ctx.fillStyle = '#e8edf5';
+      ctx.fillText('💵 Earned: $' + endStats.earnings, W / 2, 206);
+      ctx.font = '600 16.5px system-ui, sans-serif'; ctx.fillStyle = '#9fb0c7';
+      ctx.fillText('🍸 Cocktails served: ' + endStats.served, W / 2, 240);
+      ctx.fillText('🎯 Average precision: ' + endStats.avg + '/100', W / 2, 268);
+      ctx.fillText('✨ Best cocktail: ' + endStats.best + '/100', W / 2, 296);
+    }
+    againBtn = drawButton(W / 2 - 120, 330, 240, 54, 'NEXT SERVICE', '#7c5cff');
+  }
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+    if (state === 'menu') { drawMenu(); return; }
+    if (state === 'over') { drawOver(); return; }
+    drawRoom();
+    drawGuest();
+    drawGlass();
+    drawPourGauge();
+    drawNeedle();
+    drawGarnish();
+    drawHUD();
+    drawFloaters();
+  }
+
+  /* ============================== loop ============================== */
+  var lastTs = 0;
+  function frame(ts) {
+    var dt = Math.min(0.05, (ts - lastTs) / 1000 || 0);
+    lastTs = ts;
+    if (state === 'playing') update(dt);
+    draw();
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+
+  /* ============================== input ============================== */
+  function toGame(ev) {
+    var rect = canvas.getBoundingClientRect();
+    var cx = (ev.touches && ev.touches[0]) ? ev.touches[0].clientX : ev.clientX;
+    var cy = (ev.touches && ev.touches[0]) ? ev.touches[0].clientY : ev.clientY;
+    return { x: (cx - rect.left) * (W / rect.width), y: (cy - rect.top) * (H / rect.height) };
+  }
+  function inRect(x, y, r) { return r && x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h; }
+  canvas.addEventListener('pointerdown', function (ev) {
+    var p = toGame(ev);
+    if (state === 'menu') { if (inRect(p.x, p.y, menuBtn)) { AU.click(); startService(); } return; }
+    if (state === 'over') { if (inRect(p.x, p.y, againBtn)) { AU.click(); startService(); } return; }
+    if (!guest) return;
+    if (step === 'pour') beginPour();
+    else if (step === 'chill') lockChill();
+    else if (step === 'garnish') placeGarnish();
+  });
+  canvas.addEventListener('pointerup', function () { if (step === 'pour') endPour(); });
+  window.addEventListener('keydown', function (ev) {
+    if (ev.code !== 'Space') return;
+    ev.preventDefault();
+    if (state !== 'playing') { startService(); return; }
+    if (!guest) return;
+    if (step === 'pour') beginPour();
+    else if (step === 'chill') lockChill();
+    else if (step === 'garnish') placeGarnish();
+  });
+  window.addEventListener('keyup', function (ev) {
+    if (ev.code === 'Space' && step === 'pour') endPour();
+  });
+
+  /* ============================== test hooks ============================== */
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = {
+      DRINKS: DRINKS,
+      startService: startService, update: update,
+      beginPour: beginPour, endPour: endPour, lockChill: lockChill, placeGarnish: placeGarnish,
+      debug: {
+        setNeedle: function (v) { needle = v; },
+        setGarnishY: function (v) { garnishY = v; },
+        setPourOz: function (v) { pourOz = v; }
+      },
+      state: function () {
+        return { state: state, earnings: earnings, served: served, rep: rep, guest: guest,
+                 step: step, pourOz: pourOz, pourScore: pourScore, chillScore: chillScore,
+                 garnishScore: garnishScore, bestPrecision: bestPrecision, RIM_Y: RIM_Y };
+      }
+    };
+  }
+})();
+</script>
+</body>
+</html>

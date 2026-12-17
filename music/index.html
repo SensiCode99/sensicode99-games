@@ -333,7 +333,7 @@ const $ = s => document.querySelector(s);
 const state = {
   roomKey:null, trackKey:null, moodName:null, dose:1, order:[], idx:-1, started:false,
   playing:false, sitterTimer:null, sitterIdx:0,
-  party:{ mode:null, code:null, ws:null, myId:null, hostId:null, peers:new Map(), name:null, heartbeat:null, lastSent:0, ended:false }
+  party:{ mode:null, code:null, ws:null, name:null, hostName:null, hostSeen:false, peers:new Map(), poller:null, ended:false }
 };
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -630,7 +630,17 @@ addEventListener('resize', sizeCanvas); sizeCanvas();
 const blobs=[], embers=[];
 for(let i=0;i<26;i++) blobs.push({x:Math.random(), y:Math.random(), r:.18+Math.random()*.3, vy:.008+Math.random()*.02, ph:Math.random()*6.28});
 for(let i=0;i<42;i++) embers.push({x:Math.random(), y:Math.random(), vy:.02+Math.random()*.05, s:1+Math.random()*2.2, ph:Math.random()*6.28});
+const haze=[];
+for(let i=0;i<8;i++) haze.push({x:Math.random(), y:Math.random(), r:.5+Math.random()*.4, vy:.003+Math.random()*.006, ph:Math.random()*6.28});
 function drawSmoke(t, dt){
+  /* deep haze layer: huge, slow, sits behind everything — gives the smoke real depth */
+  haze.forEach(b=>{
+    b.y -= b.vy*dt*speedMul; if(b.y < -0.6){ b.y=1.6; b.x=Math.random(); }
+    const x=(b.x + Math.sin(t*0.05 + b.ph)*0.05)*BW, y=b.y*BH, r=b.r*BH;
+    const g=bctx.createRadialGradient(x,y,0,x,y,r);
+    g.addColorStop(0, rgba(palCur[0], .20)); g.addColorStop(.6, rgba(palCur[1], .10)); g.addColorStop(1, rgba(palCur[1],0));
+    bctx.fillStyle=g; bctx.beginPath(); bctx.arc(x,y,r,0,6.29); bctx.fill();
+  });
   blobs.forEach(b=>{
     b.y -= b.vy*dt*speedMul*visualIntensity; if(b.y < -0.25){ b.y=1.25; b.x=Math.random(); }
     const x=(b.x + Math.sin(t*0.11 + b.ph)*0.03)*BW, y=b.y*BH, r=b.r*BH;
@@ -651,6 +661,8 @@ function heartbeat(t){
   const p = (t*1.15*speedMul) % 1;
   return Math.max(Math.exp(-p*11), .55*Math.exp(-Math.abs(p-.22)*13));
 }
+const sparks=[];
+for(let i=0;i<46;i++) sparks.push({x:Math.random(), y:Math.random(), s:.8+Math.random()*1.8, ph:Math.random()*6.28, sp:.5+Math.random()*1.5});
 function drawPulse(t){
   const cx=BW/2, cy=BH*1.02, beat=heartbeat(t);
   const g=bctx.createRadialGradient(cx,cy,0,cx,cy,BH*.85);
@@ -669,6 +681,14 @@ function drawPulse(t){
     bctx.lineTo(cx+Math.cos(a+.045)*len, cy+Math.sin(a+.045)*len);
     bctx.closePath(); bctx.fill();
   }
+  /* twinkling sparkles drifting up through the beams */
+  sparks.forEach(s=>{
+    s.y -= 0.0006*s.sp*speedMul; if(s.y<0){ s.y=1; s.x=Math.random(); }
+    const tw = Math.pow(Math.max(0, Math.sin(t*2.2*s.sp + s.ph)), 3);
+    if(tw<.05) return;
+    bctx.fillStyle = rgba(palCur[3], .8*tw*Math.min(1,visualIntensity));
+    bctx.beginPath(); bctx.arc(s.x*BW, s.y*BH, s.s*DPR, 0, 6.29); bctx.fill();
+  });
   bctx.globalCompositeOperation='source-over';
 }
 /* --- kaleido (shrooms) --- */
@@ -692,10 +712,23 @@ function drawKaleido(t){
     bctx.drawImage(kC, 0, -130, R, 260);
     bctx.restore();
   }
+  /* counter-rotating ghost layer at low alpha — depth inside the pattern */
+  bctx.globalAlpha = modeFade*0.32;
+  const rot2 = -rot*0.7 + 0.35;
+  for(let i=0;i<seg;i++){
+    bctx.save(); bctx.translate(cx,cy); bctx.rotate(rot2 + i*Math.PI*2/seg);
+    if(!(i%2)) bctx.scale(1,-1);
+    bctx.scale(2-breathe, 2-breathe);
+    bctx.beginPath(); bctx.moveTo(0,0); bctx.arc(0,0,R,-Math.PI/seg,Math.PI/seg); bctx.closePath(); bctx.clip();
+    bctx.drawImage(kC, 0, -130, R, 260);
+    bctx.restore();
+  }
+  bctx.globalAlpha = modeFade;
 }
 /* --- warp (lsd / space) --- */
 const stars=[];
 for(let i=0;i<240;i++) stars.push({a:Math.random()*6.28, d:Math.random(), s:.6+Math.random()*.9});
+const comet={ on:false, a:0, d:0, next:4+Math.random()*5 };
 function drawWarp(t, dt){
   const cx=BW/2, cy=BH/2, maxR=Math.hypot(BW,BH)/2;
   const base = (warpSlow? .05 : .16) * speedMul * visualIntensity;
@@ -712,6 +745,22 @@ function drawWarp(t, dt){
   const g=bctx.createRadialGradient(cx,cy,0,cx,cy,maxR*.5);
   g.addColorStop(0, rgba(palCur[3], .10)); g.addColorStop(1, rgba(palCur[3],0));
   bctx.fillStyle=g; bctx.fillRect(0,0,BW,BH);
+  /* occasional bright comet streaking out from the center */
+  if(!comet.on && t > comet.next){ comet.on=true; comet.a=Math.random()*6.28; comet.d=0; }
+  if(comet.on){
+    comet.d += dt*(warpSlow? .22 : .5)*speedMul*Math.max(.4,visualIntensity);
+    const hx=cx+Math.cos(comet.a)*comet.d*maxR, hy=cy+Math.sin(comet.a)*comet.d*maxR;
+    const back=Math.max(0, comet.d-.16);
+    const tx=cx+Math.cos(comet.a)*back*maxR, ty=cy+Math.sin(comet.a)*back*maxR;
+    const fade = comet.d<.1 ? comet.d/.1 : Math.max(0, 1-(comet.d-.75)/.25);
+    bctx.strokeStyle = rgba(palCur[3], .8*fade); bctx.lineWidth=2.4*DPR; bctx.lineCap='round';
+    bctx.beginPath(); bctx.moveTo(tx,ty); bctx.lineTo(hx,hy); bctx.stroke();
+    const cg=bctx.createRadialGradient(hx,hy,0,hx,hy,26*DPR);
+    cg.addColorStop(0, rgba(palCur[3], .5*fade)); cg.addColorStop(1, rgba(palCur[3],0));
+    bctx.fillStyle=cg; bctx.beginPath(); bctx.arc(hx,hy,26*DPR,0,6.29); bctx.fill();
+    bctx.lineWidth = 1.4*DPR;
+    if(comet.d>=1){ comet.on=false; comet.next = t + 5+Math.random()*7; }
+  }
 }
 /* --- harmony (secret room): rising harmony rings + stacked waveforms --- */
 function drawHarmony(t){
@@ -838,7 +887,7 @@ function drawNPCs(t){
     npcCtx.fillStyle='hsl('+p.hue+',70%,38%)';
     npcCtx.beginPath(); npcCtx.arc(x, by-8*u, 6*u, Math.PI, 6.29); npcCtx.fill();
     /* name */
-    const label = p.name + (p.id===state.party.myId ? ' (you)' : '') + (p.id===state.party.hostId ? ' 👑' : '');
+    const label = p.name + (p.name===state.party.name ? ' (you)' : '') + (p.name===state.party.hostName ? ' 👑' : '');
     npcCtx.font = '600 '+(11*u)+'px system-ui, sans-serif';
     npcCtx.textAlign='center';
     const ny = by - 18*u + Math.sin(t*2.2+p.bobPh)*2*u;
@@ -868,9 +917,9 @@ function showPartyBar(){
   refreshPartyStatus();
 }
 function endPartyLocal(note){
-  if(state.party.heartbeat){ clearInterval(state.party.heartbeat); state.party.heartbeat=null; }
+  stopPoller();
   if(state.party.ws){ try{ state.party.ws.onclose=null; state.party.ws.close(); }catch(e){} state.party.ws=null; }
-  state.party.mode=null; state.party.code=null; state.party.hostId=null; state.party.ended=false;
+  state.party.mode=null; state.party.code=null; state.party.hostName=null; state.party.hostSeen=false; state.party.ended=false;
   state.party.peers.clear();
   $('#partyBar').classList.remove('on');
   $('#joinBar').classList.remove('on');
@@ -880,9 +929,56 @@ function endPartyLocal(note){
   if(state.roomKey && !state.moodName) setHash(state.roomKey, null);
   if(state.moodName) history.replaceState(null,'','#/mood/'+state.moodName);
 }
+/* ---- party wire protocol (shared with the sensidose-live server) ----
+   WS: wss://sensidose-live.sensimillhai.workers.dev/party/<CODE>
+   out: {t:'join', name, host?} on open · host {t:'state', index, playing, time, trackId}
+        on any playback change + when {t:'need-state'} arrives ·
+        guests {t:'request-state'} on join and every ~10s for drift
+   in:  {t:'presence', users:[{name,host}]} · {t:'state', ..., serverTs} (guests apply) ·
+        {t:'joined', name} / {t:'left', name} toasts · {t:'need-state'} (host only) */
+function sendParty(obj){
+  const P = state.party;
+  if(P.ws && P.ws.readyState===1){ try{ P.ws.send(JSON.stringify(obj)); }catch(e){} }
+}
+function requestState(){ sendParty({t:'request-state'}); }
+function startGuestPoller(){
+  const P = state.party;
+  if(P.poller) return;
+  requestState();
+  P.poller = setInterval(requestState, 10000);
+}
+function stopPoller(){ const P = state.party; if(P.poller){ clearInterval(P.poller); P.poller=null; } }
+function applyPresence(users){
+  const P = state.party;
+  const list = (users||[]).filter(u=> u && u.name);
+  const names = new Set(list.map(u=>u.name));
+  const hostEntry = list.find(u=> u.host);
+  const hostName = hostEntry ? hostEntry.name : null;
+  /* the server is the referee on the host seat — reconcile my role from the roster */
+  const me = list.find(u=> u.name===P.name);
+  if(me){
+    const role = me.host ? 'host' : 'guest';
+    if(role!==P.mode){
+      P.mode = role;
+      $('#partyBtn').textContent = role==='host' ? '🎉 Party live — you host' : '🎧 Party live — guest';
+      if(role==='guest'){ startGuestPoller(); renderTrackList(); }
+      else { stopPoller(); hostBroadcast(); }
+    }
+  }
+  /* NPC roster: new names walk in, gone names walk out */
+  names.forEach(n=>{ if(!P.peers.has(n)) addPeer(n, n, true); });
+  P.peers.forEach(p=>{ if(!names.has(p.name) && !p.leaving){ p.leaving=true; p.targetX = p.x<0.5? -0.05 : 1.05; } });
+  /* host tracking: a guest whose host vanishes is solo again (no host migration in V1) */
+  if(hostName){ P.hostName = hostName; P.hostSeen = true; }
+  else {
+    P.hostName = null;
+    if(P.mode==='guest' && P.hostSeen){ endPartyLocal('The host left — the party\'s over. You\'re solo now 🎧'); return; }
+  }
+  refreshPartyStatus();
+}
 function connectParty(code, asHost, name){
   const P = state.party;
-  P.ended = false;
+  P.ended = false; P.name = String(name||'Guest').slice(0,24); P.hostSeen = false; P.hostName = null;
   let opened=false;
   let ws;
   try{ ws = new WebSocket(PARTY_WS + '/party/' + code); }
@@ -891,38 +987,25 @@ function connectParty(code, asHost, name){
   const timeout = setTimeout(()=>{ if(!opened){ try{ws.close();}catch(e){} partyOffline(); } }, 6000);
   ws.onopen = ()=>{
     opened = true; clearTimeout(timeout);
-    ws.send(JSON.stringify({type:'join', name:name, host: !!asHost}));
+    const join = {t:'join', name:P.name};
+    if(asHost) join.host = true;
+    sendParty(join);
+    P.mode = asHost ? 'host' : 'guest';
+    $('#joinBar').classList.remove('on');
+    showPartyBar();
+    $('#partyBtn').textContent = asHost ? '🎉 Party live — you host' : '🎧 Party live — guest';
+    if(asHost){ setHash(state.roomKey, code); hostBroadcast(); toast('Party started — share the invite link 🎉'); }
+    else { toast('You joined the trip 🎧'); renderTrackList(); startGuestPoller(); }
+    refreshPartyStatus();
   };
   ws.onmessage = ev=>{
     let m; try{ m = JSON.parse(ev.data); }catch(e){ return; }
-    if(m.type==='welcome'){
-      P.myId = m.id; P.hostId = m.hostId;
-      P.mode = (m.hostId===m.id) ? 'host' : 'guest';
-      (m.peers||[]).forEach(pr=> addPeer(pr.id, pr.name, false));
-      addPeer(m.id, name, false);
-      $('#joinBar').classList.remove('on');
-      showPartyBar();
-      $('#partyBtn').textContent = P.mode==='host' ? '🎉 Party live — you host' : '🎧 Party live — guest';
-      if(P.mode==='host'){
-        setHash(state.roomKey, code);
-        P.heartbeat = setInterval(()=> hostBroadcast('heartbeat'), 5000);
-        hostBroadcast('track');
-        toast('Party started — share the invite link 🎉');
-      } else {
-        toast('You joined the trip 🎧');
-        renderTrackList();
-        if(m.state) applyHostState(m.state);
-      }
-      refreshPartyStatus();
-    }
-    if(m.type==='peer-join'){ addPeer(m.peer.id, m.peer.name, true); toast(m.peer.name+' joined the trip 🎧'); refreshPartyStatus(); }
-    if(m.type==='peer-leave'){
-      const p = P.peers.get(m.id);
-      if(p){ p.leaving=true; p.targetX = p.x<0.5? -0.05 : 1.05; toast(p.name+' left the party'); }
-      refreshPartyStatus();
-    }
-    if(m.type==='state' && P.mode==='guest') applyHostState(m);
-    if(m.type==='party-ended'){ endPartyLocal('The host ended the party — you\'re solo now 🎧'); }
+    if(!m || typeof m.t!=='string') return;
+    if(m.t==='presence') applyPresence(m.users);
+    else if(m.t==='joined'){ if(m.name && m.name!==P.name) toast(m.name+' joined the trip 🎧'); }
+    else if(m.t==='left'){ if(m.name && m.name!==P.name) toast(m.name+' left the party'); }
+    else if(m.t==='need-state'){ if(P.mode==='host') hostBroadcast(); }
+    else if(m.t==='state' && P.mode==='guest'){ m._recv = Date.now(); applyHostState(m); }
   };
   ws.onclose = ()=>{
     clearTimeout(timeout);
@@ -937,24 +1020,20 @@ function partyOffline(){
   if(state.party.mode){ endPartyLocal(); }
   else { partyStatus(''); $('#partyBar').classList.add('on'); partyStatus('⚠️ Party server offline — solo mode still works. (The party server goes live when Rich deploys sensidose-live.)'); }
 }
-function hostBroadcast(kind){
+function hostBroadcast(){
   const P = state.party;
-  if(P.mode!=='host' || !P.ws || P.ws.readyState!==1 || !currentTrack()) return;
+  if(P.mode!=='host' || !currentTrack()) return;
   let time=0; try{ time = ytPlayer && ytPlayer.getCurrentTime ? (ytPlayer.getCurrentTime()||0) : 0; }catch(e){}
-  try{ P.ws.send(JSON.stringify({ type:'state', room: state.roomKey, tk: state.trackKey, index: state.idx, videoId: currentTrack().id, playing: state.playing, time: time, ts: Date.now() })); }catch(e){}
+  sendParty({ t:'state', index: state.idx, playing: state.playing, time: time, trackId: currentTrack().id });
 }
 function applyHostState(m){
-  if(!m || !m.videoId) return;
-  const wantTk = m.tk || m.room;
-  if((m.room && m.room!==state.roomKey) || (wantTk && wantTk!==state.trackKey)){
-    if(wantTk && wantTk.indexOf('mood/')===0){ const md = MOODS.find(x=> 'mood/'+x.name===wantTk); if(md){ selectMood(md, false); } else if(m.room){ selectRoom(m.room, false); } }
-    else if(m.room){ selectRoom(m.room, false); }
-  }
+  if(!m || !m.trackId) return;
   if(!ytReady || !ytPlayer){ state._pendingHost = m; return; }
-  const target = state.order.findIndex(t=>t.id===m.videoId);
-  if(target<0) return;
+  let target = (typeof m.index==='number' && state.order[m.index] && state.order[m.index].id===m.trackId)
+    ? m.index : state.order.findIndex(t=>t.id===m.trackId);
+  if(target<0) return; /* host is playing something outside this room's list — stay put */
   state.started = true; $('#bigPlay').classList.add('hide');
-  const expected = m.playing ? m.time + Math.max(0,(Date.now()-(m.ts||Date.now())))/1000 : m.time;
+  const expected = m.time + (m.playing ? Math.max(0,(Date.now()-(m._recv||Date.now())))/1000 : 0);
   let cur=0, ps=-1;
   try{ cur = ytPlayer.getCurrentTime()||0; ps = ytPlayer.getPlayerState(); }catch(e){}
   if(state.idx!==target){
@@ -968,7 +1047,7 @@ function applyHostState(m){
     if(!m.playing && ps===1){ try{ ytPlayer.pauseVideo(); }catch(e){} }
   }
 }
-setInterval(()=>{ if(state._pendingHost && ytReady){ const m=state._pendingHost; state._pendingHost=null; applyHostState(m); } }, 800);
+setInterval(()=>{ if(state._pendingHost && ytReady){ const m=state._pendingHost; state._pendingHost=null; m._recv=Date.now(); applyHostState(m); } }, 800);
 
 $('#partyBtn').addEventListener('click', ()=>{
   if(state.party.mode){ $('#partyBar').scrollIntoView({behavior:'smooth', block:'center'}); return; }

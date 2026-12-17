@@ -233,53 +233,158 @@
 <meta name="twitter:description" content="Twenty-three free browser games — no downloads">
 <meta name="twitter:image" content="https://games.sensicode99.com/og.png">
 <style>
-  :root { color-scheme: dark; }
-  * { box-sizing: border-box; }
-  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: #0b0f17; color: #e8edf5; min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding: 48px 20px; }
-  h1 { font-size: 2.4rem; margin: 0 0 8px; text-align: center; }
-  .tagline { color: #9fb0c7; margin: 0 0 40px; text-align: center; font-size: 1.1rem; }
-  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 340px)); gap: 20px; width: 100%; max-width: 1100px; justify-content: center; }
-  .card { background: #131a28; border: 1px solid #26334d; border-radius: 14px; padding: 26px; text-decoration: none; color: inherit; transition: transform .15s ease, border-color .15s ease, box-shadow .15s ease; display: block; }
-  .card:hover { transform: translateY(-4px); border-color: #7c5cff; box-shadow: 0 12px 32px rgba(124,92,255,.25); }
-  .card-art { margin: -26px -26px 18px; aspect-ratio: 340 / 190; overflow: hidden; border-radius: 14px 14px 0 0; background: #0b0f17; }
-  .card-art .card-svg { width: 100%; height: 100%; display: block; }
-  .card h2 { margin: 0 0 10px; font-size: 1.35rem; }
-  .card p { margin: 0; color: #9fb0c7; line-height: 1.5; }
-  .badges { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
-  .badge { font-size: .72rem; letter-spacing: .02em; color: #c9b8ff; background: rgba(124,92,255,.14); border: 1px solid rgba(124,92,255,.35); padding: 3px 9px; border-radius: 999px; white-space: nowrap; }
-  .card p.stats { margin-top: 12px; font-size: .85rem; color: #e8edf5; }
-  .card p.stats.none { color: #5f7089; font-style: italic; }
-  .community { color: #ffd94d; font-size: 1.02rem; margin: -18px 0 34px; text-align: center; }
-  .card p.gstats { margin-top: 6px; font-size: .85rem; color: #9fd0ff; }
-  .card .top10 { margin-top: 10px; border-top: 1px solid #26334d; padding-top: 10px; }
-  .card .top10 h3 { margin: 0 0 6px; font-size: .8rem; letter-spacing: .08em; color: #ffd94d; }
-  .card .top10 ol { margin: 0; padding-left: 20px; color: #c9d4e6; font-size: .85rem; line-height: 1.55; }
-  .card .top10 p { font-size: .85rem; }
-  .badge.most-played { color: #0d1420; background: #ffd94d; border-color: #ffd94d; font-weight: 700; }
-  .claim { margin: 0 auto 30px; text-align: center; color: #9fb0c7; font-size: .95rem; max-width: 720px; }
-  .claim:empty { display: none; }
-  .claim input { font: inherit; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; text-align: center; color: #ffd94d; background: #0d1420; border: 1px solid #26334d; border-radius: 8px; padding: 7px 8px; width: 180px; max-width: 60vw; margin: 0 6px; }
-  .claim button { font: inherit; font-weight: 800; letter-spacing: .05em; background: #ffd94d; color: #0d1420; border: 0; border-radius: 8px; padding: 8px 14px; cursor: pointer; }
-  .claim button:disabled { opacity: .55; cursor: default; }
-  .claim .member { color: #ffd94d; font-weight: 800; font-size: 1.02rem; }
-  .claim .msg { display: block; margin-top: 8px; font-size: .88rem; }
-  .claim .count { color: #5f7089; font-size: .85rem; }
-  footer .privacy { display: inline-block; margin-top: 6px; }
-  footer { margin-top: 48px; color: #5f7089; font-size: .9rem; text-align: center; }
-  footer a { color: #9fb0c7; }
+  :root{
+    --bg:#070a16; --ink:#e9eefb; --muted:#9fb0c7; --line:#26334d;
+    --violet:#7c5cff; --green:#2ecc71; --magenta:#ff4fd8; --gold:#ffd94d;
+    --card:#0d1424; --card2:#0a1020;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; color:var(--ink); background:var(--bg);
+    font-family:"Avenir Next","Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
+    display:flex; flex-direction:column; align-items:center;
+    padding:28px 16px 44px; overflow-x:hidden; position:relative; min-height:100vh;
+  }
+  /* living aurora backdrop */
+  body::before, body::after{
+    content:""; position:fixed; inset:auto; width:62vmax; height:62vmax; border-radius:50%;
+    filter:blur(90px); opacity:.34; pointer-events:none; z-index:0;
+  }
+  body::before{ top:-22vmax; left:-16vmax;
+    background:radial-gradient(circle at 35% 35%, #7c5cff, transparent 62%), radial-gradient(circle at 70% 70%, #123a8f, transparent 60%);
+    animation:drift1 26s ease-in-out infinite alternate; }
+  body::after{ bottom:-26vmax; right:-18vmax;
+    background:radial-gradient(circle at 60% 40%, #0e7a4d, transparent 60%), radial-gradient(circle at 30% 70%, #8f2a7a, transparent 62%);
+    animation:drift2 32s ease-in-out infinite alternate; }
+  @keyframes drift1{ from{transform:translate(0,0) scale(1)} to{transform:translate(6vmax,4vmax) scale(1.12)} }
+  @keyframes drift2{ from{transform:translate(0,0) scale(1.08)} to{transform:translate(-5vmax,-4vmax) scale(.96)} }
+  @media (prefers-reduced-motion: reduce){ body::before, body::after{animation:none} .dose-hero .dose-glow{animation:none} }
+  header, .dose-hero, .games-head, .grid, .closing, footer{ position:relative; z-index:1; }
+  header.site-head{ text-align:center; margin:6px 0 22px; }
+  header.site-head h1{ margin:0; font-size:clamp(1.7rem,5.4vw,2.6rem); letter-spacing:.02em; font-weight:900; }
+  header.site-head h1 .grad{ background:linear-gradient(92deg,#7ee787,#35e0ff,#7c5cff,#ff4fd8); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .tagline{ color:var(--muted); margin:8px 0 0; font-size:clamp(.95rem,2.6vw,1.08rem); }
+  /* ---------- SensiDose flagship hero ---------- */
+  .dose-hero{
+    width:100%; max-width:1100px; border-radius:22px; overflow:hidden; position:relative;
+    border:1px solid rgba(124,92,255,.55); text-align:center;
+    padding:clamp(30px,6vw,58px) clamp(18px,5vw,54px) clamp(28px,5vw,46px);
+    background:linear-gradient(160deg, rgba(20,12,48,.92), rgba(7,20,26,.94) 55%, rgba(26,6,32,.92));
+    box-shadow:0 24px 70px rgba(0,0,0,.55), inset 0 0 80px rgba(124,92,255,.10);
+    margin:0 0 34px;
+  }
+  .dose-hero .dose-glow{
+    position:absolute; inset:-40%; pointer-events:none; opacity:.5;
+    background:
+      radial-gradient(38% 44% at 22% 30%, rgba(124,92,255,.5), transparent 70%),
+      radial-gradient(34% 40% at 78% 24%, rgba(46,204,113,.42), transparent 70%),
+      radial-gradient(42% 46% at 55% 85%, rgba(255,79,216,.34), transparent 70%);
+    animation:doseShift 14s ease-in-out infinite alternate;
+  }
+  @keyframes doseShift{ from{transform:rotate(0deg) scale(1)} to{transform:rotate(7deg) scale(1.14)} }
+  .dose-hero > *{ position:relative; }
+  .dose-eyebrow{ letter-spacing:.34em; font-size:.72rem; font-weight:800; color:#c9b8ff; text-transform:uppercase; margin:0 0 10px; }
+  .dose-name{
+    margin:0; font-size:clamp(2.9rem,10.5vw,5.4rem); line-height:.98; font-weight:900; letter-spacing:.01em;
+    background:linear-gradient(94deg,#a8ffbe 0%,#35e0ff 30%,#b79dff 58%,#ff8ae8 82%,#ffd94d 100%);
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+    text-shadow:0 0 42px rgba(124,92,255,.25);
+  }
+  .dose-line{ margin:14px auto 4px; max-width:640px; font-size:clamp(1.02rem,3vw,1.28rem); color:#eef3ff; font-weight:600; }
+  .dose-sub{ margin:6px auto 0; max-width:600px; color:var(--muted); font-size:clamp(.9rem,2.4vw,1rem); line-height:1.55; }
+  .dose-rooms{ display:flex; flex-wrap:wrap; gap:7px; justify-content:center; margin:20px auto 4px; max-width:760px; }
+  .dose-rooms span{
+    font-size:.78rem; font-weight:700; letter-spacing:.05em; color:#dfe8ff;
+    border:1px solid rgba(255,255,255,.22); border-radius:999px; padding:5px 11px;
+    background:rgba(255,255,255,.06); backdrop-filter:blur(3px);
+  }
+  .dose-rooms span.mystery{ border-style:dashed; color:#ffd94d; border-color:rgba(255,217,77,.5); }
+  .dose-feats{ display:flex; flex-wrap:wrap; gap:8px 20px; justify-content:center; margin:16px 0 24px; color:#c6d4ea; font-size:.9rem; }
+  .dose-feats b{ color:#fff; }
+  .dose-cta{
+    display:inline-block; text-decoration:none; font-weight:900; letter-spacing:.03em;
+    font-size:clamp(1.05rem,3vw,1.3rem); color:#08130c;
+    background:linear-gradient(92deg,#7ee787,#35e0ff);
+    padding:15px 34px; border-radius:999px;
+    box-shadow:0 10px 34px rgba(53,224,255,.35), 0 4px 14px rgba(126,231,135,.35);
+    transition:transform .15s ease, box-shadow .15s ease;
+  }
+  .dose-cta:hover{ transform:translateY(-2px) scale(1.02); box-shadow:0 16px 44px rgba(53,224,255,.5); }
+  .dose-alt{ display:block; margin-top:13px; color:#b79dff; font-size:.92rem; font-weight:700; text-decoration:none; }
+  .dose-alt:hover{ text-decoration:underline; }
+  /* ---------- games ---------- */
+  .games-head{ width:100%; max-width:1100px; text-align:left; margin:2px 0 16px; }
+  .games-head h2{ margin:0; font-size:clamp(1.35rem,4.4vw,1.9rem); font-weight:900; }
+  .games-head p{ margin:5px 0 0; color:var(--muted); }
+  .grid{
+    display:grid; gap:18px; width:100%; max-width:1100px;
+    grid-template-columns:repeat(auto-fill,minmax(300px,1fr));
+  }
+  @media (max-width:560px){ .grid{ grid-template-columns:1fr; } }
+  .card{
+    display:flex; flex-direction:column; text-decoration:none; color:var(--ink);
+    background:linear-gradient(180deg,var(--card),var(--card2));
+    border:1px solid var(--line); border-radius:16px; overflow:hidden;
+    transition:transform .16s ease, box-shadow .16s ease, border-color .16s ease;
+  }
+  .card:hover, .card:focus-visible{
+    transform:translateY(-4px); border-color:#3f5a8f;
+    box-shadow:0 18px 44px rgba(0,0,0,.5), 0 0 0 1px rgba(53,224,255,.15);
+  }
+  .card-art{ line-height:0; }
+  .card-art svg{ width:100%; height:auto; display:block; }
+  .card h2{ margin:14px 16px 6px; font-size:1.22rem; font-weight:800; }
+  .card p{ margin:0 16px 10px; color:#c6d4ea; font-size:.94rem; line-height:1.5; }
+  .badges{ display:flex; flex-wrap:wrap; gap:6px; margin:2px 16px 12px; }
+  .badge{
+    font-size:.72rem; font-weight:700; letter-spacing:.03em; color:#cfe0ff;
+    background:rgba(124,92,255,.16); border:1px solid rgba(124,92,255,.4);
+    padding:3px 9px; border-radius:999px;
+  }
+  .badge.most-played{ background:rgba(255,140,0,.2); border-color:rgba(255,170,0,.65); color:#ffd9a0; }
+  .card .stats{ margin:0 16px 4px; font-size:.85rem; color:#7ee787; font-weight:700; }
+  .card .stats.none{ color:#5f7089; font-weight:400; }
+  .card .gstats{ margin:0 16px 10px; font-size:.83rem; color:var(--muted); }
+  .top10{ margin:4px 16px 16px; border-top:1px dashed #26334d; padding-top:8px; }
+  .top10 h3{ margin:0 0 5px; font-size:.8rem; letter-spacing:.08em; color:var(--gold); }
+  .top10 ol{ margin:0; padding-left:20px; color:#c6d4ea; font-size:.85rem; line-height:1.5; }
+  .top10 p{ margin:0; color:#5f7089; font-size:.85rem; }
   .closing { width: 100%; max-width: 1100px; margin-top: 48px; border-top: 1px solid #26334d; padding-top: 30px; }
-  .closing .community { margin: 0 0 18px; }
+  .closing .community { margin: 0 0 18px; text-align:center; color:var(--muted); }
   .closing .claim { margin-bottom: 0; }
-  .music-banner { display: block; width: 100%; max-width: 1100px; margin: 0 0 26px; text-align: center; text-decoration: none; color: #e8edf5; background: linear-gradient(120deg, rgba(124,92,255,.20), rgba(46,204,113,.16), rgba(255,79,216,.14)); border: 1px solid #7c5cff; border-radius: 14px; padding: 18px 22px; font-size: 1.05rem; transition: transform .15s ease, box-shadow .15s ease; }
-  .music-banner:hover { transform: translateY(-2px); box-shadow: 0 12px 32px rgba(124,92,255,.30); }
-  .music-banner .mb-sub { display: block; margin-top: 4px; color: #9fb0c7; font-size: .9rem; }
-  .music-banner .mb-go { color: #7ee787; font-weight: 800; white-space: nowrap; }
+  footer{ margin-top:26px; text-align:center; color:var(--muted); font-size:.9rem; line-height:1.6; }
+  footer a{ color:#8fd0ff; }
+  .privacy{ color:#5f7089; font-size:.82rem; }
+  .music-banner { display:none; }
 </style>
 </head>
 <body>
-  <h1>🎮 SensiCode99 Games</h1>
-  <p class="tagline">Free browser games. No downloads. All open source.</p>
-  <a class="music-banner" href="music/">🎧 <strong>SensiDose</strong> — pick your mood. <span class="mb-go">Enter the listening rooms →</span><span class="mb-sub">Twelve living music rooms — reggae, dub, psychedelic journeys — with a dosage slider and listening parties.</span></a>
+  <header class="site-head">
+    <h1>🎮 <span class="grad">SensiCode99</span> Games</h1>
+    <p class="tagline">Free browser games. No downloads. All open source. <strong style="color:#e9eefb">23 games</strong> — and one living music world.</p>
+  </header>
+  <section class="dose-hero" aria-label="SensiDose — the flagship">
+    <div class="dose-glow" aria-hidden="true"></div>
+    <p class="dose-eyebrow">★ The Flagship ★</p>
+    <h2 class="dose-name">SensiDose</h2>
+    <p class="dose-line">Pick your mood. Choose your poison. Step into a room that breathes with the music.</p>
+    <p class="dose-sub">Sixteen living listening rooms built from a lifetime archive — your Discord curation poured into thousands of tracks from YouTube and Spotify. Every visit is sequenced fresh by the Trip Sequencer: same room, never the same trip twice.</p>
+    <div class="dose-rooms" aria-hidden="true">
+      <span>mellow</span><span>energetic</span><span>upbeat</span><span>downbeat</span><span>🌿 chill</span><span>🌿 groovin</span><span>🌿 thug-life</span><span>💊 dance</span><span>💊 floored</span><span>💊 rolling-balls</span><span>🍄 matrix</span><span>🍄 shaman</span><span>🍄 space</span><span>👅 calm</span><span>👅 trippy</span><span>👅 rockstar</span><span class="mystery">✦ one room you have to find</span>
+    </div>
+    <div class="dose-feats">
+      <span>🎚️ <b>Dosage slider</b> — microdose to full send</span>
+      <span>🎉 <b>Listening parties</b> — friends inside the music</span>
+      <span>🛂 <b>Your Stash</b> — it remembers your trips</span>
+    </div>
+    <a class="dose-cta" href="https://sensidose.sensicode99.com">🎧 Enter SensiDose →</a>
+    <a class="dose-alt" href="music/">or step into the lobby first →</a>
+  </section>
+  <div class="games-head">
+    <h2>🎮 The Games — 23 free browser games</h2>
+    <p>Every one free, every one open source, every one playable right here — tap a tile to open its game page.</p>
+  </div>
   <div class="grid">
     <a class="card" href="dyno-theft-auto/">
       <div class="card-art" data-art="dyno-theft-auto"><svg class="card-svg" viewBox="0 0 340 230" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">

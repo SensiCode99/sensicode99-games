@@ -1438,12 +1438,13 @@ const TripSequencer = (function(){
   const BORROW_MAP = (typeof BORROW !== 'undefined' && BORROW) ? BORROW : {};
   function poolFor(trackKey){
     const own = roomTracks(trackKey).map(t=> Object.assign({}, t, { borrowed:false }));
-    const seen = new Set(own.map(t=> t.id));
+    const seen = new Set(own.map(t=> trackKeyOf(t)));
     const pool = own.slice();
     (BORROW_MAP[trackKey]||[]).forEach(src=>{
       roomTracks(src).forEach(t=>{
-        if(seen.has(t.id)) return;
-        seen.add(t.id);
+        const k = trackKeyOf(t);
+        if(seen.has(k)) return;
+        seen.add(k);
         pool.push(Object.assign({}, t, { borrowed:true, from:src }));
       });
     });

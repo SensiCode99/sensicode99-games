@@ -147,6 +147,12 @@
   #stashPanel h4{margin:0 0 6px;}
   #stashPanel .prow{display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-top:10px;}
   .stash-note{color:var(--mut); font-size:.85rem; margin-top:10px;}
+  #journalList{margin-top:8px; display:flex; flex-direction:column; gap:8px;}
+  .jentry{border:1px solid var(--line); border-radius:12px; padding:10px 12px; background:rgba(255,255,255,.02);}
+  .jentry .jhead{font-weight:700;}
+  .jentry .jmeta{color:var(--mut); font-size:.85rem; margin-top:2px; line-height:1.45;}
+  .jentry .jrow{display:flex; flex-wrap:wrap; gap:8px; margin-top:8px;}
+  .jempty{color:var(--mut); font-size:.9rem; margin:6px 0;}
   #passport{display:flex; flex-wrap:wrap; gap:6px; margin-top:8px;}
   .stamp{font-size:.78rem; padding:4px 10px; border-radius:999px; border:1px solid var(--line); color:var(--mut); opacity:.45;}
   .stamp.got{opacity:1; color:var(--txt); border-color:var(--sc); background:var(--sb);}
@@ -286,6 +292,8 @@
         <h4>♥ Your Stash — your personal memory</h4>
         <p id="stashStats"></p>
         <div id="passport"></div>
+        <h4 style="margin-top:14px">🗒 Your Sessions</h4>
+        <div id="journalList"></div>
         <div class="prow">
           <button class="cbtn" id="stashPlay" type="button">▶ Play your stash</button>
           <button class="cbtn" id="forgetBtn" type="button">Forget me</button>
@@ -551,14 +559,25 @@ function loadPlaylistIntoPlayer(){
     return;
   }
   if(ytReady && ytPlayer && ytPlayer.loadPlaylist){
+    /* a session already underway (a restore, an early click) keeps its
+       track — the player finishing loading must not rewind it to 0 */
+    const keepIdx = (state.started && state.idx>=0) ? state.idx : -1;
     ytPlayer.loadPlaylist(ids, 0, 0);
-    state.idx = state.ytIdxs[0]; markNow();
+    if(keepIdx>=0){
+      state.idx = keepIdx;
+      const pos = state.ytIdxs.indexOf(keepIdx);
+      if(pos>0 && ytPlayer.playVideoAt) ytPlayer.playVideoAt(pos);
+    } else {
+      state.idx = state.ytIdxs[0];
+    }
+    markNow();
     if(!state.started) ytPlayer.pauseVideo && ytPlayer.pauseVideo();
   } else if(ytApiFailed){
     /* fallback: plain embed iframe with playlist param */
     const wrap = $('#ytPlayer');
     wrap.innerHTML = '<iframe title="SensiDose player" src="https://www.youtube.com/embed/'+ids[0]+'?playlist='+ids.slice(1).join(',')+'&rel=0&playsinline=1" frameborder="0" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen style="width:100%;height:100%"></iframe>';
-    state.idx = state.ytIdxs[0]; markNow();
+    if(!(state.started && state.idx>=0)) state.idx = state.ytIdxs[0];
+    markNow();
   }
 }
 function currentTrack(){ return state.idx>=0 ? state.order[state.idx] : null; }
@@ -974,11 +993,13 @@ if(reducedMotion){
    THIS device only (keys sensidose.*). No account, no server.
    - resume: your last session (room, track, position, dosage) is
      saved as you listen; coming back offers a one-tap restore.
+   - journal: every listening session is remembered (Session 1,
+     Session 2, …) — latest on top, and every one is resumable.
    - favorites: ♥ on any track; they collect into the "Your Stash" room.
    - passport: a stamp for every room you visit — all 13, gem included.
    - skips + play history (below) feed the Trip Sequencer.
    ===================================================================== */
-const LS_KEYS = { name:'sensidose.name', dose:'sensidose.dose', session:'sensidose.session', stats:'sensidose.stats', favs:'sensidose.favs', skips:'sensidose.skips', history:'sensidose.history' };
+const LS_KEYS = { name:'sensidose.name', dose:'sensidose.dose', session:'sensidose.session', stats:'sensidose.stats', favs:'sensidose.favs', skips:'sensidose.skips', history:'sensidose.history', journal:'sensidose.journal' };
 function lsGet(k, dflt){ try{ const v = localStorage.getItem(k); return v===null ? dflt : JSON.parse(v); }catch(e){ return dflt; } }
 function lsSet(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
 
@@ -987,6 +1008,9 @@ let stashFavs    = lsGet(LS_KEYS.favs,    []);
 let stashSkips   = lsGet(LS_KEYS.skips,   {});
 let stashHistory = lsGet(LS_KEYS.history, {});
 const priorSession = lsGet(LS_KEYS.session, null);
+let stashJournal = lsGet(LS_KEYS.journal, null);
+let journalOpen = null;   /* the journal entry this page is recording into */
+let journalTarget = null; /* journal entry number a resume link asked to re-open */
 
 function saveStats(){ lsSet(LS_KEYS.stats, stashStats); }
 function roomStats(k){ const r = stashStats.rooms[k] || (stashStats.rooms[k] = {visits:0, minutes:0}); return r; }
@@ -1000,7 +1024,7 @@ function isFav(id){ return stashFavs.some(f=> f.id===id); }
 function toggleFav(track, originRoom){
   const key = trackKeyOf(track);
   if(isFav(key)){ stashFavs = stashFavs.filter(f=> f.id!==key); toast('Removed from your stash'); }
-  else { stashFavs.push({ id:key, yt:track.id||null, spotify:track.spotify||null, title:track.title, artist:track.artist, room:originRoom||state.roomKey }); toast('♥ Saved to your stash'); }
+  else { stashFavs.push({ id:key, yt:track.id||null, spotify:track.spotify||null, title:track.title, artist:track.artist, room:originRoom||state.roomKey }); toast('♥ Saved to your stash'); if(journalOpen){ journalOpen.hearts++; journalSave(); } }
   lsSet(LS_KEYS.favs, stashFavs);
 }
 function stashTracks(){
@@ -1022,6 +1046,11 @@ function stashRecordPlay(id){
   if(ids.length > 400){ ids.sort((a,b)=> stashHistory[a]-stashHistory[b]); ids.slice(0, ids.length-400).forEach(k=> delete stashHistory[k]); }
   lsSet(LS_KEYS.history, stashHistory);
   state._listenT0 = Date.now();
+  journalEnsureOpen();
+  if(journalOpen){
+    journalOpen.tracks++;
+    journalTouch();
+  }
 }
 function stashNoteSkip(newIdx){
   const leaving = currentTrack();
@@ -1042,10 +1071,82 @@ setInterval(()=>{
   if(state.playing && state.roomKey){
     const r = roomStats(state.roomKey); r.minutes = (r.minutes||0) + (now-lastTick)/60000; saveStats();
     saveSession();
+    if(journalOpen){ journalOpen.minutes = (journalOpen.minutes||0) + (now-lastTick)/60000; journalTouch(); }
   }
   lastTick = now;
 }, 5000);
 addEventListener('pagehide', saveSession);
+addEventListener('pagehide', ()=> journalTouch());
+
+/* ---- session journal: every session remembered, latest on top ----
+   One entry per listening session: sequential number, room, when it
+   started, dosage, tracks played, hearts given, minutes listened and
+   the furthest arc stage reached — plus the resume payload (track,
+   position, dosage) so any entry can be re-entered where it left
+   off. Capped at the last 50 sessions. Device-only, like everything
+   in the stash. */
+function journalSave(){ if(stashJournal) lsSet(LS_KEYS.journal, stashJournal); }
+const JOURNAL_STAGE_RANK = { 'come-up':0, 'peak':1, 'comedown':2 };
+function journalStageNow(){
+  const t = currentTrack();
+  if(t && t.phase) return t.phase==='up' ? 'come-up' : (t.phase==='down' ? 'comedown' : 'peak');
+  return null;
+}
+function journalTouch(){
+  if(!journalOpen) return;
+  const t = currentTrack();
+  journalOpen.updated = Date.now();
+  journalOpen.dose = state.dose;
+  if(state.idx>=0) journalOpen.idx = state.idx;
+  if(t) journalOpen.trackId = trackKeyOf(t);
+  let pos=0; try{ pos = ytPlayer && ytPlayer.getCurrentTime ? (ytPlayer.getCurrentTime()||0) : 0; }catch(e){}
+  if(pos) journalOpen.pos = Math.floor(pos);
+  const st = journalStageNow();
+  if(st && JOURNAL_STAGE_RANK[st] > (JOURNAL_STAGE_RANK[journalOpen.stage]||0)) journalOpen.stage = st;
+  journalSave();
+}
+function journalEnsureOpen(){
+  if(!state.roomKey) return;
+  if(journalOpen && journalOpen.roomKey !== state.roomKey) journalOpen = null;
+  if(journalOpen) return;
+  if(!stashJournal) stashJournal = { next:1, entries:[] };
+  if(journalTarget){
+    const t = stashJournal.entries.find(e=> e.n===journalTarget && e.roomKey===state.roomKey);
+    journalTarget = null;
+    if(t){
+      journalOpen = t;
+      const i = stashJournal.entries.indexOf(t);
+      if(i>0){ stashJournal.entries.splice(i,1); stashJournal.entries.unshift(t); }
+      t.updated = Date.now();
+      journalSave();
+      return;
+    }
+  }
+  const now = Date.now();
+  journalOpen = { n:stashJournal.next++, roomKey:state.roomKey, trackKey:state.trackKey, moodName:state.moodName, started:now, updated:now, dose:state.dose, tracks:0, hearts:0, minutes:0, stage:'come-up', idx:-1, trackId:null, pos:0 };
+  stashJournal.entries.unshift(journalOpen);
+  while(stashJournal.entries.length > 50) stashJournal.entries.pop();
+  journalSave();
+}
+function journalLatestN(){
+  if(!stashJournal || !stashJournal.entries.length) return null;
+  const e = stashJournal.entries[0];
+  return (window.PAGE && e.roomKey===window.PAGE.room) ? e.n : null;
+}
+/* ---- migration: the old single saved session becomes Session 1 ---- */
+function journalMigrate(){
+  if(stashJournal) return;
+  stashJournal = { next:1, entries:[] };
+  const s = lsGet(LS_KEYS.session, null);
+  if(s && s.roomKey){
+    let stage = 'peak';
+    try{ stage = phaseWord(s.idx||0, s.trackKey||s.roomKey).replace('the ',''); }catch(e){}
+    stashJournal.entries.push({ n:1, roomKey:s.roomKey, trackKey:s.trackKey||s.roomKey, moodName:s.moodName||null, started:s.ts||Date.now(), updated:s.ts||Date.now(), dose:(s.dose===0||s.dose===1||s.dose===2)?s.dose:1, tracks:(s.idx||0)+1, hearts:0, minutes:0, stage:stage, idx:s.idx||0, trackId:s.trackId||null, pos:s.pos||0 });
+    stashJournal.next = 2;
+  }
+  journalSave();
+}
+journalMigrate();
 
 /* ---- dosage preference ---- */
 function applyDose(d){
@@ -1137,15 +1238,27 @@ function doRestore(s){
   if(s.pos > 3) setTimeout(()=>{ try{ ytPlayer && ytPlayer.seekTo && ytPlayer.seekTo(s.pos, true); }catch(e){} }, 900);
 }
 (function(){
-  if(!window.PAGE || !priorSession || !priorSession.trackId) return;
-  if(priorSession.roomKey !== window.PAGE.room) return;
+  if(!window.PAGE) return;
   const params = new URLSearchParams(location.search);
-  if(params.get('resume')==='1'){ setTimeout(()=> doRestore(priorSession), 60); return; }
+  /* journal resume: ?session=N re-opens that session-journal entry */
+  const sn = parseInt(params.get('session')||'', 10);
+  if(sn && stashJournal){
+    const entry = stashJournal.entries.find(e=> e.n===sn);
+    const match = entry && entry.roomKey===window.PAGE.room && (entry.moodName ? entry.moodName===(window.PAGE.mood||null) : (entry.trackKey||entry.roomKey)===(window.PAGE.trackKey||window.PAGE.room));
+    if(match){
+      journalTarget = entry.n;
+      if(entry.trackId) setTimeout(()=> doRestore(entry), 60);
+      return;
+    }
+  }
+  if(!priorSession || !priorSession.trackId) return;
+  if(priorSession.roomKey !== window.PAGE.room) return;
+  if(params.get('resume')==='1'){ journalTarget = journalLatestN(); setTimeout(()=> doRestore(priorSession), 60); return; }
   const label = priorSession.moodName ? ('the '+priorSession.moodName+' mood') : roomLabel(priorSession.roomKey);
   const posTxt = priorSession.pos>=45 ? (Math.round(priorSession.pos/60)+' min in') : (priorSession.pos>3 ? (Math.round(priorSession.pos)+' sec in') : '');
   $('#resumeText').textContent = 'Welcome back — you left '+label+' at '+phaseWord(priorSession.idx||0, priorSession.trackKey||priorSession.roomKey)+(posTxt ? ', '+posTxt : '')+'. Resume?';
   $('#resumeCard').classList.add('on');
-  $('#resumeBtn').addEventListener('click', ()=>{ $('#resumeCard').classList.remove('on'); doRestore(priorSession); });
+  $('#resumeBtn').addEventListener('click', ()=>{ journalTarget = journalLatestN(); $('#resumeCard').classList.remove('on'); doRestore(priorSession); });
   $('#resumeDismiss').addEventListener('click', ()=> $('#resumeCard').classList.remove('on'));
 })();
 
@@ -1159,6 +1272,50 @@ function renderStash(){
     const r = ROOMS[k], fam = famDef(k), has = (stashStats.rooms[k]||{}).visits>0;
     return '<span class="stamp'+(has?' got':'')+'" style="--sb:'+r.pal[1]+'; --sc:'+r.pal[2]+'">'+fam.emoji+' '+r.label+(has?' ✓':'')+'</span>';
   }).join('');
+  renderJournal();
+}
+/* ---- session journal UI: latest on top, every entry resumable ---- */
+function journalWhen(ts){
+  const d = new Date(ts);
+  return d.toLocaleDateString(undefined,{ weekday:'short', month:'short', day:'numeric' }) + ' · ' + d.toLocaleTimeString(undefined,{ hour:'numeric', minute:'2-digit' });
+}
+function journalDetail(e){
+  const bits = [ e.tracks + ' track' + (e.tracks===1 ? '' : 's') ];
+  if(e.hearts) bits.push(e.hearts + ' ♥');
+  bits.push('reached the ' + e.stage);
+  bits.push(Math.round(e.minutes||0) + ' min');
+  bits.push(DOSE_NAMES[e.dose] || 'Standard');
+  return bits.join(' · ');
+}
+function journalMatchesPage(e){
+  if(!window.PAGE) return false;
+  return e.roomKey===window.PAGE.room && (e.moodName ? e.moodName===(window.PAGE.mood||null) : (e.trackKey||e.roomKey)===(window.PAGE.trackKey||window.PAGE.room));
+}
+function renderJournal(){
+  const host = $('#journalList'); if(!host) return;
+  const entries = (stashJournal && stashJournal.entries) || [];
+  if(!entries.length){ host.innerHTML = '<p class="jempty">No sessions yet — your journal starts with your first trip.</p>'; return; }
+  const back = document.querySelector('.backlink');
+  const lobbyBase = back ? back.getAttribute('href') : '';
+  host.innerHTML = '';
+  entries.forEach(e=>{
+    const div = document.createElement('div'); div.className = 'jentry';
+    const label = e.moodName ? ('the '+e.moodName+' mood') : roomLabel(e.roomKey);
+    div.innerHTML = '<div class="jhead">Session '+e.n+' — '+label+'</div><div class="jmeta">'+journalWhen(e.started)+'<br>'+journalDetail(e)+'</div>';
+    const row = document.createElement('div'); row.className = 'jrow';
+    if(journalMatchesPage(e)){
+      const b = document.createElement('button'); b.className = 'cbtn'; b.type = 'button'; b.textContent = '▶ Resume this session';
+      b.addEventListener('click', ()=>{ journalTarget = e.n; $('#stashPanel').classList.remove('on'); doRestore(e); });
+      row.appendChild(b);
+    } else {
+      const a = document.createElement('a'); a.className = 'cbtn';
+      a.href = lobbyBase + (e.moodName ? ('mood/'+e.moodName+'/') : (e.roomKey+'/')) + '?resume=1&session=' + e.n;
+      a.textContent = '▶ Resume this session';
+      row.appendChild(a);
+    }
+    div.appendChild(row);
+    host.appendChild(div);
+  });
 }
 $('#stashBtn').addEventListener('click', ()=>{
   const p = $('#stashPanel');
@@ -1171,13 +1328,16 @@ $('#stashPlay').addEventListener('click', ()=>{
   else location.href = './';
 });
 $('#forgetBtn').addEventListener('click', ()=>{
-  if(!confirm('Forget everything? This wipes your name, favorites, passport, skips and saved session on this device.')) return;
+  if(!confirm('Forget everything? This wipes your name, favorites, passport, skips, saved session and session journal on this device.')) return;
   Object.keys(localStorage).filter(k=> k.indexOf('sensidose.')===0 || k==='sensidose-name').forEach(k=> localStorage.removeItem(k));
   stashStats = { rooms:{}, lastRoom:null }; stashFavs = []; stashSkips = {}; stashHistory = {};
+  stashJournal = null; journalOpen = null; journalTarget = null;
   renderStash();
   const rc = $('#resumeCard'); if(rc) rc.classList.remove('on');
   toast('Forgotten. Fresh slate — the rooms are still here.');
 });
+/* on the stash page itself, the memory panel starts open */
+if(window.PAGE && window.PAGE.room==='stash'){ $('#stashPanel').classList.add('on'); renderStash(); }
 
 /* =====================================================================
    THE TRIP SEQUENCER — how a room's pool becomes tonight's trip.

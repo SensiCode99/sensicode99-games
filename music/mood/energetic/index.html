@@ -349,7 +349,10 @@ const ROOMS = {
   'lsd/calm': { label:'calm', desc:'Slow color tides. Nothing is required of you here.', pal:['#071418','#175263','#6fd3e0','#c9b8ff'], speed:.4, mode:'tides' },
   'lsd/trippy': { label:'trippy', desc:'The walls are breathing and so is the guitar.', pal:['#150722','#5e1e8a','#ff4fd8','#ff9440'], speed:1.0 },
   'lsd/rockstar': { label:'rockstar', desc:'Stadium-sized guitar mythology. Play it loud.', pal:['#180604','#8a2312','#ff5a2a','#ffd23f'], speed:1.05 },
-  'secret/negative-harmony': { label:'negative harmony', desc:'A hidden room. Layered voices, impossible chords, harmony stacked to the ceiling.', pal:['#0a0618','#2a1656','#b388ff','#ffd97a'], speed:.7, mode:'harmony' }
+  'secret/negative-harmony': { label:'negative harmony', desc:'A hidden room. Layered voices, impossible chords, harmony stacked to the ceiling.', pal:['#0a0618','#2a1656','#b388ff','#ffd97a'], speed:.7, mode:'harmony' },
+  'secret/hypnagogia': { label:'hypnagogia', desc:'A hidden room. The shore between waking and sleep — deep tones, slow frequencies, the lights going down one by one.', pal:['#030309','#131a3d','#5f74e0','#a9b8ff'], speed:.28, mode:'tides' },
+  'secret/stillpoint': { label:'stillpoint', desc:'A hidden room. Breath-paced ambient for sitting still on purpose — bowls, binaural drift, weightless calm.', pal:['#06120d','#1d4d3a','#7ee0b8','#ffe9b8'], speed:.32, mode:'kaleido' },
+  'secret/second-wind': { label:'second-wind', desc:'A hidden room. High-tempo fuel for the second half — the pace picks up and so do you.', pal:['#120404','#6e1414','#ff7847','#ffe14d'], speed:1.35, mode:'pulse' }
 };
 function isBlocked(t){
   const bl = (typeof BLOCKLIST !== 'undefined' && Array.isArray(BLOCKLIST)) ? BLOCKLIST : [];
@@ -381,7 +384,7 @@ const SITTER = {
   lsd:     ["you're doing great. reality will wait.","hydrate, rockstar. even legends sip water.","this next one is the one. turn it up a little.","notice one new sound in this track. there it is.","the come-down is just the trip waving goodbye."]
 };
 SITTER.secret = ["you're doing great. every voice matters here.","hydrate. even choirs take water breaks.","this next one is the one. listen for the impossible chord.","one voice is a note. together, it's a chord.","breathe in time with the voices. that's the whole trick."];
-const BREATHE_ROOMS = ['weed/chill','lsd/calm','ecstasy/floored'];
+const BREATHE_ROOMS = ['weed/chill','lsd/calm','ecstasy/floored','secret/hypnagogia','secret/stillpoint'];
 const DOSE_NAMES = ['Microdose','Standard','Full Send'];
 const PARTY_WS = 'wss://sensidose-live.sensimillhai.workers.dev';
 </script>
@@ -472,7 +475,7 @@ function enterSession(key, trackKey, moodName, autoplay){
   document.documentElement.style.setProperty('--acc', r.pal[2]);
   document.documentElement.style.setProperty('--acc2', r.pal[3]);
   document.querySelectorAll('.room').forEach(b=> b.classList.toggle('active', b.dataset.room===key));
-  $('#roomTitle').textContent = moodName ? ('🎧 mood · '+moodName) : (key==='secret/negative-harmony' ? '✦ negative harmony' : (fam.emoji+' '+fam.name+' · '+r.label));
+  $('#roomTitle').textContent = moodName ? ('🎧 mood · '+moodName) : (key.indexOf('secret/')===0 ? '✦ '+r.label : (fam.emoji+' '+fam.name+' · '+r.label));
   $('#roomSub').textContent = moodName ? ('Playing the '+moodName+' mix inside the '+r.label+' room — '+r.desc) : r.desc;
   $('#playerPanel').classList.add('on');
   $('#breathBtn').style.display = BREATHE_ROOMS.includes(key) ? '' : 'none';
@@ -996,7 +999,7 @@ if(reducedMotion){
    - journal: every listening session is remembered (Session 1,
      Session 2, …) — latest on top, and every one is resumable.
    - favorites: ♥ on any track; they collect into the "Your Stash" room.
-   - passport: a stamp for every room you visit — all 13, gem included.
+   - passport: a stamp for every room you visit — all 16, hidden rooms included.
    - skips + play history (below) feed the Trip Sequencer.
    ===================================================================== */
 const LS_KEYS = { name:'sensidose.name', dose:'sensidose.dose', session:'sensidose.session', stats:'sensidose.stats', favs:'sensidose.favs', skips:'sensidose.skips', history:'sensidose.history', journal:'sensidose.journal' };

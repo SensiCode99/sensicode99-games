@@ -565,6 +565,19 @@ function loadPlaylistIntoPlayer(){
     /* a session already underway (a restore, an early click) keeps its
        track — the player finishing loading must not rewind it to 0 */
     const keepIdx = (state.started && state.idx>=0) ? state.idx : -1;
+    if(keepIdx<0 && ytPlayer.cuePlaylist){
+      /* THE GATE: before the listener presses Start, the playlist is
+         only CUED — queued and silent behind the Start overlay.
+         loadPlaylist() begins playback on its own wherever the
+         browser's autoplay policy allows it (returning visitors carry
+         media engagement), and a same-tick pauseVideo() races the
+         async load and loses — music before the gesture, with the
+         overlay still up. cuePlaylist() can never make a sound. */
+      ytPlayer.cuePlaylist(ids, 0, 0);
+      state.idx = state.ytIdxs[0];
+      markNow();
+      return;
+    }
     ytPlayer.loadPlaylist(ids, 0, 0);
     if(keepIdx>=0){
       state.idx = keepIdx;
@@ -584,6 +597,27 @@ function loadPlaylistIntoPlayer(){
   }
 }
 function currentTrack(){ return state.idx>=0 ? state.order[state.idx] : null; }
+/* Is sound already coming out of the player even though no Start
+   gesture ever landed? (The pre-gate race: an autoplaying load that
+   outran its pause.) If so, Start's job is to ADOPT that playback —
+   sync the UI to it — never to restart the track. */
+function playbackUnderway(){
+  if(state.playing) return true;
+  if(ytReady && ytPlayer && ytPlayer.getPlayerState){
+    try{ const ps = ytPlayer.getPlayerState(); return ps===1 || ps===3; }catch(e){}
+  }
+  return false;
+}
+function adoptStartedPlayback(){
+  state.started = true;
+  state.playing = true;
+  $('#bigPlay').classList.add('hide');
+  $('#playBtn').textContent = '⏸ Pause';
+  markNow();
+  const t = currentTrack();
+  if(t && window.stashRecordPlay) stashRecordPlay(trackKeyOf(t));
+  hostBroadcast('play');
+}
 function playCurrent(i){
   if(!state.order.length) return;
   i = Math.max(0, Math.min(i, state.order.length-1));
@@ -662,10 +696,18 @@ setInterval(()=>{
 }, 500);
 
 /* transport */
-$('#bigPlay').addEventListener('click', ()=> playCurrent(state.idx<0?0:state.idx));
+$('#bigPlay').addEventListener('click', ()=>{
+  /* playback somehow already underway (autoplay beat the gate):
+     Start just opens the gate and adopts it — NEVER a restart */
+  if(!state.started && playbackUnderway()){ adoptStartedPlayback(); return; }
+  playCurrent(state.idx<0?0:state.idx);
+});
 $('#playBtn').addEventListener('click', ()=>{
   if(state.party.mode==='guest'){ toast('The host is driving — sit back 🎧'); return; }
-  if(!state.started){ playCurrent(0); return; }
+  if(!state.started){
+    if(playbackUnderway()) adoptStartedPlayback();
+    else { playCurrent(0); return; }
+  }
   if(ytReady && ytPlayer){ state.playing ? ytPlayer.pauseVideo() : ytPlayer.playVideo(); }
 });
 $('#prevBtn').addEventListener('click', ()=>{ if(state.party.mode!=='guest') playCurrent(state.idx-1); });

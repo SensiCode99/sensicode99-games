@@ -1,0 +1,972 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>SensiDose — pick your mood · SensiCode99 Games</title>
+<meta name="description" content="SensiDose: pick your mood, choose your room. Twelve living music rooms curated by Rich — reggae, dub, downtempo, psychedelic journeys — with listening parties.">
+<link rel="canonical" href="https://games.sensicode99.com/music/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="SensiDose — pick your mood">
+<meta property="og:description" content="Twelve living music rooms. One dosage slider. Listening parties with your people walking around inside the trip.">
+<meta property="og:url" content="https://games.sensicode99.com/music/">
+<style>
+  :root{
+    color-scheme: dark;
+    --acc:#7ee787; --acc2:#ffd97a; --panel:rgba(15,22,36,.86); --line:#26334d;
+    --txt:#e8edf5; --mut:#9fb0c7;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{margin:0; padding:0;}
+  body{
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    background:#05080f; color:var(--txt); min-height:100vh; overflow-x:hidden;
+  }
+  #bg{position:fixed; inset:0; width:100%; height:100%; z-index:0; display:block;}
+  #npc{position:fixed; inset:0; width:100%; height:100%; z-index:3; pointer-events:none; display:block;}
+  .vignette{position:fixed; inset:0; z-index:40; pointer-events:none;
+    background:radial-gradient(ellipse at center, transparent 52%, rgba(0,0,0,.55) 100%);}
+  .grain{position:fixed; inset:-60px; z-index:41; pointer-events:none; opacity:.055;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)'/%3E%3C/svg%3E");
+    animation:grain 1.1s steps(4) infinite;}
+  @keyframes grain{0%{transform:translate(0,0)}25%{transform:translate(-18px,12px)}50%{transform:translate(14px,-16px)}75%{transform:translate(-10px,-8px)}100%{transform:translate(0,0)}}
+  #app{position:relative; z-index:10; max-width:980px; margin:0 auto; padding:22px 16px 110px;}
+  .backlink{color:var(--mut); text-decoration:none; font-size:.92rem;}
+  .backlink:hover{color:var(--txt);}
+  header.hero{text-align:center; padding:26px 6px 6px;}
+  header.hero h1{
+    margin:0; font-size:clamp(2.6rem,9vw,4.4rem); letter-spacing:.14em; font-weight:900;
+    background:linear-gradient(92deg,var(--acc),var(--acc2),var(--acc));
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+    filter:drop-shadow(0 4px 22px rgba(0,0,0,.6));
+  }
+  header.hero .tag{margin:6px 0 2px; font-size:clamp(1.05rem,3.6vw,1.35rem); color:var(--txt); letter-spacing:.06em;}
+  header.hero .credit{margin:4px 0 0; color:var(--mut); font-size:.92rem;}
+  h2.pick{margin:30px 0 12px; font-size:.95rem; letter-spacing:.28em; color:var(--mut); text-align:center; font-weight:700;}
+  .moods{display:grid; grid-template-columns:repeat(4,1fr); gap:10px;}
+  @media (max-width:640px){ .moods{grid-template-columns:repeat(2,1fr);} }
+  .mood{
+    appearance:none; border:1px solid var(--line); background:var(--panel); color:var(--txt);
+    border-radius:14px; padding:16px 8px; font-size:1.02rem; font-weight:700; cursor:pointer;
+    backdrop-filter:blur(6px); transition:transform .15s ease, border-color .15s ease, box-shadow .15s ease;
+  }
+  .mood small{display:block; font-weight:400; color:var(--mut); font-size:.78rem; margin-top:4px; letter-spacing:.02em;}
+  .mood:hover,.mood:active{transform:translateY(-2px); border-color:var(--acc); box-shadow:0 8px 26px rgba(0,0,0,.45);}
+  .fam{margin-top:26px; background:var(--panel); border:1px solid var(--line); border-radius:18px; padding:18px 16px 16px; backdrop-filter:blur(8px);}
+  .fam h3{margin:0 0 4px; font-size:1.25rem; letter-spacing:.04em;}
+  .fam .famtag{margin:0 0 14px; color:var(--mut); font-size:.9rem;}
+  .rooms{display:grid; grid-template-columns:repeat(3,1fr); gap:10px;}
+  @media (max-width:640px){ .rooms{grid-template-columns:1fr;} }
+  .room{
+    appearance:none; text-align:left; border:1px solid var(--line); border-radius:14px; cursor:pointer;
+    background:linear-gradient(160deg, rgba(255,255,255,.05), rgba(0,0,0,.25));
+    color:var(--txt); padding:14px 14px 12px; transition:transform .15s ease, border-color .15s ease, box-shadow .15s ease;
+  }
+  .room:hover,.room:active{transform:translateY(-2px); border-color:var(--rAcc,#7c5cff); box-shadow:0 10px 28px rgba(0,0,0,.5);}
+  .room.active{border-color:var(--rAcc,#7c5cff); box-shadow:0 0 0 2px var(--rAcc,#7c5cff) inset, 0 10px 28px rgba(0,0,0,.5);}
+  .room .rname{font-size:1.12rem; font-weight:800; letter-spacing:.03em;}
+  .room .rdesc{display:block; color:var(--mut); font-size:.85rem; margin-top:3px; line-height:1.35;}
+  .room .rcount{display:inline-block; margin-top:8px; font-size:.72rem; letter-spacing:.08em; color:var(--rAcc,#c9b8ff);
+    border:1px solid var(--line); padding:2px 8px; border-radius:999px;}
+  /* ---------- player ---------- */
+  #playerPanel{margin-top:28px; background:var(--panel); border:1px solid var(--line); border-radius:20px; padding:18px 16px 16px; backdrop-filter:blur(10px); display:none;}
+  #playerPanel.on{display:block;}
+  #roomTitle{margin:0; font-size:1.5rem; letter-spacing:.03em;}
+  #roomSub{margin:2px 0 14px; color:var(--mut); font-size:.92rem;}
+  #ytWrap{position:relative; width:100%; aspect-ratio:16/9; background:#000; border-radius:14px; overflow:hidden; border:1px solid var(--line);}
+  #ytWrap iframe,#ytPlayer{position:absolute; inset:0; width:100%; height:100%;}
+  #bigPlay{
+    position:absolute; inset:0; z-index:5; display:flex; flex-direction:column; gap:8px; align-items:center; justify-content:center;
+    background:radial-gradient(ellipse at center, rgba(0,0,0,.25), rgba(0,0,0,.78));
+    border:0; color:#fff; cursor:pointer; font:inherit;
+  }
+  #bigPlay .disc{font-size:3.4rem; line-height:1; filter:drop-shadow(0 6px 18px rgba(0,0,0,.7));}
+  #bigPlay .bp-t{font-size:1.25rem; font-weight:800; letter-spacing:.05em;}
+  #bigPlay .bp-s{color:var(--mut); font-size:.9rem;}
+  #bigPlay.hide{display:none;}
+  #nowPlaying{margin:14px 2px 4px; font-size:1.02rem;}
+  #nowPlaying b{color:var(--acc);}
+  #phaseLine{color:var(--mut); font-size:.85rem; margin:0 2px 10px;}
+  #timeline{position:relative; height:14px; border-radius:999px; overflow:hidden; display:flex; background:#0d1420; border:1px solid var(--line);}
+  #timeline .seg{height:100%; position:relative; border-right:1px solid rgba(0,0,0,.5);}
+  #timeline .seg:last-child{border-right:0;}
+  #timeline .seg .fill{position:absolute; inset:0; width:0%; background:rgba(255,255,255,.85);}
+  #timeline .seg.up{background:#2c5f46;} #timeline .seg.peak{background:#8a5a18;} #timeline .seg.down{background:#2c4470;}
+  .tlabels{display:flex; justify-content:space-between; color:var(--mut); font-size:.7rem; letter-spacing:.18em; margin-top:5px;}
+  .transport{display:flex; gap:10px; align-items:center; margin:14px 0 4px;}
+  .tbtn{
+    appearance:none; border:1px solid var(--line); background:#0d1420; color:var(--txt); cursor:pointer;
+    border-radius:999px; padding:12px 20px; font:inherit; font-weight:700; font-size:1rem; min-height:52px;
+  }
+  .tbtn:active{transform:scale(.97);}
+  #playBtn{flex:1; background:var(--acc); color:#08130b; border-color:transparent; font-size:1.08rem;}
+  #playBtn:disabled{opacity:.5;}
+  #trackList{list-style:none; margin:12px 0 0; padding:0;}
+  #trackList li{
+    display:flex; gap:10px; align-items:baseline; padding:11px 10px; border-radius:10px; cursor:pointer;
+    border:1px solid transparent;
+  }
+  #trackList li:hover{background:rgba(255,255,255,.04);}
+  #trackList li.now{background:rgba(255,255,255,.06); border-color:var(--line);}
+  #trackList .no{color:var(--mut); font-size:.82rem; width:1.4em; text-align:right; flex:none;}
+  #trackList .tt{font-weight:600;}
+  #trackList .ta{color:var(--mut); font-size:.9rem;}
+  #trackList .ph{margin-left:auto; flex:none; font-size:.68rem; letter-spacing:.12em; padding:2px 8px; border-radius:999px; border:1px solid var(--line); color:var(--mut);}
+  #trackList .ph.peak{color:#ffd97a;} #trackList .ph.down{color:#9fd0ff;}
+  #trackList li.locked{opacity:.55; cursor:default;}
+  /* ---------- controls ---------- */
+  .controls{margin-top:18px; border-top:1px solid var(--line); padding-top:16px; display:grid; gap:14px;}
+  .dose label{display:flex; justify-content:space-between; font-size:.85rem; letter-spacing:.14em; color:var(--mut); font-weight:700;}
+  .dose label output{color:var(--acc); letter-spacing:.05em;}
+  .dose input[type=range]{width:100%; margin:10px 0 2px; accent-color:var(--acc); height:34px;}
+  .dose .dose-scale{display:flex; justify-content:space-between; color:var(--mut); font-size:.75rem;}
+  .btnrow{display:flex; flex-wrap:wrap; gap:10px;}
+  .cbtn{
+    appearance:none; border:1px solid var(--line); background:#0d1420; color:var(--txt); cursor:pointer;
+    border-radius:12px; padding:12px 14px; font:inherit; font-weight:600; font-size:.95rem; min-height:50px; flex:1 1 150px;
+  }
+  .cbtn:active{transform:scale(.98);}
+  .cbtn[aria-pressed="true"]{border-color:var(--acc); color:var(--acc);}
+  .cbtn:disabled{opacity:.45; cursor:default;}
+  .switchrow{display:flex; align-items:center; gap:10px; color:var(--mut); font-size:.92rem;}
+  .switchrow input{width:20px; height:20px; accent-color:var(--acc);}
+  /* ---------- party ---------- */
+  #partyBar{display:none; margin-top:14px; border:1px dashed var(--acc); border-radius:14px; padding:12px 14px; background:rgba(0,0,0,.3);}
+  #partyBar.on{display:block;}
+  #partyBar .prow{display:flex; flex-wrap:wrap; gap:8px; align-items:center;}
+  #partyLink{flex:1 1 220px; background:#0d1420; border:1px solid var(--line); color:var(--txt); border-radius:8px; padding:9px 10px; font-size:.85rem; min-width:0;}
+  #partyStatus{margin-top:8px; color:var(--mut); font-size:.88rem;}
+  #partyStatus b{color:var(--acc);}
+  #joinBar{display:none; margin-top:14px; border:1px solid var(--acc2); border-radius:14px; padding:14px; background:rgba(0,0,0,.35);}
+  #joinBar.on{display:block;}
+  #joinBar h4{margin:0 0 6px; font-size:1.05rem;}
+  #joinBar p{margin:0 0 10px; color:var(--mut); font-size:.9rem;}
+  #joinBar .prow{display:flex; flex-wrap:wrap; gap:8px;}
+  #nameInput{flex:1 1 180px; background:#0d1420; border:1px solid var(--line); color:var(--txt); border-radius:8px; padding:11px 12px; font:inherit;}
+  /* ---------- sitter / toasts / breathe ---------- */
+  #sitter{
+    position:fixed; left:50%; bottom:18px; transform:translateX(-50%) translateY(20px); z-index:30;
+    background:rgba(10,16,28,.92); border:1px solid var(--line); color:var(--txt);
+    padding:10px 18px; border-radius:999px; font-size:.95rem; opacity:0; pointer-events:none;
+    transition:opacity .6s ease, transform .6s ease; max-width:92vw; text-align:center;
+  }
+  #sitter.show{opacity:1; transform:translateX(-50%) translateY(0);}
+  #sitter .who{color:var(--acc); font-weight:700; margin-right:6px;}
+  #toasts{position:fixed; top:14px; right:14px; z-index:50; display:flex; flex-direction:column; gap:8px; max-width:min(320px,86vw);}
+  .toast{background:rgba(10,16,28,.94); border:1px solid var(--line); border-left:3px solid var(--acc);
+    color:var(--txt); padding:10px 14px; border-radius:10px; font-size:.92rem; box-shadow:0 10px 30px rgba(0,0,0,.5);
+    animation:toastin .3s ease;}
+  @keyframes toastin{from{opacity:0; transform:translateX(16px);} to{opacity:1; transform:none;}}
+  #breathe{position:fixed; inset:0; z-index:60; display:none; align-items:center; justify-content:center; flex-direction:column;
+    background:rgba(3,6,12,.82); backdrop-filter:blur(4px);}
+  #breathe.on{display:flex;}
+  #breathCircle{
+    width:170px; height:170px; border-radius:50%;
+    background:radial-gradient(circle at 38% 35%, var(--acc2), var(--acc) 70%);
+    box-shadow:0 0 90px var(--acc); transition:transform 4s linear;
+  }
+  #breathText{margin-top:30px; font-size:1.3rem; letter-spacing:.12em; color:var(--txt);}
+  #breathClose{margin-top:22px;}
+  footer.site{margin-top:36px; text-align:center; color:var(--mut); font-size:.88rem; line-height:1.6;}
+  footer.site a{color:var(--acc);}
+  @media (prefers-reduced-motion: reduce){ .grain{animation:none;} }
+</style>
+</head>
+<body>
+<canvas id="bg"></canvas>
+<canvas id="npc"></canvas>
+<div class="vignette"></div>
+<div class="grain"></div>
+
+<div id="app">
+  <a class="backlink" href="../">← all games</a>
+  <header class="hero">
+    <h1>SENSIDOSE</h1>
+    <p class="tag">pick your mood.</p>
+    <p class="credit">Twelve living rooms of music, curated by Rich — built from his own collection. Press a room, set your dose, sink in.</p>
+  </header>
+
+  <h2 class="pick">WHAT'S YOUR MOOD?</h2>
+  <div class="moods" id="moods"></div>
+
+  <div id="families"></div>
+
+  <section id="playerPanel" aria-live="polite">
+    <h3 id="roomTitle">—</h3>
+    <p id="roomSub">—</p>
+    <div id="ytWrap">
+      <div id="ytPlayer"></div>
+      <button id="bigPlay" type="button">
+        <span class="disc">▶</span>
+        <span class="bp-t">Start the session</span>
+        <span class="bp-s">the room comes alive · sound on</span>
+      </button>
+    </div>
+    <p id="nowPlaying">Pick a track or press play.</p>
+    <p id="phaseLine"></p>
+    <div id="timeline" role="img" aria-label="Trip timeline: come-up, peak, comedown"></div>
+    <div class="tlabels"><span>COME-UP</span><span>PEAK</span><span>COMEDOWN</span></div>
+    <div class="transport">
+      <button class="tbtn" id="prevBtn" type="button" aria-label="Previous track">⏮</button>
+      <button class="tbtn" id="playBtn" type="button">▶ Play</button>
+      <button class="tbtn" id="nextBtn" type="button" aria-label="Next track">⏭</button>
+    </div>
+    <ol id="trackList"></ol>
+
+    <div class="controls">
+      <div class="dose">
+        <label for="doseRange">DOSAGE <output id="doseOut">Standard</output></label>
+        <input type="range" id="doseRange" min="0" max="2" step="1" value="1" aria-label="Dosage: microdose, standard, or full send">
+        <div class="dose-scale"><span>🌱 Microdose</span><span>Standard</span><span>Full Send 🚀</span></div>
+      </div>
+      <div class="btnrow">
+        <button class="cbtn" id="fsBtn" type="button">⛶ Go full screen — commit to the trip</button>
+        <button class="cbtn" id="breathBtn" type="button" style="display:none">🫧 Breathe with me</button>
+        <button class="cbtn" id="partyBtn" type="button">🎉 Start a Listening Party</button>
+      </div>
+      <div class="switchrow">
+        <input type="checkbox" id="sitterToggle" checked>
+        <label for="sitterToggle">Trip sitter — gentle check-ins while you listen</label>
+      </div>
+      <div id="joinBar">
+        <h4>🎧 You've been invited to a listening party</h4>
+        <p>The host drives the music — you just ride. Pick a name, your little character walks in, and playback stays in sync for everyone.</p>
+        <div class="prow">
+          <input id="nameInput" type="text" maxlength="20" autocomplete="off" placeholder="Your vibe name">
+          <button class="cbtn" id="joinBtn" type="button" style="flex:0 1 auto">Join the party</button>
+        </div>
+      </div>
+      <div id="partyBar">
+        <div class="prow">
+          <input id="partyLink" type="text" readonly value="">
+          <button class="cbtn" id="copyBtn" type="button" style="flex:0 1 auto">Copy invite</button>
+          <button class="cbtn" id="leaveBtn" type="button" style="flex:0 1 auto">Leave</button>
+        </div>
+        <p id="partyStatus"></p>
+      </div>
+    </div>
+  </section>
+
+  <footer class="site">
+    SensiDose plays through YouTube embeds — all music belongs to its artists and labels.<br>
+    A <a href="../">SensiCode99</a> listening room · more games at <a href="../">games.sensicode99.com</a>
+  </footer>
+</div>
+
+<div id="sitter"><span class="who">trip sitter</span><span id="sitterText"></span></div>
+<div id="toasts" aria-live="polite"></div>
+
+<div id="breathe" role="dialog" aria-label="Breathing exercise">
+  <div id="breathCircle"></div>
+  <div id="breathText">breathe in…</div>
+  <button class="cbtn" id="breathClose" type="button" style="flex:none">I'm good — back to the music</button>
+</div>
+
+<script src="https://www.youtube.com/iframe_api"></script>
+<script src="library.js"></script>
+<script>
+/* ================= DATA =================
+   Every video ID in library.js was verified by fetching its YouTube watch page
+   and confirming the page title matches the track. */
+const FAMILIES = {
+  weed:    { name:'Weed',    emoji:'🌿', mode:'smoke',   tag:'Slow down. Dub, reggae and downtempo for sinking into the couch.' },
+  ecstasy: { name:'Ecstasy', emoji:'💊', mode:'pulse',   tag:'Heart up, lights low. Dance classics, trip-hop comedowns and rolling trance.' },
+  shrooms: { name:'Shrooms', emoji:'🍄', mode:'kaleido', tag:'Organic and ancient. Psychedelic electronics, ritual folk and deep space ambient.' },
+  lsd:     { name:'LSD',     emoji:'👅', mode:'warp',    tag:'The classics, melted. Psychedelic rock, liquid calm and full rockstar mythology.' }
+};
+/* Room metadata only. TRACKS LIVE IN library.js — never hardcode songs here.
+   Phase (come-up / peak / comedown) and energy are derived from a track's
+   POSITION in its room list in library.js: gentle first, biggest in the
+   middle, soft landing at the end — exactly how the file tells you to order it. */
+const ROOMS = {
+  'weed/chill': { label:'chill', desc:'Couch-locked downtempo. Nowhere to be.', pal:['#08170f','#1d5c38','#7ee787','#ffd97a'], speed:.55 },
+  'weed/groovin': { label:'groovin', desc:'Reggae with its hips moving. Sunshine music.', pal:['#0a1c0c','#2e7d32','#aeea00','#ffb300'], speed:.8 },
+  'weed/thug-life': { label:'thug-life', desc:'Smoke-heavy hip-hop and dancehall pressure.', pal:['#0d0a1a','#4a2c7a','#b388ff','#ffd54f'], speed:.9 },
+  'ecstasy/dance': { label:'dance', desc:'Hands up. The floor is yours.', pal:['#170a24','#7b1e6e','#ff4fd8','#37e0ff'], speed:1.25 },
+  'ecstasy/floored': { label:'floored', desc:'Flat on your back, ceiling optional. Trip-hop and velvet.', pal:['#0a0a20','#2c2a6e','#8f7ff5','#5fd4d0'], speed:.5 },
+  'ecstasy/rolling-balls': { label:'rolling-balls', desc:'Peak-time trance euphoria. No brakes on this one.', pal:['#1c0716','#a1126e','#ff7847','#ffe14d'], speed:1.5 },
+  'shrooms/matrix': { label:'matrix', desc:'Digital rain and Goa circuitry. See the code.', pal:['#03130b','#0d5c34','#2eff8f','#baffd9'], speed:1.1 },
+  'shrooms/shaman': { label:'shaman', desc:'Drums, bone flutes and old gods. Ritual music.', pal:['#170d05','#6e3b12','#ff9440','#ffd9a0'], speed:.6 },
+  'shrooms/space': { label:'space', desc:'Weightless. Ambient transmissions from the far side.', pal:['#040818','#1c2f6e','#6f9dff','#e8f2ff'], speed:.45, warp:'slow' },
+  'lsd/calm': { label:'calm', desc:'Slow color tides. Nothing is required of you here.', pal:['#071418','#175263','#6fd3e0','#c9b8ff'], speed:.4, mode:'tides' },
+  'lsd/trippy': { label:'trippy', desc:'The walls are breathing and so is the guitar.', pal:['#150722','#5e1e8a','#ff4fd8','#ff9440'], speed:1.0 },
+  'lsd/rockstar': { label:'rockstar', desc:'Stadium-sized guitar mythology. Play it loud.', pal:['#180604','#8a2312','#ff5a2a','#ffd23f'], speed:1.05 }
+};
+function isBlocked(t){
+  const bl = (typeof BLOCKLIST !== 'undefined' && Array.isArray(BLOCKLIST)) ? BLOCKLIST : [];
+  return bl.some(b=>{ const x = String(b).trim().toLowerCase(); return x && (x === String(t.youtubeId).toLowerCase() || x === String(t.title).toLowerCase()); });
+}
+function roomTracks(key){
+  const all = (typeof LIBRARY !== 'undefined' && Array.isArray(LIBRARY)) ? LIBRARY.filter(t=> t && t.room===key && !isBlocked(t)) : [];
+  const n = all.length;
+  return all.map((t,i)=>{
+    const frac = n<=1 ? .5 : i/(n-1);
+    const phase = frac < .34 ? 'up' : (frac > .72 ? 'down' : 'peak');
+    const energy = Math.max(1, Math.min(3, Math.round(1 + 2*(1 - Math.abs(frac-.5)*2))));
+    return { title:t.title, artist:t.artist, id:t.youtubeId, energy:energy, phase:phase, orig:i };
+  });
+}
+const MOODS = [
+  { name:'mellow',    room:'weed/chill',      note:'→ chill' },
+  { name:'energetic', room:'ecstasy/dance',   note:'→ dance' },
+  { name:'upbeat',    room:'weed/groovin',    note:'→ groovin' },
+  { name:'downbeat',  room:'ecstasy/floored', note:'→ floored' }
+];
+const SITTER = {
+  weed:    ["you're doing great. the couch believes in you.","hydrate, legend. water is a feature, not a bug.","this next one is the one. trust.","shoulders down. jaw unclenched. there you go.","snack check: future you says thanks."],
+  ecstasy: ["you're doing great. the floor loves you.","hydrate! then back to dancing.","this next one is THE one. it always is.","breathe with the kick drum. in, out, easy.","your smile is doing cardio. keep going."],
+  shrooms: ["you're doing great. the forest is friendly.","hydrate. even shamans drink water.","this next one is the one the trees picked.","look at the patterns. now look away. both are good.","you are exactly where the trip meant you to be."],
+  lsd:     ["you're doing great. reality will wait.","hydrate, rockstar. even legends sip water.","this next one is the one. turn it up a little.","notice one new sound in this track. there it is.","the come-down is just the trip waving goodbye."]
+};
+const BREATHE_ROOMS = ['weed/chill','lsd/calm','ecstasy/floored'];
+const DOSE_NAMES = ['Microdose','Standard','Full Send'];
+const PARTY_WS = 'wss://sensidose-live.sensimillhai.workers.dev';
+</script>
+<script>
+/* ================= STATE ================= */
+const $ = s => document.querySelector(s);
+const state = {
+  roomKey:null, dose:1, order:[], idx:-1, started:false,
+  playing:false, sitterTimer:null, sitterIdx:0,
+  party:{ mode:null, code:null, ws:null, myId:null, hostId:null, peers:new Map(), name:null, heartbeat:null, lastSent:0, ended:false }
+};
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function roomFamily(key){ return key.split('/')[0]; }
+function roomDef(key){ return ROOMS[key]; }
+function famDef(key){ return FAMILIES[roomFamily(key)]; }
+
+/* dosage: 0 microdose = calmest first · 1 standard = authored journey · 2 full send = wildest first */
+function orderFor(key, dose){
+  const tracks = roomTracks(key);
+  if(dose===0) tracks.sort((a,b)=> a.energy-b.energy || a.orig-b.orig);
+  if(dose===2) tracks.sort((a,b)=> b.energy-a.energy || a.orig-b.orig);
+  return tracks;
+}
+
+/* ================= PICKERS ================= */
+function buildPickers(){
+  const m = $('#moods');
+  MOODS.forEach(md=>{
+    const b=document.createElement('button');
+    b.className='mood'; b.type='button';
+    b.innerHTML = md.name + '<small>'+md.note+'</small>';
+    b.addEventListener('click', ()=> selectRoom(md.room, true));
+    m.appendChild(b);
+  });
+  const host = $('#families');
+  Object.keys(FAMILIES).forEach(fk=>{
+    const fam = FAMILIES[fk];
+    const sec=document.createElement('section'); sec.className='fam';
+    let roomsHtml='';
+    Object.keys(ROOMS).filter(k=>roomFamily(k)===fk).forEach(k=>{
+      const r=ROOMS[k];
+      roomsHtml += '<button type="button" class="room" data-room="'+k+'" style="--rAcc:'+r.pal[2]+'">'+
+        '<span class="rname">'+fam.emoji+' '+r.label+'</span>'+
+        '<span class="rdesc">'+r.desc+'</span>'+
+        '<span class="rcount">'+r.tracks.length+' TRACKS</span></button>';
+    });
+    sec.innerHTML = '<h3>'+fam.emoji+' '+fam.name+'</h3><p class="famtag">'+fam.tag+'</p><div class="rooms">'+roomsHtml+'</div>';
+    host.appendChild(sec);
+  });
+  host.querySelectorAll('.room').forEach(b=> b.addEventListener('click', ()=> selectRoom(b.dataset.room, true)));
+}
+
+/* ================= ROOM / HASH ================= */
+function parseHash(){
+  const h = location.hash.replace(/^#\/?/, '');
+  const [path, qs] = h.split('?');
+  const params = new URLSearchParams(qs||'');
+  return { path, party: params.get('party') };
+}
+function setHash(roomKey, partyCode){
+  let h = '#/' + roomKey;
+  if(partyCode) h += '?party=' + partyCode;
+  history.replaceState(null,'',h);
+}
+function selectRoom(key, autoplay){
+  if(!ROOMS[key]) return;
+  state.roomKey = key;
+  state.order = orderFor(key, state.dose);
+  state.idx = -1;
+  const r = roomDef(key), fam = famDef(key);
+  document.documentElement.style.setProperty('--acc', r.pal[2]);
+  document.documentElement.style.setProperty('--acc2', r.pal[3]);
+  document.querySelectorAll('.room').forEach(b=> b.classList.toggle('active', b.dataset.room===key));
+  $('#roomTitle').textContent = fam.emoji+' '+fam.name+' · '+r.label;
+  $('#roomSub').textContent = r.desc;
+  $('#playerPanel').classList.add('on');
+  $('#breathBtn').style.display = BREATHE_ROOMS.includes(key) ? '' : 'none';
+  setPaletteTarget(r.pal, r.speed, r.mode || fam.mode, r.warp);
+  renderTrackList(); renderTimeline();
+  $('#nowPlaying').textContent = 'Press play — the journey is queued.';
+  $('#phaseLine').textContent = 'Come-up → peak → comedown · dosage: '+DOSE_NAMES[state.dose];
+  if(state.party.mode!=='guest') setHash(key, state.party.mode==='host' ? state.party.code : null);
+  loadPlaylistIntoPlayer();
+  if(autoplay && state.started) playCurrent(0);
+  $('#playerPanel').scrollIntoView({behavior: reducedMotion?'auto':'smooth', block:'start'});
+  restartSitter();
+}
+
+/* ================= YOUTUBE PLAYER ================= */
+let ytPlayer=null, ytReady=false, ytApiFailed=false;
+window.onYouTubeIframeAPIReady = function(){
+  ytPlayer = new YT.Player('ytPlayer', {
+    playerVars:{ rel:0, playsinline:1, modestbranding:1 },
+    events:{
+      onReady: ()=>{ ytReady=true; if(state.roomKey) loadPlaylistIntoPlayer(); },
+      onStateChange: onYtState
+    }
+  });
+};
+setTimeout(()=>{ if(!ytReady && !ytApiFailed){ ytApiFailed=true; if(state.roomKey) loadPlaylistIntoPlayer(); } }, 6000);
+
+function loadPlaylistIntoPlayer(){
+  if(!state.roomKey || !state.order.length) return;
+  const ids = state.order.map(t=>t.id);
+  if(ytReady && ytPlayer && ytPlayer.loadPlaylist){
+    ytPlayer.loadPlaylist(ids, 0, 0);
+    state.idx = 0; markNow();
+    if(!state.started) ytPlayer.pauseVideo && ytPlayer.pauseVideo();
+  } else if(ytApiFailed){
+    /* fallback: plain embed iframe with playlist param */
+    const wrap = $('#ytPlayer');
+    wrap.innerHTML = '<iframe title="SensiDose player" src="https://www.youtube.com/embed/'+ids[0]+'?playlist='+ids.slice(1).join(',')+'&rel=0&playsinline=1" frameborder="0" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen style="width:100%;height:100%"></iframe>';
+    state.idx = 0; markNow();
+  }
+}
+function currentTrack(){ return state.idx>=0 ? state.order[state.idx] : null; }
+function playCurrent(i){
+  if(!state.order.length) return;
+  state.idx = Math.max(0, Math.min(i, state.order.length-1));
+  state.started = true;
+  $('#bigPlay').classList.add('hide');
+  if(ytReady && ytPlayer && ytPlayer.playVideoAt){ ytPlayer.playVideoAt(state.idx); }
+  markNow(); hostBroadcast('track');
+}
+function onYtState(e){
+  if(!window.YT) return;
+  if(e.data===YT.PlayerState.PLAYING){
+    state.playing = true;
+    if(ytPlayer.getPlaylistIndex) { const i = ytPlayer.getPlaylistIndex(); if(typeof i==='number' && i!==state.idx){ state.idx=i; markNow(); hostBroadcast('track'); } }
+    $('#playBtn').textContent='⏸ Pause';
+    hostBroadcast('play');
+  }
+  if(e.data===YT.PlayerState.PAUSED){ state.playing=false; $('#playBtn').textContent='▶ Play'; hostBroadcast('pause'); }
+  if(e.data===YT.PlayerState.ENDED){ state.playing=false; $('#playBtn').textContent='▶ Play'; }
+}
+function markNow(){
+  const t = currentTrack();
+  document.querySelectorAll('#trackList li').forEach((li,i)=> li.classList.toggle('now', i===state.idx));
+  if(t){
+    $('#nowPlaying').innerHTML = 'Now playing: <b>'+t.title+'</b> — '+t.artist;
+    const phName = t.phase==='up'?'come-up':(t.phase==='peak'?'peak':'comedown');
+    $('#phaseLine').textContent = 'Track '+(state.idx+1)+' of '+state.order.length+' · '+phName+' phase · dosage: '+DOSE_NAMES[state.dose];
+  }
+  renderTimeline();
+}
+function renderTrackList(){
+  const ol = $('#trackList'); ol.innerHTML='';
+  const locked = state.party.mode==='guest';
+  state.order.forEach((t,i)=>{
+    const li=document.createElement('li');
+    if(locked) li.classList.add('locked');
+    li.innerHTML = '<span class="no">'+(i+1)+'.</span><span><span class="tt">'+t.title+'</span> <span class="ta">— '+t.artist+'</span></span><span class="ph '+t.phase+'">'+t.phase.toUpperCase()+'</span>';
+    li.addEventListener('click', ()=>{ if(state.party.mode==='guest'){ toast('The host is driving — sit back 🎧'); return; } playCurrent(i); });
+    ol.appendChild(li);
+  });
+}
+function renderTimeline(){
+  const tl = $('#timeline'); tl.innerHTML='';
+  if(!state.order.length) return;
+  const w = 100/state.order.length;
+  state.order.forEach((t,i)=>{
+    const seg=document.createElement('div');
+    seg.className='seg '+t.phase; seg.style.width=w+'%';
+    seg.innerHTML='<div class="fill" id="segfill'+i+'"></div>';
+    tl.appendChild(seg);
+  });
+}
+setInterval(()=>{
+  if(!ytReady || !ytPlayer || state.idx<0) return;
+  let cur=0, dur=0;
+  try{ cur = ytPlayer.getCurrentTime()||0; dur = ytPlayer.getDuration()||0; }catch(e){ return; }
+  state.order.forEach((t,i)=>{
+    const f = document.getElementById('segfill'+i);
+    if(!f) return;
+    f.style.width = i<state.idx ? '100%' : (i===state.idx && dur>0 ? Math.min(100, cur/dur*100)+'%' : '0%');
+  });
+  /* host seek detection: position jumped vs expectation */
+  if(state.party.mode==='host' && state.playing){
+    const now = performance.now();
+    if(state._expT !== undefined){
+      const expected = state._expPos + (now-state._expT)/1000;
+      if(Math.abs(cur-expected) > 2.5) hostBroadcast('seek');
+    }
+    state._expT = now; state._expPos = cur;
+  }
+}, 500);
+
+/* transport */
+$('#bigPlay').addEventListener('click', ()=> playCurrent(state.idx<0?0:state.idx));
+$('#playBtn').addEventListener('click', ()=>{
+  if(state.party.mode==='guest'){ toast('The host is driving — sit back 🎧'); return; }
+  if(!state.started){ playCurrent(0); return; }
+  if(ytReady && ytPlayer){ state.playing ? ytPlayer.pauseVideo() : ytPlayer.playVideo(); }
+});
+$('#prevBtn').addEventListener('click', ()=>{ if(state.party.mode!=='guest') playCurrent(state.idx-1); });
+$('#nextBtn').addEventListener('click', ()=>{ if(state.party.mode!=='guest') playCurrent(state.idx+1); });
+
+/* ================= DOSAGE ================= */
+$('#doseRange').addEventListener('input', e=>{
+  state.dose = parseInt(e.target.value,10);
+  $('#doseOut').textContent = DOSE_NAMES[state.dose];
+  visualIntensity = [0.55,1,1.6][state.dose];
+  if(state.roomKey){
+    const curId = currentTrack() ? currentTrack().id : null;
+    state.order = orderFor(state.roomKey, state.dose);
+    renderTrackList();
+    if(ytReady && ytPlayer && ytPlayer.loadPlaylist){
+      ytPlayer.loadPlaylist(state.order.map(t=>t.id), 0, 0);
+      const ni = curId ? state.order.findIndex(t=>t.id===curId) : 0;
+      state.idx = ni>=0?ni:0;
+      if(state.started){ ytPlayer.playVideoAt(state.idx); } else { ytPlayer.pauseVideo && ytPlayer.pauseVideo(); }
+    }
+    markNow(); hostBroadcast('track');
+  }
+});
+
+/* ================= TRIP SITTER ================= */
+function restartSitter(){
+  if(state.sitterTimer) clearInterval(state.sitterTimer);
+  state.sitterIdx = 0;
+  state.sitterTimer = setInterval(()=>{
+    if(!$('#sitterToggle').checked || !state.started || document.hidden) return;
+    const lines = SITTER[roomFamily(state.roomKey)] || SITTER.weed;
+    $('#sitterText').textContent = lines[state.sitterIdx % lines.length];
+    state.sitterIdx++;
+    const el = $('#sitter'); el.classList.add('show');
+    setTimeout(()=> el.classList.remove('show'), 7000);
+  }, 45000);
+}
+
+/* ================= BREATHE ================= */
+let breathTimer=null;
+function breathe(open){
+  const ov = $('#breathe');
+  if(open){
+    ov.classList.add('on');
+    const circle = $('#breathCircle'), txt = $('#breathText');
+    const cycle = ()=>{
+      txt.textContent='breathe in…'; circle.style.transform='scale(1.45)';
+      breathTimer = setTimeout(()=>{ txt.textContent='and out…'; circle.style.transform='scale(1)'; breathTimer=setTimeout(cycle, 4000); }, 4000);
+    };
+    circle.style.transform='scale(1)'; setTimeout(cycle, 60);
+  } else {
+    ov.classList.remove('on');
+    if(breathTimer) clearTimeout(breathTimer);
+  }
+}
+$('#breathBtn').addEventListener('click', ()=> breathe(true));
+$('#breathClose').addEventListener('click', ()=> breathe(false));
+
+/* ================= FULLSCREEN ================= */
+$('#fsBtn').addEventListener('click', ()=>{
+  const el = document.documentElement;
+  if(document.fullscreenElement){ document.exitFullscreen(); }
+  else if(el.requestFullscreen){ el.requestFullscreen().catch(()=> toast('Fullscreen was blocked by the browser')); }
+});
+
+/* ================= TOASTS ================= */
+function toast(msg){
+  const box = $('#toasts');
+  const d = document.createElement('div');
+  d.className='toast'; d.textContent = msg;
+  box.appendChild(d);
+  setTimeout(()=>{ d.style.opacity='0'; d.style.transition='opacity .5s'; setTimeout(()=> d.remove(), 520); }, 4200);
+  while(box.children.length>4) box.firstChild.remove();
+}
+</script>
+<script>
+/* ================= LIVING VISUALS ================= */
+var visualIntensity = 1;
+const bgC = document.getElementById('bg'), bctx = bgC.getContext('2d');
+let BW=0, BH=0, DPR=1;
+function hexRgb(h){ h=h.replace('#',''); return [parseInt(h.slice(0,2),16), parseInt(h.slice(2,4),16), parseInt(h.slice(4,6),16)]; }
+let palCur = ['#05080f','#131a28','#7c5cff','#ffd94d'].map(hexRgb);
+let palTgt = palCur.map(c=>c.slice());
+let visMode='smoke', warpSlow=false, speedMul=0.7, modeFade=1;
+function setPaletteTarget(pal, speed, mode, warp){
+  palTgt = pal.map(hexRgb);
+  speedMul = speed; visMode = mode; warpSlow = (warp==='slow'); modeFade = 0;
+}
+function rgba(c,a){ return 'rgba('+c[0]+','+c[1]+','+c[2]+','+a+')'; }
+function lerpPal(){ for(let i=0;i<4;i++) for(let j=0;j<3;j++) palCur[i][j] += (palTgt[i][j]-palCur[i][j])*0.03; }
+
+function sizeCanvas(){
+  DPR = Math.min(window.devicePixelRatio||1, 1.5);
+  BW = bgC.width = Math.floor(innerWidth*DPR); BH = bgC.height = Math.floor(innerHeight*DPR);
+  const nc = document.getElementById('npc'); nc.width=BW; nc.height=BH;
+}
+addEventListener('resize', sizeCanvas); sizeCanvas();
+
+/* --- smoke (weed) --- */
+const blobs=[], embers=[];
+for(let i=0;i<26;i++) blobs.push({x:Math.random(), y:Math.random(), r:.18+Math.random()*.3, vy:.008+Math.random()*.02, ph:Math.random()*6.28});
+for(let i=0;i<42;i++) embers.push({x:Math.random(), y:Math.random(), vy:.02+Math.random()*.05, s:1+Math.random()*2.2, ph:Math.random()*6.28});
+function drawSmoke(t, dt){
+  blobs.forEach(b=>{
+    b.y -= b.vy*dt*speedMul*visualIntensity; if(b.y < -0.25){ b.y=1.25; b.x=Math.random(); }
+    const x=(b.x + Math.sin(t*0.11 + b.ph)*0.03)*BW, y=b.y*BH, r=b.r*BH;
+    const g=bctx.createRadialGradient(x,y,0,x,y,r);
+    g.addColorStop(0, rgba(palCur[1], .16*visualIntensity+.05)); g.addColorStop(1, rgba(palCur[1],0));
+    bctx.fillStyle=g; bctx.beginPath(); bctx.arc(x,y,r,0,6.29); bctx.fill();
+  });
+  embers.forEach(e=>{
+    e.y -= e.vy*dt*speedMul*visualIntensity; e.x += Math.sin(t*0.7+e.ph)*0.0004;
+    if(e.y<0){ e.y=1; e.x=Math.random(); }
+    const fl = .55 + .45*Math.sin(t*3+e.ph*7);
+    bctx.fillStyle = rgba(palCur[3], .75*fl);
+    bctx.beginPath(); bctx.arc(e.x*BW, e.y*BH, e.s*DPR*fl+0.6, 0, 6.29); bctx.fill();
+  });
+}
+/* --- pulse (ecstasy) --- */
+function heartbeat(t){
+  const p = (t*1.15*speedMul) % 1;
+  return Math.max(Math.exp(-p*11), .55*Math.exp(-Math.abs(p-.22)*13));
+}
+function drawPulse(t){
+  const cx=BW/2, cy=BH*1.02, beat=heartbeat(t);
+  const g=bctx.createRadialGradient(cx,cy,0,cx,cy,BH*.85);
+  g.addColorStop(0, rgba(palCur[2], .28+.4*beat*visualIntensity)); g.addColorStop(1, rgba(palCur[2],0));
+  bctx.fillStyle=g; bctx.fillRect(0,0,BW,BH);
+  bctx.globalCompositeOperation='lighter';
+  for(let i=0;i<7;i++){
+    const a = -Math.PI/2 + (i-3)*0.32 + Math.sin(t*.23+i)*0.1;
+    const len = BH*(0.75+0.25*beat);
+    const grad=bctx.createLinearGradient(cx,cy, cx+Math.cos(a)*len, cy+Math.sin(a)*len);
+    const col = i%2? palCur[2] : palCur[3];
+    grad.addColorStop(0, rgba(col, .20+.25*beat)); grad.addColorStop(1, rgba(col,0));
+    bctx.fillStyle=grad; bctx.beginPath();
+    bctx.moveTo(cx,cy);
+    bctx.lineTo(cx+Math.cos(a-.045)*len, cy+Math.sin(a-.045)*len);
+    bctx.lineTo(cx+Math.cos(a+.045)*len, cy+Math.sin(a+.045)*len);
+    bctx.closePath(); bctx.fill();
+  }
+  bctx.globalCompositeOperation='source-over';
+}
+/* --- kaleido (shrooms) --- */
+const kC = document.createElement('canvas'); kC.width=kC.height=260; const kx = kC.getContext('2d');
+function drawKaleido(t){
+  kx.fillStyle = rgba(palCur[0],1); kx.fillRect(0,0,260,260);
+  for(let i=0;i<3;i++){
+    const x=130+Math.sin(t*.21*speedMul+i*2.1)*78, y=130+Math.cos(t*.17*speedMul+i*1.7)*78;
+    const r=66+26*Math.sin(t*.3*speedMul+i);
+    const g=kx.createRadialGradient(x,y,0,x,y,r);
+    g.addColorStop(0, rgba(palCur[1+i]||palCur[2], .85)); g.addColorStop(1, rgba(palCur[1+i]||palCur[2],0));
+    kx.fillStyle=g; kx.beginPath(); kx.arc(x,y,r,0,6.29); kx.fill();
+  }
+  const cx=BW/2, cy=BH/2, R=Math.hypot(BW,BH)*.62, breathe=1+.07*Math.sin(t*.45*speedMul);
+  const seg=8, rot=t*.05*speedMul;
+  for(let i=0;i<seg;i++){
+    bctx.save(); bctx.translate(cx,cy); bctx.rotate(rot + i*Math.PI*2/seg);
+    if(i%2) bctx.scale(1,-1);
+    bctx.scale(breathe,breathe);
+    bctx.beginPath(); bctx.moveTo(0,0); bctx.arc(0,0,R,-Math.PI/seg,Math.PI/seg); bctx.closePath(); bctx.clip();
+    bctx.drawImage(kC, 0, -130, R, 260);
+    bctx.restore();
+  }
+}
+/* --- warp (lsd / space) --- */
+const stars=[];
+for(let i=0;i<240;i++) stars.push({a:Math.random()*6.28, d:Math.random(), s:.6+Math.random()*.9});
+function drawWarp(t, dt){
+  const cx=BW/2, cy=BH/2, maxR=Math.hypot(BW,BH)/2;
+  const base = (warpSlow? .05 : .16) * speedMul * visualIntensity;
+  bctx.lineWidth = 1.4*DPR;
+  stars.forEach(s=>{
+    const prev = s.d;
+    s.d += base*dt*s.s*(0.25+s.d*1.6);
+    if(s.d>1){ s.d=0.02; s.a=Math.random()*6.28; return; }
+    const x1=cx+Math.cos(s.a)*prev*maxR, y1=cy+Math.sin(s.a)*prev*maxR;
+    const x2=cx+Math.cos(s.a)*s.d*maxR, y2=cy+Math.sin(s.a)*s.d*maxR;
+    bctx.strokeStyle = rgba(palCur[2], .12+.75*s.d);
+    bctx.beginPath(); bctx.moveTo(x1,y1); bctx.lineTo(x2,y2); bctx.stroke();
+  });
+  const g=bctx.createRadialGradient(cx,cy,0,cx,cy,maxR*.5);
+  g.addColorStop(0, rgba(palCur[3], .10)); g.addColorStop(1, rgba(palCur[3],0));
+  bctx.fillStyle=g; bctx.fillRect(0,0,BW,BH);
+}
+/* --- tides (lsd calm) --- */
+function drawTides(t){
+  bctx.globalCompositeOperation='lighter';
+  for(let i=0;i<3;i++){
+    const x=(0.5+0.42*Math.sin(t*.07*speedMul+i*2.2))*BW;
+    const y=(0.45+0.3*Math.cos(t*.055*speedMul+i*1.6))*BH;
+    const r=BH*(0.55+0.1*Math.sin(t*.1+i));
+    const g=bctx.createRadialGradient(x,y,0,x,y,r);
+    g.addColorStop(0, rgba(palCur[1+i], .20*visualIntensity+.04)); g.addColorStop(1, rgba(palCur[1+i],0));
+    bctx.fillStyle=g; bctx.fillRect(0,0,BW,BH);
+  }
+  bctx.globalCompositeOperation='source-over';
+}
+
+let lastTs=0;
+function frame(ts){
+  const t = ts/1000;
+  const dt = Math.min(0.05, lastTs? (ts-lastTs)/1000 : 0.016); lastTs=ts;
+  lerpPal(); modeFade = Math.min(1, modeFade + dt/1.4);
+  bctx.globalCompositeOperation='source-over';
+  bctx.globalAlpha = 1;
+  bctx.fillStyle = rgba(palCur[0], .30);           /* trails + crossfade */
+  bctx.fillRect(0,0,BW,BH);
+  bctx.globalAlpha = modeFade;
+  if(visMode==='smoke') drawSmoke(t, dt);
+  else if(visMode==='pulse') drawPulse(t);
+  else if(visMode==='kaleido') drawKaleido(t);
+  else if(visMode==='warp') drawWarp(t, dt);
+  else if(visMode==='tides') drawTides(t);
+  bctx.globalAlpha = 1;
+  drawNPCs(t);
+  requestAnimationFrame(frame);
+}
+if(reducedMotion){
+  palCur = palTgt.map(c=>c.slice());
+  const g=bctx.createLinearGradient(0,0,0,BH);
+  g.addColorStop(0, rgba(palCur[0],1)); g.addColorStop(1, rgba(palCur[1],1));
+  bctx.fillStyle=g; bctx.fillRect(0,0,BW,BH);
+} else {
+  requestAnimationFrame(frame);
+}
+</script>
+<script>
+/* ================= NPC PRESENCE ================= */
+const npcCtx = document.getElementById('npc').getContext('2d');
+let npcLastTs = 0;
+function hueFor(id){ let h=0; for(let i=0;i<id.length;i++) h=(h*31 + id.charCodeAt(i))%360; return h; }
+function addPeer(id, name, entering){
+  if(state.party.peers.has(id)) return;
+  const fromLeft = Math.random()<0.5;
+  state.party.peers.set(id, {
+    id, name, hue: hueFor(id), lane: Math.floor(Math.random()*3),
+    x: entering ? (fromLeft? -0.03 : 1.03) : (0.08+Math.random()*0.84),
+    targetX: 0.08+Math.random()*0.84, walkPh: Math.random()*6.28, bobPh: Math.random()*6.28,
+    idleFor: 0, leaving:false
+  });
+}
+function drawNPCs(t){
+  const nc = document.getElementById('npc');
+  npcCtx.clearRect(0,0,nc.width,nc.height);
+  if(!state.party.mode || !state.party.peers.size) return;
+  const dt = Math.min(0.05, npcLastTs? t-npcLastTs : 0.016); npcLastTs = t;
+  const u = DPR, ground = BH - 10*u;
+  state.party.peers.forEach(p=>{
+    const dx = p.targetX - p.x, adx = Math.abs(dx);
+    const moving = adx > 0.004;
+    if(moving){
+      p.x += Math.sign(dx) * Math.min(adx, 0.055*dt* (p.leaving?1.6:1));
+      p.walkPh += dt*9; p.idleFor = 0;
+    } else {
+      if(p.leaving){ state.party.peers.delete(p.id); return; }
+      p.idleFor += dt;
+      if(p.idleFor > 2.5+ (p.bobPh%3)){ p.targetX = 0.05+Math.random()*0.9; p.idleFor = 0; }
+    }
+    const x = p.x*BW, laneY = p.lane*13*u;
+    const bob = moving ? Math.abs(Math.sin(p.walkPh))*2.2*u : Math.sin(t*2+p.bobPh)*1.4*u;
+    const feetY = ground - laneY;
+    const legSwing = moving ? Math.sin(p.walkPh)*4.5*u : 0;
+    /* shadow */
+    npcCtx.fillStyle='rgba(0,0,0,.35)';
+    npcCtx.beginPath(); npcCtx.ellipse(x, feetY, 10*u, 3*u, 0, 0, 6.29); npcCtx.fill();
+    /* legs */
+    npcCtx.strokeStyle='rgba(10,12,20,.9)'; npcCtx.lineWidth=3*u; npcCtx.lineCap='round';
+    npcCtx.beginPath();
+    npcCtx.moveTo(x-2*u, feetY-11*u+bob); npcCtx.lineTo(x-2*u+legSwing, feetY);
+    npcCtx.moveTo(x+2*u, feetY-11*u+bob); npcCtx.lineTo(x+2*u-legSwing, feetY);
+    npcCtx.stroke();
+    /* body */
+    npcCtx.fillStyle='hsl('+p.hue+',70%,55%)';
+    const bw=15*u, bh=17*u, bx=x-bw/2, by=feetY-11*u-bh+bob;
+    if(npcCtx.roundRect){ npcCtx.beginPath(); npcCtx.roundRect(bx,by,bw,bh,5*u); npcCtx.fill(); }
+    else npcCtx.fillRect(bx,by,bw,bh);
+    /* head */
+    npcCtx.fillStyle='#f2c79b';
+    npcCtx.beginPath(); npcCtx.arc(x, by-6*u, 6*u, 0, 6.29); npcCtx.fill();
+    npcCtx.fillStyle='hsl('+p.hue+',70%,38%)';
+    npcCtx.beginPath(); npcCtx.arc(x, by-8*u, 6*u, Math.PI, 6.29); npcCtx.fill();
+    /* name */
+    const label = p.name + (p.id===state.party.myId ? ' (you)' : '') + (p.id===state.party.hostId ? ' 👑' : '');
+    npcCtx.font = '600 '+(11*u)+'px system-ui, sans-serif';
+    npcCtx.textAlign='center';
+    const ny = by - 18*u + Math.sin(t*2.2+p.bobPh)*2*u;
+    npcCtx.fillStyle='rgba(0,0,0,.55)';
+    npcCtx.fillText(label, x+1, ny+1);
+    npcCtx.fillStyle='#fff';
+    npcCtx.fillText(label, x, ny);
+  });
+}
+
+/* ================= LISTENING PARTY ================= */
+const VIBE_A=['Mellow','Cosmic','Velvet','Electric','Golden','Midnight','Lazy','Lucky','Dreamy','Funky','Amber','Cosmic'];
+const VIBE_N=['Fox','Gardener','Traveler','Otter','Wizard','Panda','Comet','Sailor','Poet','Bear','Falcon','Turtle'];
+function vibeName(){ return VIBE_A[Math.floor(Math.random()*VIBE_A.length)]+' '+VIBE_N[Math.floor(Math.random()*VIBE_N.length)]; }
+function myName(){ return localStorage.getItem('sensidose-name') || vibeName(); }
+function makeCode(){ const A='ABCDEFGHJKMNPQRSTUVWXYZ23456789'; let s=''; for(let i=0;i<4;i++) s+=A[Math.floor(Math.random()*A.length)]; return s; }
+
+function partyStatus(html){ $('#partyStatus').innerHTML = html; }
+function refreshPartyStatus(){
+  const n = state.party.peers.size;
+  if(state.party.mode==='host') partyStatus('🎉 Party code <b>'+state.party.code+'</b> · '+n+' in the room · you are the host — your play, pause and track changes sync to everyone.');
+  else if(state.party.mode==='guest') partyStatus('🎧 In party <b>'+state.party.code+'</b> · '+n+' in the room · the host is driving — sit back and ride.');
+}
+function showPartyBar(){
+  $('#partyBar').classList.add('on');
+  $('#partyLink').value = location.origin + location.pathname + '#/' + state.roomKey + '?party=' + state.party.code;
+  refreshPartyStatus();
+}
+function endPartyLocal(note){
+  if(state.party.heartbeat){ clearInterval(state.party.heartbeat); state.party.heartbeat=null; }
+  if(state.party.ws){ try{ state.party.ws.onclose=null; state.party.ws.close(); }catch(e){} state.party.ws=null; }
+  state.party.mode=null; state.party.code=null; state.party.hostId=null; state.party.ended=false;
+  state.party.peers.clear();
+  $('#partyBar').classList.remove('on');
+  $('#joinBar').classList.remove('on');
+  $('#partyBtn').disabled=false; $('#partyBtn').textContent='🎉 Start a Listening Party';
+  renderTrackList();
+  if(note) toast(note);
+  if(state.roomKey) setHash(state.roomKey, null);
+}
+function connectParty(code, asHost, name){
+  const P = state.party;
+  P.ended = false;
+  let opened=false;
+  let ws;
+  try{ ws = new WebSocket(PARTY_WS + '/party/' + code); }
+  catch(e){ partyOffline(); return; }
+  P.ws = ws;
+  const timeout = setTimeout(()=>{ if(!opened){ try{ws.close();}catch(e){} partyOffline(); } }, 6000);
+  ws.onopen = ()=>{
+    opened = true; clearTimeout(timeout);
+    ws.send(JSON.stringify({type:'join', name:name, host: !!asHost}));
+  };
+  ws.onmessage = ev=>{
+    let m; try{ m = JSON.parse(ev.data); }catch(e){ return; }
+    if(m.type==='welcome'){
+      P.myId = m.id; P.hostId = m.hostId;
+      P.mode = (m.hostId===m.id) ? 'host' : 'guest';
+      (m.peers||[]).forEach(pr=> addPeer(pr.id, pr.name, false));
+      addPeer(m.id, name, false);
+      $('#joinBar').classList.remove('on');
+      showPartyBar();
+      $('#partyBtn').textContent = P.mode==='host' ? '🎉 Party live — you host' : '🎧 Party live — guest';
+      if(P.mode==='host'){
+        setHash(state.roomKey, code);
+        P.heartbeat = setInterval(()=> hostBroadcast('heartbeat'), 5000);
+        hostBroadcast('track');
+        toast('Party started — share the invite link 🎉');
+      } else {
+        toast('You joined the trip 🎧');
+        renderTrackList();
+        if(m.state) applyHostState(m.state);
+      }
+      refreshPartyStatus();
+    }
+    if(m.type==='peer-join'){ addPeer(m.peer.id, m.peer.name, true); toast(m.peer.name+' joined the trip 🎧'); refreshPartyStatus(); }
+    if(m.type==='peer-leave'){
+      const p = P.peers.get(m.id);
+      if(p){ p.leaving=true; p.targetX = p.x<0.5? -0.05 : 1.05; toast(p.name+' left the party'); }
+      refreshPartyStatus();
+    }
+    if(m.type==='state' && P.mode==='guest') applyHostState(m);
+    if(m.type==='party-ended'){ endPartyLocal('The host ended the party — you\'re solo now 🎧'); }
+  };
+  ws.onclose = ()=>{
+    clearTimeout(timeout);
+    if(P.mode && !P.ended){ endPartyLocal('Party connection dropped — solo mode still works'); }
+  };
+  ws.onerror = ()=>{ /* onclose follows */ };
+}
+function partyOffline(){
+  toast('Party server offline — solo mode still works');
+  $('#partyBtn').disabled=false;
+  $('#partyBtn').textContent='🎉 Start a Listening Party';
+  if(state.party.mode){ endPartyLocal(); }
+  else { partyStatus(''); $('#partyBar').classList.add('on'); partyStatus('⚠️ Party server offline — solo mode still works. (The party server goes live when Rich deploys sensidose-live.)'); }
+}
+function hostBroadcast(kind){
+  const P = state.party;
+  if(P.mode!=='host' || !P.ws || P.ws.readyState!==1 || !currentTrack()) return;
+  let time=0; try{ time = ytPlayer && ytPlayer.getCurrentTime ? (ytPlayer.getCurrentTime()||0) : 0; }catch(e){}
+  try{ P.ws.send(JSON.stringify({ type:'state', room: state.roomKey, index: state.idx, videoId: currentTrack().id, playing: state.playing, time: time, ts: Date.now() })); }catch(e){}
+}
+function applyHostState(m){
+  if(!m || !m.videoId) return;
+  if(m.room && m.room!==state.roomKey){ selectRoom(m.room, false); }
+  if(!ytReady || !ytPlayer){ state._pendingHost = m; return; }
+  const target = state.order.findIndex(t=>t.id===m.videoId);
+  if(target<0) return;
+  state.started = true; $('#bigPlay').classList.add('hide');
+  const expected = m.playing ? m.time + Math.max(0,(Date.now()-(m.ts||Date.now())))/1000 : m.time;
+  let cur=0, ps=-1;
+  try{ cur = ytPlayer.getCurrentTime()||0; ps = ytPlayer.getPlayerState(); }catch(e){}
+  if(state.idx!==target){
+    state.idx = target;
+    ytPlayer.playVideoAt(target);
+    setTimeout(()=>{ try{ ytPlayer.seekTo(Math.max(0,expected), true); if(!m.playing) ytPlayer.pauseVideo(); }catch(e){} }, 700);
+    markNow();
+  } else {
+    if(Math.abs(cur-expected) > 2){ try{ ytPlayer.seekTo(Math.max(0,expected), true); }catch(e){} }
+    if(m.playing && ps!==1){ try{ ytPlayer.playVideo(); }catch(e){} }
+    if(!m.playing && ps===1){ try{ ytPlayer.pauseVideo(); }catch(e){} }
+  }
+}
+setInterval(()=>{ if(state._pendingHost && ytReady){ const m=state._pendingHost; state._pendingHost=null; applyHostState(m); } }, 800);
+
+$('#partyBtn').addEventListener('click', ()=>{
+  if(state.party.mode){ $('#partyBar').scrollIntoView({behavior:'smooth', block:'center'}); return; }
+  if(!state.roomKey){ toast('Pick a room first — then start the party'); return; }
+  const name = myName();
+  localStorage.setItem('sensidose-name', name);
+  state.party.code = makeCode();
+  $('#partyBtn').disabled=true; $('#partyBtn').textContent='Starting party…';
+  connectParty(state.party.code, true, name);
+});
+$('#joinBtn').addEventListener('click', ()=>{
+  const code = state.party.code || parseHash().party;
+  if(!code) return;
+  let name = $('#nameInput').value.trim() || vibeName();
+  localStorage.setItem('sensidose-name', name);
+  connectParty(code, false, name);
+});
+$('#copyBtn').addEventListener('click', ()=>{
+  const inp = $('#partyLink'); inp.select();
+  const done = ()=> toast('Invite link copied — send it to your people');
+  if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(inp.value).then(done).catch(()=>{ document.execCommand('copy'); done(); }); }
+  else { document.execCommand('copy'); done(); }
+});
+$('#leaveBtn').addEventListener('click', ()=>{
+  const wasHost = state.party.mode==='host';
+  state.party.ended = true;
+  endPartyLocal(wasHost ? 'Party ended' : 'You left the party');
+});
+
+/* ================= INIT ================= */
+buildPickers();
+(function init(){
+  const { path, party } = parseHash();
+  const roomKey = ROOMS[path] ? path : 'weed/chill';
+  selectRoom(roomKey, false);
+  if(party){
+    state.party.code = party;
+    $('#nameInput').value = myName();
+    $('#joinBar').classList.add('on');
+    $('#joinBar').scrollIntoView({behavior:'smooth', block:'center'});
+  }
+})();
+addEventListener('hashchange', ()=>{
+  const { path } = parseHash();
+  if(ROOMS[path] && path!==state.roomKey && state.party.mode!=='guest') selectRoom(path, state.started);
+});
+</script>
+</body>
+</html>

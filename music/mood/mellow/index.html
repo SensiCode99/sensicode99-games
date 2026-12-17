@@ -565,6 +565,19 @@ function loadPlaylistIntoPlayer(){
     /* a session already underway (a restore, an early click) keeps its
        track — the player finishing loading must not rewind it to 0 */
     const keepIdx = (state.started && state.idx>=0) ? state.idx : -1;
+    if(keepIdx<0 && ytPlayer.cuePlaylist){
+      /* THE GATE: before the listener presses Start, the playlist is
+         only CUED — queued and silent behind the Start overlay.
+         loadPlaylist() begins playback on its own wherever the
+         browser's autoplay policy allows it (returning visitors carry
+         media engagement), and a same-tick pauseVideo() races the
+         async load and loses — music before the gesture, with the
+         overlay still up. cuePlaylist() can never make a sound. */
+      ytPlayer.cuePlaylist(ids, 0, 0);
+      state.idx = state.ytIdxs[0];
+      markNow();
+      return;
+    }
     ytPlayer.loadPlaylist(ids, 0, 0);
     if(keepIdx>=0){
       state.idx = keepIdx;

@@ -974,11 +974,13 @@ if(reducedMotion){
    THIS device only (keys sensidose.*). No account, no server.
    - resume: your last session (room, track, position, dosage) is
      saved as you listen; coming back offers a one-tap restore.
+   - journal: every listening session is remembered (Session 1,
+     Session 2, …) — latest on top, and every one is resumable.
    - favorites: ♥ on any track; they collect into the "Your Stash" room.
    - passport: a stamp for every room you visit — all 13, gem included.
    - skips + play history (below) feed the Trip Sequencer.
    ===================================================================== */
-const LS_KEYS = { name:'sensidose.name', dose:'sensidose.dose', session:'sensidose.session', stats:'sensidose.stats', favs:'sensidose.favs', skips:'sensidose.skips', history:'sensidose.history' };
+const LS_KEYS = { name:'sensidose.name', dose:'sensidose.dose', session:'sensidose.session', stats:'sensidose.stats', favs:'sensidose.favs', skips:'sensidose.skips', history:'sensidose.history', journal:'sensidose.journal' };
 function lsGet(k, dflt){ try{ const v = localStorage.getItem(k); return v===null ? dflt : JSON.parse(v); }catch(e){ return dflt; } }
 function lsSet(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
 
@@ -987,6 +989,9 @@ let stashFavs    = lsGet(LS_KEYS.favs,    []);
 let stashSkips   = lsGet(LS_KEYS.skips,   {});
 let stashHistory = lsGet(LS_KEYS.history, {});
 const priorSession = lsGet(LS_KEYS.session, null);
+let stashJournal = lsGet(LS_KEYS.journal, null);
+let journalOpen = null;   /* the journal entry this page is recording into */
+let journalTarget = null; /* journal entry number a resume link asked to re-open */
 
 function saveStats(){ lsSet(LS_KEYS.stats, stashStats); }
 function roomStats(k){ const r = stashStats.rooms[k] || (stashStats.rooms[k] = {visits:0, minutes:0}); return r; }
@@ -1000,7 +1005,7 @@ function isFav(id){ return stashFavs.some(f=> f.id===id); }
 function toggleFav(track, originRoom){
   const key = trackKeyOf(track);
   if(isFav(key)){ stashFavs = stashFavs.filter(f=> f.id!==key); toast('Removed from your stash'); }
-  else { stashFavs.push({ id:key, yt:track.id||null, spotify:track.spotify||null, title:track.title, artist:track.artist, room:originRoom||state.roomKey }); toast('♥ Saved to your stash'); }
+  else { stashFavs.push({ id:key, yt:track.id||null, spotify:track.spotify||null, title:track.title, artist:track.artist, room:originRoom||state.roomKey }); toast('♥ Saved to your stash'); if(journalOpen){ journalOpen.hearts++; journalSave(); } }
   lsSet(LS_KEYS.favs, stashFavs);
 }
 function stashTracks(){
@@ -1022,6 +1027,11 @@ function stashRecordPlay(id){
   if(ids.length > 400){ ids.sort((a,b)=> stashHistory[a]-stashHistory[b]); ids.slice(0, ids.length-400).forEach(k=> delete stashHistory[k]); }
   lsSet(LS_KEYS.history, stashHistory);
   state._listenT0 = Date.now();
+  journalEnsureOpen();
+  if(journalOpen){
+    journalOpen.tracks++;
+    journalTouch();
+  }
 }
 function stashNoteSkip(newIdx){
   const leaving = currentTrack();
@@ -1042,10 +1052,68 @@ setInterval(()=>{
   if(state.playing && state.roomKey){
     const r = roomStats(state.roomKey); r.minutes = (r.minutes||0) + (now-lastTick)/60000; saveStats();
     saveSession();
+    if(journalOpen){ journalOpen.minutes = (journalOpen.minutes||0) + (now-lastTick)/60000; journalTouch(); }
   }
   lastTick = now;
 }, 5000);
 addEventListener('pagehide', saveSession);
+addEventListener('pagehide', ()=> journalTouch());
+
+/* ---- session journal: every session remembered, latest on top ----
+   One entry per listening session: sequential number, room, when it
+   started, dosage, tracks played, hearts given, minutes listened and
+   the furthest arc stage reached — plus the resume payload (track,
+   position, dosage) so any entry can be re-entered where it left
+   off. Capped at the last 50 sessions. Device-only, like everything
+   in the stash. */
+function journalSave(){ if(stashJournal) lsSet(LS_KEYS.journal, stashJournal); }
+const JOURNAL_STAGE_RANK = { 'come-up':0, 'peak':1, 'comedown':2 };
+function journalStageNow(){
+  const t = currentTrack();
+  if(t && t.phase) return t.phase==='up' ? 'come-up' : (t.phase==='down' ? 'comedown' : 'peak');
+  return null;
+}
+function journalTouch(){
+  if(!journalOpen) return;
+  const t = currentTrack();
+  journalOpen.updated = Date.now();
+  journalOpen.dose = state.dose;
+  if(state.idx>=0) journalOpen.idx = state.idx;
+  if(t) journalOpen.trackId = trackKeyOf(t);
+  let pos=0; try{ pos = ytPlayer && ytPlayer.getCurrentTime ? (ytPlayer.getCurrentTime()||0) : 0; }catch(e){}
+  if(pos) journalOpen.pos = Math.floor(pos);
+  const st = journalStageNow();
+  if(st && JOURNAL_STAGE_RANK[st] > (JOURNAL_STAGE_RANK[journalOpen.stage]||0)) journalOpen.stage = st;
+  journalSave();
+}
+function journalEnsureOpen(){
+  if(!state.roomKey) return;
+  if(journalOpen && journalOpen.roomKey !== state.roomKey) journalOpen = null;
+  if(journalOpen) return;
+  if(!stashJournal) stashJournal = { next:1, entries:[] };
+  if(journalTarget){
+    const t = stashJournal.entries.find(e=> e.n===journalTarget && e.roomKey===state.roomKey);
+    journalTarget = null;
+    if(t){
+      journalOpen = t;
+      const i = stashJournal.entries.indexOf(t);
+      if(i>0){ stashJournal.entries.splice(i,1); stashJournal.entries.unshift(t); }
+      t.updated = Date.now();
+      journalSave();
+      return;
+    }
+  }
+  const now = Date.now();
+  journalOpen = { n:stashJournal.next++, roomKey:state.roomKey, trackKey:state.trackKey, moodName:state.moodName, started:now, updated:now, dose:state.dose, tracks:0, hearts:0, minutes:0, stage:'come-up', idx:-1, trackId:null, pos:0 };
+  stashJournal.entries.unshift(journalOpen);
+  while(stashJournal.entries.length > 50) stashJournal.entries.pop();
+  journalSave();
+}
+function journalLatestN(){
+  if(!stashJournal || !stashJournal.entries.length) return null;
+  const e = stashJournal.entries[0];
+  return (window.PAGE && e.roomKey===window.PAGE.room) ? e.n : null;
+}
 
 /* ---- dosage preference ---- */
 function applyDose(d){
@@ -1137,15 +1205,27 @@ function doRestore(s){
   if(s.pos > 3) setTimeout(()=>{ try{ ytPlayer && ytPlayer.seekTo && ytPlayer.seekTo(s.pos, true); }catch(e){} }, 900);
 }
 (function(){
-  if(!window.PAGE || !priorSession || !priorSession.trackId) return;
-  if(priorSession.roomKey !== window.PAGE.room) return;
+  if(!window.PAGE) return;
   const params = new URLSearchParams(location.search);
-  if(params.get('resume')==='1'){ setTimeout(()=> doRestore(priorSession), 60); return; }
+  /* journal resume: ?session=N re-opens that session-journal entry */
+  const sn = parseInt(params.get('session')||'', 10);
+  if(sn && stashJournal){
+    const entry = stashJournal.entries.find(e=> e.n===sn);
+    const match = entry && entry.roomKey===window.PAGE.room && (entry.moodName ? entry.moodName===(window.PAGE.mood||null) : (entry.trackKey||entry.roomKey)===(window.PAGE.trackKey||window.PAGE.room));
+    if(match){
+      journalTarget = entry.n;
+      if(entry.trackId) setTimeout(()=> doRestore(entry), 60);
+      return;
+    }
+  }
+  if(!priorSession || !priorSession.trackId) return;
+  if(priorSession.roomKey !== window.PAGE.room) return;
+  if(params.get('resume')==='1'){ journalTarget = journalLatestN(); setTimeout(()=> doRestore(priorSession), 60); return; }
   const label = priorSession.moodName ? ('the '+priorSession.moodName+' mood') : roomLabel(priorSession.roomKey);
   const posTxt = priorSession.pos>=45 ? (Math.round(priorSession.pos/60)+' min in') : (priorSession.pos>3 ? (Math.round(priorSession.pos)+' sec in') : '');
   $('#resumeText').textContent = 'Welcome back — you left '+label+' at '+phaseWord(priorSession.idx||0, priorSession.trackKey||priorSession.roomKey)+(posTxt ? ', '+posTxt : '')+'. Resume?';
   $('#resumeCard').classList.add('on');
-  $('#resumeBtn').addEventListener('click', ()=>{ $('#resumeCard').classList.remove('on'); doRestore(priorSession); });
+  $('#resumeBtn').addEventListener('click', ()=>{ journalTarget = journalLatestN(); $('#resumeCard').classList.remove('on'); doRestore(priorSession); });
   $('#resumeDismiss').addEventListener('click', ()=> $('#resumeCard').classList.remove('on'));
 })();
 

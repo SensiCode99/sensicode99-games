@@ -2,1198 +2,187 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-<title>South Jersey Flair — a SENSICODE99 game</title>
-<link rel="icon" type="image/x-icon" href="favicon.ico">
-<link rel="icon" type="image/png" sizes="64x64" href="favicon.png">
-<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>South Jersey Flair — Play Free | SENSICODE99 Games</title>
+<link rel="icon" type="image/x-icon" href="../favicon.ico">
+<link rel="icon" type="image/png" sizes="64x64" href="../favicon.png">
+<link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png">
 <link rel="canonical" href="https://games.sensicode99.com/south-jersey-flair/">
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "VideoGame",
-  "name": "South Jersey Flair",
-  "url": "https://games.sensicode99.com/south-jersey-flair/",
-  "description": "South Jersey Flair: a free browser memory game. The bartender performs a flair routine — watch it, then repeat it move for move. Longer routines, bigger tips, three dropped bottles ends the show. No downloads, no sign-ups.",
-  "genre": "Memory Game",
-  "gamePlatform": "Web browser",
-  "applicationCategory": "Game",
-  "operatingSystem": "Any (web browser)",
-  "image": "https://games.sensicode99.com/south-jersey-flair/og.png",
-  "author": {
-    "@type": "Person",
-    "name": "Richard Ceglarski"
-  },
-  "publisher": {
-    "@type": "Organization",
-    "name": "SENSICODE99",
-    "url": "https://sensicode99.com/"
-  },
-  "offers": {
-    "@type": "Offer",
-    "price": "0",
-    "priceCurrency": "USD",
-    "availability": "https://schema.org/InStock"
-  }
-}
-</script>
-
-<!-- Open Graph / Twitter Card -->
-<meta property="og:type" content="website">
-<meta property="og:title" content="South Jersey Flair">
-<meta property="og:description" content="Watch the routine. Repeat the routine. A memory flair-bartending game straight off the Jersey Shore boardwalk.">
-<meta property="og:url" content="https://games.sensicode99.com/south-jersey-flair/">
-<meta property="og:image" content="https://games.sensicode99.com/south-jersey-flair/og.png">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="South Jersey Flair">
-<meta name="twitter:description" content="Watch the routine. Repeat the routine. A memory flair-bartending game straight off the Jersey Shore boardwalk.">
-<meta name="twitter:image" content="https://games.sensicode99.com/south-jersey-flair/og.png">
-<meta name="description" content="South Jersey Flair: a free browser memory game. The bartender performs a flair routine — watch it, then repeat it move for move. Longer routines, bigger tips, three dropped bottles ends the show. No downloads, no sign-ups.">
+<meta name="description" content="The shore&#x27;s memory game: the bartender performs a flair routine — bottle flips, tin tosses, high pours. Watch it, memorize it, repeat it back move for move. Three dropped bottles ends the show.">
 <style>
-  :root { color-scheme: dark; }
-  * { box-sizing: border-box; }
-  body {
-    margin: 0; min-height: 100vh; background: #070a12; color: #e8edf5;
-    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    display: flex; flex-direction: column; align-items: center;
-    padding: 18px 12px 28px;
-    background-image: radial-gradient(1100px 500px at 50% -8%, rgba(255,180,84,.10), transparent 60%),
-                      radial-gradient(900px 480px at 85% 0%, rgba(124,92,255,.14), transparent 55%);
-  }
-  header.top { text-align: center; margin-bottom: 10px; }
-  header.top h1 { margin: 0; font-size: 26px; letter-spacing: 3px; font-weight: 900; }
-  header.top h1 .neon { color: #ffb454; text-shadow: 0 0 16px rgba(255,180,84,.85); }
-  header.top p { margin: 4px 0 0; color: #9fb0c7; font-size: 13.5px; }
-  header.top a { color: #6ea8ff; }
-  #wrap { width: min(96vw, 980px); }
-  /* ---------- HUD ---------- */
-  #hud {
-    display: flex; flex-wrap: wrap; gap: 8px; align-items: stretch;
-    background: #12182b; border: 1px solid #26334d; border-radius: 12px;
-    padding: 8px; margin-bottom: 8px;
-  }
-  .stat {
-    background: #0b0f17; border: 1px solid #26334d; border-radius: 8px;
-    padding: 5px 10px; font-size: 12.5px; min-width: 92px; text-align: center; flex: 1; color: #9fb0c7;
-  }
-  .stat b { display: block; font-size: 16px; color: #fff; margin-top: 1px; }
-  .stat.wide { flex: 2; }
-  #hypeBar { height: 9px; background: #232c47; border-radius: 5px; margin-top: 5px; overflow: hidden; }
-  #hypeFill { height: 100%; width: 0%; background: linear-gradient(90deg, #ffb454, #ff5ca8); border-radius: 5px; transition: width .18s ease; }
-  .hbtn {
-    background: #232c47; color: #e8edf5; border: 1px solid #3a4a75; border-radius: 8px;
-    font: inherit; font-size: 13px; font-weight: 700; padding: 6px 14px; cursor: pointer;
-  }
-  .hbtn:hover { background: #2d3a5f; }
-  /* ---------- Stage ---------- */
-  #gameBox { position: relative; }
-  canvas {
-    display: block; width: 100%; height: auto; border-radius: 16px;
-    border: 1px solid #26334d; background: #0b0f17;
-    box-shadow: 0 24px 60px rgba(0,0,0,.55);
-    touch-action: none;
-    -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none;
-  }
-  /* ---------- Overlays (compact, scrollable, never bury the button) ---------- */
-  .overlay {
-    position: absolute; inset: 0; z-index: 5; overflow-y: auto;
-    background: rgba(7,10,18,.9); border-radius: 16px;
-    display: flex; flex-direction: column; align-items: center; justify-content: center;
-    text-align: center; padding: 20px 18px;
-  }
-  .overlay h2 { font-size: 32px; margin: 0 0 8px; color: #ffb454; text-shadow: 0 0 16px rgba(255,180,84,.6); letter-spacing: 1px; }
-  .overlay p { font-size: 14.5px; line-height: 1.55; max-width: 560px; margin: 0 0 8px; color: #dbe4f2; }
-  .overlay .howto {
-    text-align: left; font-size: 13.5px; line-height: 1.65; color: #c6d2e6;
-    background: rgba(255,255,255,.05); border: 1px solid #26334d; border-radius: 10px;
-    padding: 10px 16px; margin: 6px 0 14px; max-width: 600px;
-  }
-  .bigbtn {
-    background: #7c5cff; color: #fff; border: 2px solid #a68dff; border-radius: 12px;
-    font: inherit; font-size: 18px; font-weight: 800; letter-spacing: 1px;
-    padding: 13px 34px; cursor: pointer; flex: none;
-  }
-  .bigbtn:hover { background: #8f71ff; }
-  .bestline { margin-top: 12px; font-size: 13px; color: #ffd94d; min-height: 16px; }
-  .hidden { display: none !important; }
-  /* ---------- Move buttons ---------- */
-  #moves { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 10px; }
-  .mvbtn {
-    --c: #7c5cff;
-    background: #12182b; color: #e8edf5; border: 2px solid var(--c); border-radius: 14px;
-    font: inherit; cursor: pointer; padding: 12px 6px 10px; min-height: 76px;
-    display: flex; flex-direction: column; align-items: center; gap: 2px;
-    transition: transform .06s ease, background .12s ease, box-shadow .12s ease;
-    -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none;
-    touch-action: manipulation;
-  }
-  .mvbtn .ic { font-size: 30px; line-height: 1.1; }
-  .mvbtn .nm { font-size: 14px; font-weight: 800; letter-spacing: .3px; }
-  .mvbtn .ky { font-size: 11px; color: #5f7089; font-weight: 700; }
-  .mvbtn.lit {
-    background: var(--c); color: #0b0f17; transform: scale(1.05);
-    box-shadow: 0 0 26px var(--c);
-  }
-  .mvbtn.lit .ky { color: rgba(11,15,23,.65); }
-  .mvbtn.good { background: #1d3a26; border-color: #3fae5a; }
-  .mvbtn.bad { background: #3d1a1a; border-color: #e05656; }
-  #moves.locked .mvbtn { opacity: .55; }
-  #msg { min-height: 22px; font-size: 14px; font-weight: 700; color: #ffd94d; margin-top: 10px; text-align: center; }
-  .hint { text-align: center; color: #5f7089; font-size: 12.5px; margin-top: 6px; line-height: 1.6; }
-  footer { margin-top: 12px; color: #5f7089; font-size: 12.5px; text-align: center; }
-  footer a { color: #9fb0c7; }
-  @media (max-width: 560px) {
-    header.top h1 { font-size: 21px; }
-    .overlay { padding: 14px 12px; justify-content: flex-start; }
-    .overlay h2 { font-size: 23px; }
-    .overlay p { font-size: 13px; }
-    .overlay .howto { font-size: 12px; padding: 8px 12px; }
-    .bigbtn { font-size: 16px; padding: 12px 26px; }
-    .stat { min-width: 70px; font-size: 11px; padding: 4px 6px; }
-    .stat b { font-size: 14px; }
-    .mvbtn { min-height: 68px; padding: 9px 4px 8px; }
-    .mvbtn .ic { font-size: 25px; }
-    .mvbtn .nm { font-size: 12px; }
-  }
+  :root{ --bg:#070a16; --ink:#e9eefb; --muted:#9fb0c7; --line:#26334d; --card:#0d1424; }
+  *{box-sizing:border-box}
+  body{ margin:0; color:var(--ink); background:var(--bg);
+    font-family:"Avenir Next","Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
+    min-height:100vh; position:relative; overflow-x:hidden; }
+  body::before, body::after{ content:""; position:fixed; width:60vmax; height:60vmax; border-radius:50%;
+    filter:blur(90px); opacity:.30; pointer-events:none; z-index:0; }
+  body::before{ top:-22vmax; left:-16vmax;
+    background:radial-gradient(circle at 35% 35%, #7c5cff, transparent 62%), radial-gradient(circle at 70% 70%, #123a8f, transparent 60%); }
+  body::after{ bottom:-26vmax; right:-18vmax;
+    background:radial-gradient(circle at 60% 40%, #0e7a4d, transparent 60%), radial-gradient(circle at 30% 70%, #8f2a7a, transparent 62%); }
+  .wrap{ position:relative; z-index:1; max-width:920px; margin:0 auto; padding:20px 16px 46px; }
+  .back{ color:#8fd0ff; text-decoration:none; font-weight:700; font-size:.95rem; }
+  .back:hover{ text-decoration:underline; }
+  .hero-art{ margin-top:14px; border:1px solid var(--line); border-radius:18px; overflow:hidden; line-height:0;
+    box-shadow:0 22px 60px rgba(0,0,0,.5); }
+  .hero-art svg{ width:100%; height:auto; display:block; }
+  h1{ margin:22px 0 8px; font-size:clamp(2rem,6.4vw,3.1rem); font-weight:900; line-height:1.04; }
+  .desc{ color:#c6d4ea; font-size:clamp(1rem,2.8vw,1.14rem); line-height:1.6; margin:0 0 14px; max-width:700px; }
+  .badges{ display:flex; flex-wrap:wrap; gap:6px; margin:0 0 22px; }
+  .badge{ font-size:.74rem; font-weight:700; letter-spacing:.03em; color:#cfe0ff;
+    background:rgba(124,92,255,.16); border:1px solid rgba(124,92,255,.4); padding:3px 10px; border-radius:999px; }
+  .play-btn{ display:block; width:100%; border:0; cursor:pointer; text-align:center;
+    font-family:inherit; font-weight:900; letter-spacing:.04em; font-size:clamp(1.25rem,4.4vw,1.7rem); color:#08130c;
+    background:linear-gradient(92deg,#7ee787,#35e0ff); padding:18px 20px; border-radius:16px;
+    box-shadow:0 14px 40px rgba(53,224,255,.35);
+    transition:transform .15s ease, box-shadow .15s ease; }
+  .play-btn:hover{ transform:translateY(-2px) scale(1.01); box-shadow:0 20px 52px rgba(53,224,255,.5); }
+  .play-note{ text-align:center; color:var(--muted); font-size:.9rem; margin:10px 0 0; }
+  .play-note a{ color:#8fd0ff; }
+  .panel{ margin-top:28px; background:linear-gradient(180deg,var(--card),#0a1020);
+    border:1px solid var(--line); border-radius:16px; padding:20px 20px 8px; }
+  .panel h2{ margin:0 0 12px; font-size:1.15rem; letter-spacing:.02em; }
+  .cols{ display:grid; grid-template-columns:1fr 1fr; gap:6px 28px; }
+  @media (max-width:640px){ .cols{ grid-template-columns:1fr; } }
+  .cols h3{ margin:0 0 8px; font-size:.95rem; color:#7ee787; }
+  .cols ul{ margin:0 0 14px; padding-left:18px; color:#c6d4ea; line-height:1.55; font-size:.95rem; }
+  footer{ margin-top:30px; text-align:center; color:var(--muted); font-size:.88rem; line-height:1.6; }
+  footer a{ color:#8fd0ff; }
+  /* in-page player */
+  #player{ display:none; position:fixed; inset:0; z-index:50; background:#000; flex-direction:column; }
+  #player.open{ display:flex; }
+  #player .bar{ display:flex; align-items:center; gap:12px; padding:8px 12px; background:#0d1424; border-bottom:1px solid var(--line); }
+  #player .bar .t{ font-weight:800; font-size:.95rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  #player .bar button{ margin-left:auto; font-family:inherit; cursor:pointer; font-weight:800; font-size:.9rem;
+    color:var(--ink); background:#1a2742; border:1px solid var(--line); border-radius:9px; padding:7px 14px; }
+  #player iframe{ flex:1; width:100%; border:0; background:#000; }
 </style>
 </head>
 <body>
-<header class="top">
-  <h1>SOUTH JERSEY <span class="neon">FLAIR</span></h1>
-  <p>A <a href="https://sensicode99.com">SENSICODE99</a> game · watch the routine · repeat the routine · don't drop the bottle</p>
-</header>
-
-<div id="wrap">
-  <div id="hud">
-    <div class="stat">Round<b id="roundTxt">–</b></div>
-    <div class="stat">Score<b id="scoreTxt">0</b></div>
-    <div class="stat">Bottles<b id="strikeTxt">🍾🍾🍾</b></div>
-    <div class="stat wide">Crowd hype<b style="display:none"></b><div id="hypeBar"><div id="hypeFill"></div></div></div>
-    <div class="stat">Best<b id="bestTxt">–</b></div>
-    <button class="hbtn" id="pauseBtn">⏸ Pause</button>
-  </div>
-
-  <div id="gameBox">
-    <canvas id="game" width="960" height="540" aria-label="South Jersey Flair memory game"></canvas>
-
-    <div class="overlay" id="startScreen">
-      <h2>🍾 SOUTH JERSEY FLAIR</h2>
-      <p>Down the shore, the bartender doesn't just pour — he performs. Watch his
-         flair routine light up move by move, then <b>repeat it back</b> in the
-         exact same order. Every round the routine grows. The crowd is watching,
-         the tips are flowing… just don't drop the bottle.</p>
-      <div class="howto">
-        👀 <b>Watch</b> the routine — each move flashes on stage and on the buttons below.<br>
-        👆 <b>Your turn:</b> tap the move buttons in the same order. Desktop: click, or press keys <b>1–6</b>.<br>
-        ⭐ +10 a move · round bonus grows every round · fill the hype meter for a <b>+50 CROWD GOES WILD</b> bonus.<br>
-        💥 Wrong move = a dropped bottle. <b>Three drops and the show is over.</b><br>
-        ⏸ <b>P</b> or the Pause button to pause.
+<div class="wrap" id="page">
+  <a class="back" href="../">← All games</a>
+  <div class="hero-art"><svg class="card-svg" viewBox="0 0 340 230" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+<defs>
+<linearGradient id="sjf-sky" x2="0" y2="1"><stop offset="0" stop-color="#3b1663"/><stop offset=".48" stop-color="#a51c6e"/><stop offset=".78" stop-color="#ff7b3d"/><stop offset="1" stop-color="#ffc94d"/></linearGradient>
+<linearGradient id="sjf-sea" x2="0" y2="1"><stop offset="0" stop-color="#ff9a5c"/><stop offset=".25" stop-color="#7b3f8c"/><stop offset="1" stop-color="#173f6e"/></linearGradient>
+<linearGradient id="sjf-card" x2="0" y2="1"><stop offset="0" stop-color="#fff8e6"/><stop offset="1" stop-color="#ffd9a8"/></linearGradient>
+<radialGradient id="sjf-sun"><stop offset="0" stop-color="#fff3a8"/><stop offset=".7" stop-color="#ffd23f"/><stop offset="1" stop-color="#ff9a3d"/></radialGradient>
+<rect id="sjf-c" x="-33" y="-45" width="66" height="90" rx="11" fill="url(#sjf-card)"/>
+<rect id="sjf-i" x="-27" y="-39" width="54" height="62" rx="8"/>
+<g id="sjf-b"><path d="M-10 34V0q0-6 6-7V-22h8v15q6 1 6 7v34q0 5-5 5H-5q-5 0-5-5Z"/><rect x="-5" y="-28" width="10" height="7" rx="2" fill="#ffd23f"/><rect x="-7" y="8" width="14" height="15" rx="2" fill="#fff3df"/><circle cy="15" r="4.5" fill="#ff7b3d" stroke-width="2"/></g>
+<path id="sjf-a" d="M-10-4h9v-6l11 10-11 10v-6h-9Z"/>
+</defs>
+<rect width="340" height="150" fill="url(#sjf-sky)"/><circle cx="170" cy="142" r="52" fill="url(#sjf-sun)"/>
+<path d="M20 26h56M258 18h68" stroke="#5b2166" stroke-width="14" stroke-linecap="round"/>
+<rect y="146" width="340" height="34" fill="url(#sjf-sea)"/><path d="M150 148h40l10 30h-60Z" fill="#ffd23f" opacity=".55"/>
+<path d="M12 158q12-7 24 0t24 0M84 170q12-7 24 0t24 0M224 160q12-7 24 0t24 0" fill="none" stroke="#ffe3a3" stroke-width="3.5" stroke-linecap="round"/>
+<path d="M-4 34Q85 62 170 44q85 18 174-14" fill="none" stroke="#2a0f45" stroke-width="3.5"/>
+<path d="M34 46Q100 60 170 45q70 15 136-3" fill="none" stroke="#ffd23f" stroke-width="11" stroke-linecap="round" stroke-dasharray="0.1 45"/>
+<g stroke="#24103d" stroke-linejoin="round" stroke-linecap="round">
+<g fill="#ffd23f" opacity=".45" stroke="none"><rect x="8" y="50" width="76" height="100" rx="14"/><rect x="88" y="42" width="76" height="100" rx="14"/><rect x="248" y="50" width="76" height="100" rx="14"/></g>
+<rect x="166" y="30" width="82" height="108" rx="16" fill="#7ee8fa" stroke="none"/>
+<g transform="translate(46 100) rotate(-4)" stroke-width="4.5"><use href="#sjf-c"/><use href="#sjf-i" fill="#123a63" stroke-width="3"/>
+<path d="M-20 12q-2-34 22-42 20-6 20 14" fill="none" stroke="#7ee8fa" stroke-width="4" stroke-dasharray="2 8"/>
+<use href="#sjf-b" transform="translate(1 -8) rotate(-42)" fill="#12b5a5" stroke-width="3.5"/>
+<path d="M0 35h.1" stroke="#c2184e" stroke-width="11"/></g>
+<g transform="translate(126 92) rotate(3)" stroke-width="4.5"><use href="#sjf-c"/><use href="#sjf-i" fill="#5b1160" stroke-width="3"/>
+<path d="M-20 14q2-36 26-42 18-4 18 16" fill="none" stroke="#ffd23f" stroke-width="4" stroke-dasharray="2 8"/>
+<g transform="translate(0 -8) rotate(26)" stroke-width="3.5"><path d="M-15-18h30l-5 38H-10Z" fill="#d7e2ee"/><ellipse cy="-18" rx="15" ry="5" fill="#8fa3b8" stroke-width="3"/><path d="M-7-11l3 25" stroke="#fff" stroke-width="6"/><path d="M8-11l-2 25" stroke="#93a8bd" stroke-width="4"/></g>
+<path d="M-9 35h.1M9 35h.1" stroke="#c2184e" stroke-width="11"/></g>
+<g transform="translate(207 84)" stroke-width="5"><use href="#sjf-c" transform="scale(1.03 1.05)"/><use href="#sjf-i" fill="#0b5e6e" stroke-width="3" transform="scale(1.04 1.06)"/>
+<use href="#sjf-b" transform="translate(-11 -20) rotate(128) scale(.92)" fill="#ffcf3f" stroke-width="3.5"/>
+<path d="M5-18q6 12 4 20" fill="none" stroke="#ffd23f" stroke-width="5"/>
+<path d="M-3 2h31l-4 22H1Z" fill="#ff7b3d" stroke-width="3.5"/>
+<path d="M-18 37h.1M0 37h.1M18 37h.1" stroke="#12a5a0" stroke-width="11"/></g>
+<g transform="translate(286 100) rotate(4)" stroke-width="4.5"><use href="#sjf-c"/><use href="#sjf-i" fill="#7c2434" stroke-width="3"/>
+<path d="M-14-12h30l-4 32H-10Z" fill="#ef3e7b" stroke-width="3.5"/><path d="M-14-12h30l-1 8h-28Z" fill="#fff" opacity=".7" stroke="none"/>
+<circle cx="-12" cy="-16" r="13" fill="#ff9f2e" stroke-width="3.5"/><path d="M-12-26v20M-22-16h20M-19-23l14 14M-5-23l-14 14" stroke="#ffe3a3" stroke-width="2.5"/>
+<circle cx="14" cy="-20" r="8" fill="#c9184a" stroke-width="3"/><path d="M14-27q8-11 15-8" fill="none" stroke="#2f9e4f" stroke-width="3.5"/>
+<path d="M6-12q-4-14-14-16 2 14 14 16" fill="#2f9e4f" stroke-width="2.5"/>
+<path d="M-24 35h.1M-8 35h.1M8 35h.1M24 35h.1" stroke="#c2184e" stroke-width="10"/></g>
+<g fill="#ffd23f" stroke-width="3"><use href="#sjf-a" transform="translate(86 96)"/><use href="#sjf-a" transform="translate(166 88)"/><use href="#sjf-a" transform="translate(248 96)"/></g>
+</g>
+<g stroke="#24103d" stroke-width="4">
+<rect y="182" width="340" height="48" fill="#8a4a20"/><rect x="-4" y="176" width="348" height="12" fill="#c97c35"/>
+<path d="M0 198h340M0 214h340M46 188v42M236 188v42M296 188v42" stroke="#5d2d17"/>
+</g>
+<g stroke="#24103d" stroke-width="4" stroke-linejoin="round">
+<rect x="14" y="186" width="92" height="44" rx="5" fill="#6d3418"/><rect x="8" y="178" width="104" height="13" rx="6" fill="#f2a84e"/>
+<path d="M36 198v32M86 198v32" stroke="#3f1c0a"/>
+<path d="M28 180v-26q0-5 5-6v-10h6v10q5 1 5 6v26Z" fill="#12b5a5" stroke-width="3.5"/>
+<path d="M84 160h18l-3 20H87Z" fill="#ef3e7b" stroke-width="3.5"/><circle cx="86" cy="157" r="7" fill="#ff9f2e" stroke-width="3"/>
+</g>
+<g stroke="#24103d" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+<path d="M150 230l6-42q3-16 24-18 22 2 25 20l5 40Z" fill="#fff3df"/>
+<path d="M156 230l6-52 18 20v32ZM205 230l-6-52-18 20v32Z" fill="#d63a4e"/>
+<path d="M172 173h17l-9 13Z" fill="#123a63"/>
+<path d="M200 180q26-14 28-38l-20-6q-4 22-18 32Z" fill="#fff3df"/>
+<circle cx="218" cy="138" r="10" fill="#f2b183"/><path d="M214 130l-6-18" stroke="#f2b183" stroke-width="7"/>
+<path d="M160 182q-28-4-40 12l14 14q12-10 28-8Z" fill="#fff3df"/><circle cx="126" cy="200" r="10" fill="#f2b183"/>
+<use href="#sjf-b" transform="translate(112 178) rotate(-52) scale(.9)" fill="#3a86d6" stroke-width="3.5"/>
+<path d="M88 196q-2-28 20-38" fill="none" stroke="#7ee8fa" stroke-dasharray="2 8"/>
+<circle cx="180" cy="150" r="24" fill="#f2b183"/>
+<path d="M156 146q-2-26 27-25 24 1 21 27-7-17-24-15-17-2-24 13Z" fill="#2b170f"/>
+<path d="M161 161q6 17 19 17t20-17q-8 7-20 6-12 1-19-6Z" fill="#2b170f"/>
+<circle cx="171" cy="147" r="3" fill="#24103d" stroke="none"/><circle cx="190" cy="147" r="3" fill="#24103d" stroke="none"/>
+<path d="M174 160q6 5 13 0" fill="none" stroke="#7c3b24" stroke-width="3"/>
+</g>
+<g stroke="#24103d" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+<path d="M292 230l8-62" stroke="#5d2d17" stroke-width="6"/>
+<path d="M244 178q8-36 56-38 38 2 42 32-16-10-28 0-12-12-24 0-12-12-24 0-12-8-22 6Z" fill="#12b5a5"/>
+</g>
+</svg></div>
+  <h1>South Jersey Flair</h1>
+  <p class="desc">The shore&#x27;s memory game: the bartender performs a flair routine — bottle flips, tin tosses, high pours. Watch it, memorize it, repeat it back move for move. Three dropped bottles ends the show.</p>
+  <div class="badges"><span class="badge">Memory Flair</span><span class="badge">~2 min runs</span><span class="badge">Memory</span><span class="badge">📱 Mobile ready</span></div>
+  <button class="play-btn" id="playBtn" type="button">▶ PLAY SOUTH JERSEY FLAIR</button>
+  <p class="play-note">Free · No download · Plays right here — or <a href="play.html">open the game directly</a>. Your scores and saves keep working: this page and the game live on the same site.</p>
+  <section class="panel">
+    <h2>🎮 How to play</h2>
+    <div class="cols">
+      <div>
+        <h3>🖥️ Desktop</h3>
+        <ul>          <li>Enter a move: Click a move button, or keys 1–6</li>
+          <li>Start / encore: Click the button, Enter or Space</li>
+          <li>Pause / resume: P</li></ul>
       </div>
-      <button class="bigbtn" id="startBtn">START THE ROUTINE</button>
-      <p class="bestline" id="bestLine"></p>
+      <div>
+        <h3>📱 Mobile</h3>
+        <ul>          <li>Enter a move: Tap a move button</li>
+          <li>Start / encore: Tap the button</li>
+          <li>Pause / resume: Pause button</li></ul>
+      </div>
     </div>
-
-    <div class="overlay hidden" id="endScreen">
-      <h2>💥 SHOW OVER</h2>
-      <p id="endText"></p>
-      <button class="bigbtn" id="againBtn">ENCORE</button>
-      <p class="bestline" id="endBestLine"></p>
-    </div>
-
-    <div class="overlay hidden" id="pauseScreen">
-      <h2>⏸ PAUSED</h2>
-      <p>The crowd holds its breath…</p>
-      <button class="bigbtn" id="resumeBtn">RESUME</button>
-    </div>
-  </div>
-
-  <div id="moves">
-    <button class="mvbtn" id="mv0" style="--c:#7c5cff"><span class="ic">🍾</span><span class="nm">Bottle Flip</span><span class="ky">KEY 1</span></button>
-    <button class="mvbtn" id="mv1" style="--c:#39c2d7"><span class="ic">🥫</span><span class="nm">Tin Toss</span><span class="ky">KEY 2</span></button>
-    <button class="mvbtn" id="mv2" style="--c:#ffd94d"><span class="ic">🍸</span><span class="nm">Pour High</span><span class="ky">KEY 3</span></button>
-    <button class="mvbtn" id="mv3" style="--c:#ff5ca8"><span class="ic">🍒</span><span class="nm">Garnish Flick</span><span class="ky">KEY 4</span></button>
-    <button class="mvbtn" id="mv4" style="--c:#f58a2d"><span class="ic">🥃</span><span class="nm">Glass Catch</span><span class="ky">KEY 5</span></button>
-    <button class="mvbtn" id="mv5" style="--c:#6ea8ff"><span class="ic">🌀</span><span class="nm">Napkin Twirl</span><span class="ky">KEY 6</span></button>
-  </div>
-
-  <div id="msg"></div>
-  <p class="hint">Watch the routine, then tap the moves back in order · keys 1–6 work too · P pauses</p>
+  </section>
+  <footer>Built by <a href="https://github.com/SensiCode99">SensiCode99</a> · <a href="https://games.sensicode99.com/">SENSICODE99 Games</a> · <a href="https://sensidose.sensicode99.com">🎧 SensiDose</a></footer>
 </div>
-
-<footer>
-  Free in your browser · no downloads · <a href="https://games.sensicode99.com">More SENSICODE99 games</a>
-</footer>
-
+<div id="player" role="dialog" aria-label="South Jersey Flair — game player">
+  <div class="bar"><span class="t">▶ South Jersey Flair</span><button id="closeBtn" type="button">✕ Close game</button></div>
+  <iframe id="gameFrame" title="South Jersey Flair" allow="autoplay; fullscreen; gamepad" allowfullscreen></iframe>
+</div>
 <script>
-(function () {
-  'use strict';
-
-  /* ============================== moves ============================== */
-  var MOVES = [
-    { name: 'Bottle Flip',   icon: '🍾', color: '#7c5cff' },
-    { name: 'Tin Toss',      icon: '🥫', color: '#39c2d7' },
-    { name: 'Pour High',     icon: '🍸', color: '#ffd94d' },
-    { name: 'Garnish Flick', icon: '🍒', color: '#ff5ca8' },
-    { name: 'Glass Catch',   icon: '🥃', color: '#f58a2d' },
-    { name: 'Napkin Twirl',  icon: '🌀', color: '#6ea8ff' }
-  ];
-  var rng = Math.random; // test hook can swap this
-
-  /* ============================== stats ============================== */
-  var STATS_KEY = 'sensicode99_game_stats';
-  var GAME_ID = 'south-jersey-flair';
-  function loadStats() {
-    try { return JSON.parse(localStorage.getItem(STATS_KEY) || '{}') || {}; }
-    catch (e) { return {}; }
-  }
-  function saveStats(patch) {
+  var player = document.getElementById('player');
+  var frame = document.getElementById('gameFrame');
+  function launch(){
+    if (!frame.getAttribute('src')) frame.setAttribute('src', 'play.html');
+    player.classList.add('open');
+    document.body.style.overflow = 'hidden';
     try {
-      var all = loadStats();
-      var s = all[GAME_ID] || { plays: 0, best: 0, bestLabel: '', seconds: 0, lastPlayed: '' };
-      patch(s);
-      all[GAME_ID] = s;
-      localStorage.setItem(STATS_KEY, JSON.stringify(all));
-    } catch (e) { /* private mode */ }
+      var p = player.requestFullscreen && player.requestFullscreen();
+      if (p && p.catch) p.catch(function(){});
+    } catch (e) { /* fullscreen is a bonus, never a blocker */ }
+    try { frame.focus(); } catch (e) {}
   }
-
-  /* ============ SENSICODE99 global tracker (fire-and-forget) ============
-     Anonymous play/time reporting + the Top-10 leaderboard initials flow.
-     A dead or blocked tracker changes nothing: every call is wrapped. */
-  var TRACKER_URL = 'https://sensicode99-stats.sensimillhai.workers.dev';
-  var TRK_ID = 'south-jersey-flair';
-  var trkPending = 0;   /* seconds of play not yet reported */
-  var trkRunWave = 0;   /* mount-fund-defense only: highest wave cleared this run */
-  function trkSend(payload) {
-    try {
-      var body = JSON.stringify(payload);
-      if (navigator.sendBeacon) {
-        navigator.sendBeacon(TRACKER_URL + '/report', new Blob([body], { type: 'text/plain' }));
-      } else if (window.fetch) {
-        fetch(TRACKER_URL + '/report', { method: 'POST', body: body, keepalive: true, headers: { 'Content-Type': 'text/plain' } }).then(function () {}, function () {});
-      }
-    } catch (e) { /* tracker is optional — the game plays on */ }
+  function closeGame(){
+    player.classList.remove('open');
+    document.body.style.overflow = '';
+    if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(function(){});
   }
-  function trkPlay() { trkSend({ game: TRK_ID, play: 1, seconds: 0 }); }
-  function trkTick(add) {
-    if (!(add > 0)) return;
-    trkPending += add;
-    if (trkPending >= 30) {
-      var chunk = Math.floor(trkPending / 30) * 30;
-      trkPending -= chunk;
-      trkSend({ game: TRK_ID, seconds: chunk });
-    }
-  }
-  function trkFlush() {
-    var whole = Math.floor(trkPending);
-    if (whole > 0) { trkPending -= whole; trkSend({ game: TRK_ID, seconds: whole }); }
-  }
-  if (window.addEventListener) window.addEventListener('pagehide', trkFlush);
-  function trkGameOver(score, label) {
-    trkFlush();
-    trkSend({ game: TRK_ID, seconds: 0, score: score, bestLabel: label });
-    trkBoardPrompt(score, label);
-  }
-  function trkFetchStats(cb) {
-    var done = false;
-    function finish(data) { if (!done) { done = true; cb(data); } }
-    try {
-      if (!window.fetch) { finish(null); return; }
-      setTimeout(function () { finish(null); }, 3000);
-      fetch(TRACKER_URL + '/stats', { cache: 'no-store' }).then(function (r) {
-        if (!r.ok) throw new Error('stats');
-        return r.json();
-      }).then(function (data) { finish(data); }).catch(function () { finish(null); });
-    } catch (e) { finish(null); }
-  }
-  function trkBoardPrompt(score, label) {
-    try {
-      if (!(score > 0)) return;
-      trkFetchStats(function (data) {
-        if (!data || !data.boards) return;
-        var board = data.boards[TRK_ID] || [];
-        var qualifies = board.length < 10 || score > board[board.length - 1].score;
-        if (qualifies) trkShowInitials(score, label);
-      });
-    } catch (e) { /* silent */ }
-  }
-    function trkClaimName(name) {
-    /* Members club: if this device plays under `name` but has no member
-       number yet, claim it (or fetch the number) — fire-and-forget. A taken
-       name or a dead tracker is ignored silently; the claim surfaces on the
-       hub / leaderboards pages handle the messaging. */
-    try {
-      var user = '', no = '';
-      try { user = localStorage.getItem('sensicode99_username') || ''; } catch (e) {}
-      try { no = localStorage.getItem('sensicode99_member_no') || ''; } catch (e) {}
-      if (no) return;
-      if (user && user !== name) return;
-      if (!window.fetch) return;
-      fetch(TRACKER_URL + '/register', { method: 'POST', body: JSON.stringify({ name: name }), headers: { 'Content-Type': 'text/plain' } })
-        .then(function (r) { return r.ok ? r.json() : null; })
-        .then(function (res) {
-          if (res && res.ok) {
-            try {
-              if (!user) localStorage.setItem('sensicode99_username', res.name || name);
-              if (typeof res.memberNo === 'number') localStorage.setItem('sensicode99_member_no', String(res.memberNo));
-            } catch (e) {}
-          }
-        })
-        .catch(function () { /* silent */ });
-    } catch (e) { /* silent */ }
-  }
-  function trkShowInitials(score, label) {
-    try {
-      if (document.getElementById('trkOverlay')) return;
-      var last = '';
-      try { last = localStorage.getItem('sensicode99_username') || localStorage.getItem(TRK_ID + '_initials') || ''; } catch (e) {}
-      var ov = document.createElement('div');
-      ov.id = 'trkOverlay';
-      ov.setAttribute('style', 'position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:9999;background:#0d1420;border:2px solid #ffd94d;border-radius:12px;padding:14px 16px;color:#e8edf5;font-family:ui-monospace,Menlo,Consolas,monospace;text-align:center;box-shadow:0 10px 34px rgba(0,0,0,.55);max-width:92vw;');
-      var head = document.createElement('div');
-      head.textContent = '🏆 TOP 10 — ENTER YOUR NAME';
-      head.setAttribute('style', 'font-size:15px;letter-spacing:.12em;margin-bottom:8px;');
-      ov.appendChild(head);
-      var row = document.createElement('div');
-      var input = document.createElement('input');
-      input.type = 'text';
-      input.maxLength = 10;
-      input.placeholder = 'YOUR NAME';
-      input.value = last;
-      input.setAttribute('style', 'width:230px;font-size:22px;text-align:center;letter-spacing:.18em;text-transform:uppercase;font-family:inherit;background:#131a28;color:#ffd94d;border:1px solid #26334d;border-radius:8px;padding:6px 4px 6px 10px;');
-      var btn = document.createElement('button');
-      btn.type = 'button';
-      btn.textContent = 'SAVE';
-      btn.setAttribute('style', 'margin-left:10px;font-size:16px;font-family:inherit;letter-spacing:.1em;background:#ffd94d;color:#0d1420;border:0;border-radius:8px;padding:9px 16px;cursor:pointer;font-weight:700;');
-      var close = document.createElement('button');
-      close.type = 'button';
-      close.textContent = '✕';
-      close.setAttribute('style', 'margin-left:8px;font-size:14px;background:transparent;color:#9fb0c7;border:0;cursor:pointer;');
-      close.onclick = function () { if (ov.parentNode) ov.parentNode.removeChild(ov); };
-      btn.onclick = function () {
-        btn.disabled = true;
-        var name = (input.value || '').toUpperCase().replace(/[^A-Z0-9_-]/g, '').slice(0, 10) || 'ACE';
-        try { localStorage.setItem(TRK_ID + '_initials', name); } catch (e) {}
-        trkClaimName(name);
-        function finish(msg) {
-          ov.innerHTML = '';
-          var line = document.createElement('div');
-          line.textContent = msg;
-          line.setAttribute('style', 'font-size:16px;letter-spacing:.08em;');
-          ov.appendChild(line);
-          setTimeout(function () { if (ov.parentNode) ov.parentNode.removeChild(ov); }, 4200);
-        }
-        try {
-          fetch(TRACKER_URL + '/report', { method: 'POST', body: JSON.stringify({ game: TRK_ID, board: { name: name, score: score, label: label } }), headers: { 'Content-Type': 'text/plain' } })
-            .then(function (r) { if (!r.ok) throw new Error('post'); return r.json(); })
-            .then(function (res) {
-              if (res && typeof res.rank === 'number' && res.rank > 0) finish('🏆 #' + res.rank + ' on the board!');
-              else if (res && res.rank === -1) finish("So close — didn't crack the Top 10");
-              else if (ov.parentNode) ov.parentNode.removeChild(ov);
-            })
-            .catch(function () { if (ov.parentNode) ov.parentNode.removeChild(ov); });
-        } catch (e) { if (ov.parentNode) ov.parentNode.removeChild(ov); }
-      };
-      row.appendChild(input);
-      row.appendChild(btn);
-      row.appendChild(close);
-      ov.appendChild(row);
-      document.body.appendChild(ov);
-      try { input.focus(); input.select(); } catch (e) {}
-    } catch (e) { /* silent */ }
-  }
-  function fmt(n) { return n.toLocaleString('en-US'); }
-
-  /* ==== AUDIO ============================================================
-     South Jersey Flair music + SFX: 100% synthesized WebAudio — no audio
-     files. A Jersey-shore party bounce (96 BPM, C major) plays under the
-     show, and each of the six moves owns a distinct cue tone — a C-major
-     pentatonic ladder, low to high in button order, each with its own
-     timbre — so the routine can be learned by ear, Simon-style.
-     Failure-proof by design: the context is only created on a user
-     gesture, and every entry point is wrapped — if audio is blocked,
-     missing, or broken, the game plays exactly as it did without it. */
-  var AU = (function () {
-    var MUTE_KEY = 'sjf_muted';
-    var ctx = null;        // AudioContext (lazy — first user gesture only)
-    var master = null;     // master gain -> compressor -> destination
-    var musicBus = null;   // groove gain (faded in/out with the show)
-    var sfxBus = null;     // effects gain
-    var padFilter = null;  // shared lowpass for the chord pad + plucks
-    var bassFilter = null; // shared lowpass for the bass line
-    var noiseBuf = null;   // shared 1s white-noise buffer
-    var started = false;   // context successfully created at least once
-    var musicPlaying = false;
-    var schedTimer = null;
-    var step = 0;          // 8th-note position in the 32-step (4-bar) loop
-    var nextStepTime = 0;
-    var muted = false;
-    try { muted = localStorage.getItem(MUTE_KEY) === '1'; } catch (e) { /* private mode */ }
-
-    var BPM = 96;
-    var STEP_DUR = 60 / BPM / 2;   // one 8th note = 0.3125s
-    var MUSIC_LEVEL = 0.8;         // music bus level while the show runs
-    // One chord per bar: C — G — Am — F (I–V–vi–IV), the boardwalk loop.
-    // pad = chord voicing (MIDI); root/fifth = bass line notes (MIDI).
-    var BARS = [
-      { pad: [60, 64, 67, 71], root: 48, fifth: 55 },  // C  (Cmaj7 colour)
-      { pad: [59, 62, 67, 71], root: 43, fifth: 50 },  // G
-      { pad: [57, 60, 64, 69], root: 45, fifth: 52 },  // Am
-      { pad: [57, 60, 65, 69], root: 41, fifth: 48 }   // F  (Fmaj7 colour)
-    ];
-    function mf(m) { return 440 * Math.pow(2, (m - 69) / 12); }
-
-    function ensureCtx() {
-      if (ctx) {
-        if (ctx.state === 'suspended') { try { ctx.resume(); } catch (e) {} }
-        return true;
-      }
-      try {
-        var AC = window.AudioContext || window.webkitAudioContext;
-        if (!AC) return false;
-        ctx = new AC();
-        var comp = ctx.createDynamicsCompressor();
-        comp.threshold.value = -16; comp.knee.value = 18; comp.ratio.value = 5;
-        comp.attack.value = 0.004; comp.release.value = 0.24;
-        comp.connect(ctx.destination);
-        master = ctx.createGain();
-        master.gain.value = muted ? 0 : 0.9;
-        master.connect(comp);
-        musicBus = ctx.createGain(); musicBus.gain.value = 0.0001; musicBus.connect(master);
-        sfxBus = ctx.createGain(); sfxBus.gain.value = 0.9; sfxBus.connect(master);
-        padFilter = ctx.createBiquadFilter(); padFilter.type = 'lowpass';
-        padFilter.frequency.value = 1500; padFilter.Q.value = 0.4; padFilter.connect(musicBus);
-        bassFilter = ctx.createBiquadFilter(); bassFilter.type = 'lowpass';
-        bassFilter.frequency.value = 430; bassFilter.Q.value = 0.4; bassFilter.connect(musicBus);
-        noiseBuf = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
-        var d = noiseBuf.getChannelData(0);
-        for (var i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
-        started = true;
-        return true;
-      } catch (e) { ctx = null; return false; }
-    }
-
-    /* ------------------------- music voices ------------------------- */
-    function padNote(midi, t, dur) {
-      // brighter and bouncier than the bar games: quicker attack, shorter bleed
-      var g = ctx.createGain();
-      g.gain.setValueAtTime(0.0001, t);
-      g.gain.exponentialRampToValueAtTime(0.042, t + 0.22);
-      g.gain.setValueAtTime(0.042, t + Math.max(0.22, dur - 0.35));
-      g.gain.exponentialRampToValueAtTime(0.0001, t + dur + 0.3);
-      var o1 = ctx.createOscillator(); o1.type = 'triangle'; o1.frequency.value = mf(midi);
-      var o2 = ctx.createOscillator(); o2.type = 'sine'; o2.frequency.value = mf(midi); o2.detune.value = 5;
-      var g2 = ctx.createGain(); g2.gain.value = 0.5;
-      o1.connect(g); o2.connect(g2); g2.connect(g);
-      g.connect(padFilter);
-      o1.start(t); o2.start(t);
-      o1.stop(t + dur + 0.35); o2.stop(t + dur + 0.35);
-    }
-    function bassNote(midi, t, dur, peak) {
-      var g = ctx.createGain();
-      g.gain.setValueAtTime(0.0001, t);
-      g.gain.exponentialRampToValueAtTime(peak, t + 0.012);
-      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-      var o = ctx.createOscillator(); o.type = 'sine'; o.frequency.value = mf(midi);
-      var o2 = ctx.createOscillator(); o2.type = 'triangle'; o2.frequency.value = mf(midi);
-      var g2 = ctx.createGain(); g2.gain.value = 0.35;
-      o.connect(g); o2.connect(g2); g2.connect(g);
-      g.connect(bassFilter);
-      o.start(t); o2.start(t);
-      o.stop(t + dur + 0.05); o2.stop(t + dur + 0.05);
-    }
-    function pluck(midi, t) {
-      // the party bounce: a short, springy chord-tone pluck on the offbeats
-      var g = ctx.createGain();
-      g.gain.setValueAtTime(0.0001, t);
-      g.gain.exponentialRampToValueAtTime(0.06, t + 0.005);
-      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.17);
-      var o = ctx.createOscillator(); o.type = 'triangle'; o.frequency.value = mf(midi);
-      var o2 = ctx.createOscillator(); o2.type = 'sine'; o2.frequency.value = mf(midi); o2.detune.value = 4;
-      var g2 = ctx.createGain(); g2.gain.value = 0.5;
-      o.connect(g); o2.connect(g2); g2.connect(g);
-      g.connect(padFilter);
-      o.start(t); o2.start(t);
-      o.stop(t + 0.2); o2.stop(t + 0.2);
-    }
-
-    /* ------------------------- music scheduler ------------------------- */
-    var PLUCK_AT = { 1: 2, 3: 3, 5: 1, 6: 3, 7: 2 };  // 8th-step -> index into bar.pad
-    function scheduleStep(s, t) {
-      var bar = BARS[Math.floor(s / 8) % 4];
-      var inBar = s % 8;
-      if (inBar === 0) {
-        for (var i = 0; i < bar.pad.length; i++) padNote(bar.pad[i], t, STEP_DUR * 8);
-      }
-      if (inBar === 0) bassNote(bar.root, t, STEP_DUR * 2.2, 0.16);
-      if (inBar === 2) bassNote(bar.root, t, STEP_DUR * 0.9, 0.11);
-      if (inBar === 4) bassNote(bar.fifth, t, STEP_DUR * 1.3, 0.13);
-      if (inBar === 6) bassNote(bar.root, t, STEP_DUR * 0.9, 0.11);
-      if (inBar === 7) bassNote(bar.root + 12, t, STEP_DUR * 0.85, 0.09);
-      var pi = PLUCK_AT[inBar];
-      if (pi !== undefined) pluck(bar.pad[pi], t);
-    }
-    function tick() {
-      if (!ctx) return;
-      if (!musicPlaying || ctx.state !== 'running') {
-        // stay parked just ahead of the clock so resume never bursts
-        nextStepTime = Math.max(nextStepTime, ctx.currentTime + 0.06);
-        return;
-      }
-      if (nextStepTime < ctx.currentTime - 0.1) nextStepTime = ctx.currentTime + 0.05;
-      while (nextStepTime < ctx.currentTime + 0.18) {
-        try { scheduleStep(step, nextStepTime); } catch (e) { /* skip a step, keep bouncing */ }
-        nextStepTime += STEP_DUR;
-        step = (step + 1) % 32;
-      }
-    }
-    function startMusic() {
-      if (!ensureCtx()) return;
-      musicPlaying = true;
-      try {
-        musicBus.gain.cancelScheduledValues(ctx.currentTime);
-        musicBus.gain.setTargetAtTime(MUSIC_LEVEL, ctx.currentTime, 0.5);
-      } catch (e) {}
-      if (!schedTimer) {
-        step = 0;
-        nextStepTime = ctx.currentTime + 0.08;
-        schedTimer = setInterval(tick, 90);
-      }
-    }
-    function stopMusic() {
-      musicPlaying = false;
-      if (ctx && musicBus) {
-        try { musicBus.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.22); } catch (e) {}
-      }
-    }
-
-    /* ------------------------- sfx helpers ------------------------- */
-    function blip(midi, t, peak, dur, detune) {
-      var o = ctx.createOscillator(); o.type = 'sine'; o.frequency.value = mf(midi);
-      if (detune) o.detune.value = detune;
-      var g = ctx.createGain();
-      g.gain.setValueAtTime(0.0001, t);
-      g.gain.exponentialRampToValueAtTime(peak, t + 0.006);
-      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-      o.connect(g); g.connect(sfxBus);
-      o.start(t); o.stop(t + dur + 0.05);
-    }
-    function noiseHit(t, freq, q, peak, dur, type) {
-      var src = ctx.createBufferSource(); src.buffer = noiseBuf; src.loop = true;
-      src.playbackRate.value = 0.9 + Math.random() * 0.2;
-      var f = ctx.createBiquadFilter(); f.type = type || 'bandpass'; f.frequency.value = freq; f.Q.value = q;
-      var g = ctx.createGain();
-      g.gain.setValueAtTime(0.0001, t);
-      g.gain.exponentialRampToValueAtTime(peak, t + 0.008);
-      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-      src.connect(f); f.connect(g); g.connect(sfxBus);
-      src.start(t, Math.random() * 0.5); src.stop(t + dur + 0.05);
-    }
-
-    /* ------------------------- the six cue tones -------------------------
-       One learnable tone per move: a C-major pentatonic ladder ascending
-       in button order (key 1 lowest, key 6 highest), and every move gets
-       its own timbre so pitch AND texture say which move it was. The
-       same tone plays when the routine shows the move and when the
-       player presses it — that's what makes the sequence learnable. */
-    var CUES = [
-      { midi: 60, kind: 'flip'  },  // 1 Bottle Flip   — C4, warm triangle settle
-      { midi: 64, kind: 'tin'   },  // 2 Tin Toss      — E4, metallic inharmonic ring
-      { midi: 67, kind: 'pour'  },  // 3 Pour High     — G4, gliding sine + swish
-      { midi: 69, kind: 'flick' },  // 4 Garnish Flick — A4, quick pitch snap
-      { midi: 72, kind: 'glass' },  // 5 Glass Catch   — C5, pure glass ring
-      { midi: 76, kind: 'twirl' }   // 6 Napkin Twirl  — E5, airy noise swirl
-    ];
-    function cueVoice(type, freq, t, peak, dur, glideTo, glideT) {
-      var o = ctx.createOscillator(); o.type = type;
-      o.frequency.setValueAtTime(freq, t);
-      if (glideTo) o.frequency.exponentialRampToValueAtTime(glideTo, t + glideT);
-      var g = ctx.createGain();
-      g.gain.setValueAtTime(0.0001, t);
-      g.gain.exponentialRampToValueAtTime(peak, t + 0.007);
-      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-      o.connect(g); g.connect(sfxBus);
-      o.start(t); o.stop(t + dur + 0.05);
-    }
-    function cueToneAt(i, t) {
-      var c = CUES[i]; if (!c) return;
-      var f = mf(c.midi);
-      if (c.kind === 'flip') {
-        cueVoice('triangle', f * 1.06, t, 0.30, 0.34, f, 0.05);
-        cueVoice('sine', f, t, 0.13, 0.30, 0, 0);
-      } else if (c.kind === 'tin') {
-        cueVoice('sine', f, t, 0.24, 0.42, 0, 0);
-        cueVoice('sine', f * 2.76, t, 0.09, 0.30, 0, 0);
-        cueVoice('sine', f * 5.41, t, 0.035, 0.18, 0, 0);
-      } else if (c.kind === 'pour') {
-        cueVoice('sine', f * 1.18, t, 0.26, 0.42, f, 0.16);
-        noiseHit(t, 800, 0.6, 0.05, 0.28, 'lowpass');
-      } else if (c.kind === 'flick') {
-        cueVoice('sine', f * 1.6, t, 0.26, 0.22, f, 0.05);
-        cueVoice('triangle', f, t, 0.08, 0.12, 0, 0);
-      } else if (c.kind === 'glass') {
-        cueVoice('sine', f, t, 0.27, 0.55, 0, 0);
-        cueVoice('sine', f * 2, t, 0.07, 0.40, 0, 0);
-        cueVoice('sine', f * 3, t, 0.02, 0.25, 0, 0);
-      } else { // twirl — the sine rides a little gust of air
-        cueVoice('sine', f, t, 0.17, 0.40, 0, 0);
-        var src = ctx.createBufferSource(); src.buffer = noiseBuf; src.loop = true;
-        var bf = ctx.createBiquadFilter(); bf.type = 'bandpass'; bf.Q.value = 1.4;
-        bf.frequency.setValueAtTime(900, t);
-        bf.frequency.exponentialRampToValueAtTime(2600, t + 0.26);
-        var ng = ctx.createGain();
-        ng.gain.setValueAtTime(0.0001, t);
-        ng.gain.exponentialRampToValueAtTime(0.09, t + 0.06);
-        ng.gain.exponentialRampToValueAtTime(0.0001, t + 0.32);
-        src.connect(bf); bf.connect(ng); ng.connect(sfxBus);
-        src.start(t, Math.random() * 0.5); src.stop(t + 0.36);
-      }
-    }
-    function sCue(i) {
-      if (!ensureCtx()) return;
-      cueToneAt(i, ctx.currentTime);
-    }
-    function sCorrect(i) {
-      if (!ensureCtx()) return;
-      var t = ctx.currentTime;
-      cueToneAt(i, t);
-      var c = CUES[i]; if (!c) return;
-      // sparkle: the move's own octave + fifth, quick and bright
-      blip(c.midi + 12, t + 0.04, 0.07, 0.28, 0);
-      blip(c.midi + 19, t + 0.09, 0.055, 0.34, 0);
-    }
-
-    /* ------------------------- crowd + fail + sting ------------------------- */
-    function cheerSwell(big) {
-      // two detuned layers of bandpassed noise swelling up — a crowd, sort of
-      var t = ctx.currentTime;
-      var dur = big ? 1.2 : 0.85;
-      var peak = big ? 0.30 : 0.19;
-      var freqs = [950, 1250];
-      for (var i = 0; i < freqs.length; i++) {
-        var src = ctx.createBufferSource(); src.buffer = noiseBuf; src.loop = true;
-        src.playbackRate.value = 0.9 + i * 0.15;
-        var f = ctx.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = freqs[i]; f.Q.value = 0.45;
-        var g = ctx.createGain();
-        var t0 = t + i * 0.06;
-        var p = peak * (i === 0 ? 1 : 0.6);
-        g.gain.setValueAtTime(0.0001, t0);
-        g.gain.exponentialRampToValueAtTime(p, t0 + dur * 0.32);
-        g.gain.setValueAtTime(p * 0.8, t0 + dur * 0.55);
-        g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
-        src.connect(f); f.connect(g); g.connect(sfxBus);
-        src.start(t0, Math.random() * 0.5); src.stop(t0 + dur + 0.05);
-      }
-    }
-    function arp(notes, t, stagger, peak) {
-      for (var i = 0; i < notes.length; i++) blip(notes[i], t + i * stagger, peak, 0.4, 0);
-    }
-    function sRoundClear() {
-      if (!ensureCtx()) return;
-      var t = ctx.currentTime;
-      cheerSwell(false);
-      arp([72, 76, 79, 84], t + 0.05, 0.06, 0.10);  // C5 E5 G5 C6
-    }
-    function sWild() {
-      if (!ensureCtx()) return;
-      var t = ctx.currentTime;
-      cheerSwell(true);
-      arp([72, 76, 79, 84, 88, 91], t + 0.05, 0.055, 0.11);  // up two octaves
-    }
-    function sWrong() {
-      if (!ensureCtx()) return;
-      var t = ctx.currentTime;
-      // a record dragged back — bandpassed noise swept down twice, kept soft
-      var src = ctx.createBufferSource(); src.buffer = noiseBuf; src.loop = true;
-      var f = ctx.createBiquadFilter(); f.type = 'bandpass'; f.Q.value = 2.2;
-      f.frequency.setValueAtTime(2300, t);
-      f.frequency.exponentialRampToValueAtTime(320, t + 0.10);
-      f.frequency.setValueAtTime(1900, t + 0.12);
-      f.frequency.exponentialRampToValueAtTime(240, t + 0.24);
-      var g = ctx.createGain();
-      g.gain.setValueAtTime(0.0001, t);
-      g.gain.exponentialRampToValueAtTime(0.15, t + 0.02);
-      g.gain.setValueAtTime(0.15, t + 0.10);
-      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.26);
-      src.connect(f); f.connect(g); g.connect(sfxBus);
-      src.start(t, Math.random() * 0.5); src.stop(t + 0.30);
-      // dull thud underneath — the bottle hits the boards
-      var o = ctx.createOscillator(), og = ctx.createGain();
-      o.type = 'sine';
-      o.frequency.setValueAtTime(130, t);
-      o.frequency.exponentialRampToValueAtTime(48, t + 0.13);
-      og.gain.setValueAtTime(0.0001, t);
-      og.gain.exponentialRampToValueAtTime(0.28, t + 0.01);
-      og.gain.exponentialRampToValueAtTime(0.0001, t + 0.16);
-      o.connect(og); og.connect(sfxBus);
-      o.start(t); o.stop(t + 0.18);
-    }
-    function stingNote(midi, t) {
-      var o = ctx.createOscillator(), g = ctx.createGain();
-      o.type = 'triangle'; o.frequency.value = mf(midi);
-      g.gain.setValueAtTime(0.0001, t);
-      g.gain.exponentialRampToValueAtTime(0.16, t + 0.03);
-      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.55);
-      o.connect(g); g.connect(sfxBus);
-      o.start(t); o.stop(t + 0.6);
-    }
-    function sGameOver() {
-      stopMusic();
-      if (!ensureCtx()) return;
-      var t = ctx.currentTime + 0.05;
-      // two-note closer in key — G4 down to C4, "that's the show"
-      stingNote(67, t);
-      stingNote(60, t + 0.3);
-    }
-    function sClick() {
-      if (!ensureCtx()) return;
-      blip(79, ctx.currentTime, 0.06, 0.04, 0);  // G5 tick
-    }
-
-    /* ------------------------- mute: button + M key ------------------------- */
-    var muteBtn = null;
-    function paintBtn() { if (muteBtn) muteBtn.textContent = muted ? '🔇' : '🔊'; }
-    function setMuted(m) {
-      muted = !!m;
-      try { localStorage.setItem(MUTE_KEY, muted ? '1' : '0'); } catch (e) {}
-      if (ctx && master) {
-        try { master.gain.setTargetAtTime(muted ? 0 : 0.9, ctx.currentTime, 0.03); } catch (e) {}
-      }
-      paintBtn();
-    }
-    function toggleMute() {
-      setMuted(!muted);
-      if (!muted) sClick();  // a little tick to confirm the sound is back
-    }
-    try {
-      var wrap = document.getElementById('wrap');
-      if (wrap) {
-        if (!wrap.style.position) wrap.style.position = 'relative';
-        muteBtn = document.createElement('button');
-        muteBtn.type = 'button';
-        muteBtn.title = 'Toggle sound (M)';
-        muteBtn.setAttribute('aria-label', 'Toggle sound');
-        muteBtn.setAttribute('style', 'position:absolute;right:10px;bottom:10px;z-index:60;width:42px;height:42px;border-radius:50%;border:1px solid #26334d;background:rgba(13,20,32,.86);font-size:19px;line-height:1;cursor:pointer;color:#fff;padding:0;');
-        muteBtn.addEventListener('click', function (ev) {
-          if (ev && ev.stopPropagation) ev.stopPropagation();
-          toggleMute();
-        });
-        wrap.appendChild(muteBtn);
-        paintBtn();
-      }
-    } catch (e) { /* no button, no problem */ }
-    try {
-      window.addEventListener('keydown', function (ev) {
-        if (!ev || ev.code !== 'KeyM') return;
-        var tg = ev.target;
-        if (tg && (tg.tagName === 'INPUT' || tg.tagName === 'TEXTAREA')) return;
-        toggleMute();
-      });
-    } catch (e) { /* M key is a bonus, not a dependency */ }
-    // keep the party in the room: hush everything while the tab is hidden
-    try {
-      document.addEventListener('visibilitychange', function () {
-        try {
-          if (!ctx) return;
-          if (document.hidden) { if (ctx.state === 'running') ctx.suspend(); }
-          else if (started && ctx.state === 'suspended') ctx.resume();
-        } catch (e) {}
-      });
-    } catch (e) { /* visibility handling is a bonus too */ }
-
-    return {
-      start: function () { try { startMusic(); } catch (e) {} },
-      stop: function () { try { stopMusic(); } catch (e) {} },
-      cue: function (i) { try { sCue(i); } catch (e) {} },
-      correct: function (i) { try { sCorrect(i); } catch (e) {} },
-      wrong: function () { try { sWrong(); } catch (e) {} },
-      roundClear: function () { try { sRoundClear(); } catch (e) {} },
-      wild: function () { try { sWild(); } catch (e) {} },
-      gameOver: function () { try { sGameOver(); } catch (e) {} },
-      click: function () { try { sClick(); } catch (e) {} }
-    };
-  })();
-
-  /* ============================== dom ============================== */
-  function el(id) { return document.getElementById(id); }
-  var canvas = el('game'), ctx = canvas.getContext('2d');
-  var W = 960, H = 540;
-  var roundTxt = el('roundTxt'), scoreTxt = el('scoreTxt'), strikeTxt = el('strikeTxt'),
-      bestTxt = el('bestTxt'), hypeFill = el('hypeFill'), msgEl = el('msg'),
-      movesBox = el('moves'), startScreen = el('startScreen'), endScreen = el('endScreen'),
-      pauseScreen = el('pauseScreen'), endText = el('endText'),
-      bestLine = el('bestLine'), endBestLine = el('endBestLine');
-  var mvBtns = [el('mv0'), el('mv1'), el('mv2'), el('mv3'), el('mv4'), el('mv5')];
-
-  /* ============================== state ============================== */
-  // phase: menu | show | input | clear | over   (paused overlays any play phase)
-  var phase = 'menu', paused = false;
-  var round = 0, sequence = [], inputIdx = 0;
-  var strikes = 0, score = 0, movesNailed = 0, hype = 0;
-  var showT = 0, phaseT = 0, stageMove = -1, stagePop = 0;
-  var floaters = [], shards = [];
-  var playSeconds = 0, statTick = 0, endStats = null, litBtn = -2;
-  var cueIdx = -1; // audio: which show step last played its cue tone
-
-  function showStepDur() { return Math.max(0.40, 0.70 - (round - 1) * 0.022); }
-
-  function addFloater(x, y, text, color) {
-    floaters.push({ x: x, y: y, text: text, color: color || '#ffd94d', t: 0, life: 1.1 });
-  }
-  function burst(x, y, color) {
-    for (var i = 0; i < 9; i++) {
-      shards.push({ x: x, y: y, vx: (Math.random() - 0.5) * 360, vy: -(100 + Math.random() * 260), t: 0, color: color });
-    }
-  }
-  function setMsg(t) { msgEl.textContent = t || ''; }
-
-  function refreshHUD() {
-    roundTxt.textContent = round > 0 ? String(round) : '–';
-    scoreTxt.textContent = fmt(score);
-    var s = '';
-    for (var i = 0; i < 3; i++) s += i < (3 - strikes) ? '🍾' : '💥';
-    strikeTxt.textContent = s;
-    hypeFill.style.width = Math.round(hype) + '%';
-    var all = loadStats(), st = all[GAME_ID];
-    bestTxt.textContent = st && st.best > 0 ? fmt(st.best) : '–';
-  }
-  function setLit(i) {
-    if (i === litBtn) return;
-    litBtn = i;
-    for (var k = 0; k < 6; k++) {
-      if (k === i) mvBtns[k].classList.add('lit'); else mvBtns[k].classList.remove('lit');
-    }
-  }
-  function flashBtn(i, cls) {
-    var b = mvBtns[i];
-    b.classList.add(cls);
-    setTimeout(function () { b.classList.remove(cls); }, 260);
-  }
-
-  /* ============================== flow ============================== */
-  function startGame() {
-    round = 0; sequence = []; inputIdx = 0;
-    strikes = 0; score = 0; movesNailed = 0; hype = 0;
-    floaters = []; shards = []; endStats = null;
-    playSeconds = 0; statTick = 0; paused = false;
-    startScreen.classList.add('hidden');
-    endScreen.classList.add('hidden');
-    pauseScreen.classList.add('hidden');
-    saveStats(function (s) { s.plays += 1; s.lastPlayed = new Date().toISOString(); });
-    trkPlay();
-    AU.start();
-    nextRound();
-    refreshHUD();
-  }
-  function nextRound() {
-    round += 1;
-    while (sequence.length < round + 2) sequence.push(Math.floor(rng() * 6)); // round 1 = 3 moves, +1 each round
-    inputIdx = 0;
-    phase = 'show'; showT = 0; stageMove = -1; cueIdx = -1;
-    movesBox.classList.add('locked');
-    setMsg('👀 Watch the routine… round ' + round + ' — ' + sequence.length + ' moves');
-    refreshHUD();
-  }
-  function beginInput() {
-    phase = 'input'; inputIdx = 0; stageMove = -1; cueIdx = -1; setLit(-1);
-    movesBox.classList.remove('locked');
-    setMsg('👆 Your turn — repeat all ' + sequence.length + ' moves!');
-  }
-  function roundClear() {
-    AU.roundClear();
-    var bonus = 25 * round;
-    score += bonus;
-    hype = Math.min(100, hype + 15);
-    phase = 'clear'; phaseT = 0;
-    setLit(-1);
-    addFloater(W / 2, 210, 'ROUND ' + round + ' NAILED! +' + bonus, '#7ed492');
-    burst(W / 2, 250, '#ffd94d');
-    setMsg('🎉 Routine nailed! Round bonus +' + bonus);
-    refreshHUD();
-  }
-  function pressMove(i) {
-    if (phase !== 'input' || paused) return 'ignored';
-    if (i === sequence[inputIdx]) {
-      inputIdx += 1; movesNailed += 1; score += 10;
-      hype += 6;
-      flashBtn(i, 'good');
-      AU.correct(i);
-      stageMove = i; stagePop = 0;
-      addFloater(W / 2 - 140 + inputIdx * 34, 168, '+10', '#7ed492');
-      if (hype >= 100) {
-        score += 50; hype = 55;
-        AU.wild();
-        addFloater(W / 2, 150, '🎉 CROWD GOES WILD! +50', '#ff5ca8');
-        burst(W / 2, 200, '#ff5ca8');
-        setMsg('🎉 The crowd goes wild! +50');
-      }
-      if (inputIdx >= sequence.length) { roundClear(); return 'roundclear'; }
-      refreshHUD();
-      return 'correct';
-    }
-    // wrong move — dropped bottle
-    strikes += 1;
-    hype = Math.max(0, hype - 20);
-    flashBtn(i, 'bad');
-    AU.wrong();
-    stageMove = -1;
-    burst(W / 2, H - 90, '#e05656');
-    addFloater(W / 2, H - 130, '💥 DROPPED!', '#e05656');
-    refreshHUD();
-    if (strikes >= 3) { endGame(); return 'gameover'; }
-    setMsg('💥 Dropped! Watch it again… (' + (3 - strikes) + ' left)');
-    phase = 'show'; showT = 0; inputIdx = 0; cueIdx = -1;
-    movesBox.classList.add('locked');
-    return 'wrong';
-  }
-  function endGame() {
-    phase = 'over';
-    AU.gameOver();
-    setLit(-1);
-    movesBox.classList.remove('locked');
-    endStats = { score: score, round: round, moves: movesNailed };
-    var label = 'Round ' + round + ' · ' + fmt(score) + ' pts';
-    saveStats(function (s) {
-      if (score > s.best) { s.best = score; s.bestLabel = label; }
-    });
-    trkGameOver(score, fmt(score) + ' pts');
-    endText.textContent = 'You reached round ' + round + ' — ' + fmt(score) + ' style points, ' +
-      movesNailed + ' moves nailed. The shore crowd still loves you.';
-    var all = loadStats(), st = all[GAME_ID];
-    endBestLine.textContent = st && st.best > 0 ? '🏆 Best show: ' + st.bestLabel : '';
-    endScreen.classList.remove('hidden');
-    setMsg('');
-    refreshHUD();
-  }
-  function togglePause(force) {
-    if (phase === 'menu' || phase === 'over') return;
-    paused = typeof force === 'boolean' ? force : !paused;
-    if (paused) { pauseScreen.classList.remove('hidden'); AU.stop(); }
-    else { pauseScreen.classList.add('hidden'); AU.start(); }
-  }
-
-  /* ============================== update ============================== */
-  function update(dt) {
-    if (paused) return;
-    if (phase === 'show') {
-      showT += dt;
-      var dur = showStepDur();
-      var idx = Math.floor(showT / dur);
-      if (idx >= sequence.length) {
-        // brief beat, then hand over
-        if (showT >= sequence.length * dur + 0.35) { setLit(-1); stageMove = -1; beginInput(); }
-      } else {
-        var within = showT - idx * dur;
-        if (within < dur * 0.72) {
-          if (cueIdx !== idx) { cueIdx = idx; AU.cue(sequence[idx]); }
-          stageMove = sequence[idx]; stagePop = within / (dur * 0.72);
-          setLit(sequence[idx]);
-        } else { stageMove = -1; setLit(-1); }
-      }
-    } else if (phase === 'clear') {
-      phaseT += dt;
-      if (phaseT >= 1.15) nextRound();
-    }
-    if (stagePop < 1) stagePop = Math.min(1, stagePop + dt * 5);
-    floaters = floaters.filter(function (f) { f.t += dt; return f.t < f.life; });
-    shards = shards.filter(function (s) {
-      s.t += dt; s.vy += 1500 * dt; s.x += s.vx * dt; s.y += s.vy * dt;
-      return s.t < 0.7 && s.y < H;
-    });
-    playSeconds += dt; statTick += dt;
-    if (statTick >= 5) {
-      var add = Math.floor(playSeconds); playSeconds -= add; statTick = 0;
-      if (add > 0) saveStats(function (s) { s.seconds += add; });
-      trkTick(add);
-    }
-  }
-
-  /* ============================== draw ============================== */
-  function rr(x, y, w, h, r) {
-    ctx.beginPath();
-    ctx.moveTo(x + r, y);
-    ctx.arcTo(x + w, y, x + w, y + h, r);
-    ctx.arcTo(x + w, y + h, x, y + h, r);
-    ctx.arcTo(x, y + h, x, y, r);
-    ctx.arcTo(x, y, x + w, y, r);
-    ctx.closePath();
-  }
-  var bulbCols = ['#ffd94d', '#ff5ca8', '#6ea8ff', '#7ed492', '#f58a2d', '#c9b8ff'];
-  function drawStage(t) {
-    var g = ctx.createLinearGradient(0, 0, 0, H);
-    g.addColorStop(0, '#1a1030'); g.addColorStop(0.55, '#120c22'); g.addColorStop(1, '#0a0714');
-    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-    // back-bar shelves
-    ctx.fillStyle = 'rgba(255,255,255,0.04)';
-    ctx.fillRect(36, 108, W - 72, 3); ctx.fillRect(36, 168, W - 72, 3);
-    for (var i = 0; i < 26; i++) {
-      var bx = 50 + i * 34, sy = i % 2 === 0 ? 108 : 168;
-      var bh = 24 + ((i * 13) % 15);
-      ctx.fillStyle = bulbCols[i % bulbCols.length] + '3d';
-      rr(bx, sy - bh, 12, bh, 4); ctx.fill();
-    }
-    // boardwalk string lights
-    ctx.strokeStyle = 'rgba(255,255,255,0.16)'; ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.moveTo(0, 18);
-    for (var sx = 0; sx <= W; sx += 60) ctx.lineTo(sx, 18 + Math.sin(sx / 90) * 10 + 8);
-    ctx.stroke();
-    for (var b = 0; b < 32; b++) {
-      var lx = 15 + b * 30, ly = 26 + Math.sin(lx / 90) * 10 + 8;
-      var tw = 0.65 + 0.35 * Math.sin(t * 2.4 + b * 1.7);
-      ctx.fillStyle = bulbCols[b % bulbCols.length];
-      ctx.globalAlpha = tw;
-      ctx.shadowColor = bulbCols[b % bulbCols.length]; ctx.shadowBlur = 12 * tw;
-      ctx.beginPath(); ctx.arc(lx, ly, 5, 0, Math.PI * 2); ctx.fill();
-    }
-    ctx.globalAlpha = 1; ctx.shadowBlur = 0;
-    // neon sign
-    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.font = '900 27px system-ui, sans-serif';
-    ctx.shadowColor = 'rgba(255,180,84,.9)'; ctx.shadowBlur = 15;
-    ctx.fillStyle = '#ffc478';
-    ctx.fillText('SOUTH JERSEY FLAIR', W / 2, 66);
-    ctx.shadowBlur = 0;
-    // bar counter
-    var cg = ctx.createLinearGradient(0, 448, 0, H);
-    cg.addColorStop(0, '#5a3a22'); cg.addColorStop(1, '#2e1c0e');
-    ctx.fillStyle = cg; ctx.fillRect(0, 448, W, H - 448);
-    ctx.fillStyle = 'rgba(255,217,77,.28)'; ctx.fillRect(0, 448, W, 3);
-    // crowd silhouettes bobbing with hype
-    var bob = Math.sin(t * (2 + hype / 22)) * (1.5 + hype / 26);
-    ctx.fillStyle = '#05070d';
-    for (var c = 0; c < 14; c++) {
-      var cx2 = 34 + c * 68, cy2 = 512 + ((c * 29) % 9) + bob * ((c % 3) - 1) * 0.4;
-      ctx.beginPath(); ctx.arc(cx2, cy2, 15, 0, Math.PI * 2); ctx.fill();
-      ctx.fillRect(cx2 - 17, cy2 + 10, 34, 22);
-    }
-    // bartender
-    ctx.font = '54px system-ui, sans-serif';
-    ctx.fillText('🤹', 108, 402 + Math.sin(t * 2.2) * 3);
-  }
-  function drawCenterpiece(t) {
-    var cx = W / 2, cy = 292;
-    if (phase === 'show' || phase === 'input' || phase === 'clear') {
-      // progress pips
-      var n = sequence.length;
-      if (n > 0) {
-        var pw = 26, gap = 8, total = n * pw + (n - 1) * gap;
-        var x0 = cx - total / 2;
-        for (var i = 0; i < n; i++) {
-          var done = phase === 'clear' || (phase === 'input' && i < inputIdx);
-          var mv = MOVES[sequence[i]];
-          ctx.fillStyle = done ? mv.color : 'rgba(255,255,255,0.13)';
-          rr(x0 + i * (pw + gap), 196, pw, 10, 5); ctx.fill();
-        }
-      }
-    }
-    if (stageMove >= 0) {
-      var m = MOVES[stageMove];
-      var pop = 0.7 + 0.3 * stagePop;
-      ctx.save();
-      ctx.translate(cx, cy);
-      ctx.scale(pop, pop);
-      ctx.strokeStyle = m.color; ctx.lineWidth = 5;
-      ctx.shadowColor = m.color; ctx.shadowBlur = 30;
-      ctx.beginPath(); ctx.arc(0, 0, 74, 0, Math.PI * 2); ctx.stroke();
-      ctx.shadowBlur = 0;
-      ctx.font = '82px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.fillText(m.icon, 0, 2);
-      ctx.font = '900 27px system-ui, sans-serif'; ctx.fillStyle = m.color;
-      ctx.fillText(m.name.toUpperCase(), 0, 108);
-      ctx.restore();
-    } else if (phase === 'input') {
-      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.font = '900 30px system-ui, sans-serif'; ctx.fillStyle = '#e8edf5';
-      ctx.fillText('👆 YOUR TURN!', cx, cy - 26);
-      ctx.font = '600 17px system-ui, sans-serif'; ctx.fillStyle = '#9fb0c7';
-      ctx.fillText('Move ' + (inputIdx + 1) + ' of ' + sequence.length, cx, cy + 12);
-    } else if (phase === 'show') {
-      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.font = '900 30px system-ui, sans-serif'; ctx.fillStyle = '#e8edf5';
-      ctx.fillText('👀 WATCH…', cx, cy - 20);
-    } else if (phase === 'menu') {
-      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.font = '64px system-ui, sans-serif';
-      ctx.fillText('🍾', cx, cy - 10);
-    }
-  }
-  function drawFloaters() {
-    ctx.textAlign = 'center'; ctx.font = '800 17px system-ui, sans-serif';
-    floaters.forEach(function (f) {
-      ctx.globalAlpha = Math.max(0, 1 - f.t / f.life);
-      ctx.fillStyle = f.color;
-      ctx.fillText(f.text, f.x, f.y - f.t * 30);
-    });
-    ctx.globalAlpha = 1;
-    shards.forEach(function (s) {
-      ctx.globalAlpha = Math.max(0, 1 - s.t / 0.7);
-      ctx.fillStyle = s.color;
-      ctx.fillRect(s.x - 3, s.y - 3, 6, 6);
-    });
-    ctx.globalAlpha = 1;
-  }
-  function draw(t) {
-    ctx.clearRect(0, 0, W, H);
-    drawStage(t);
-    drawCenterpiece(t);
-    drawFloaters();
-  }
-
-  /* ============================== loop ============================== */
-  var lastTs = 0, clockT = 0;
-  function frame(ts) {
-    var dt = Math.min(0.05, (ts - lastTs) / 1000 || 0);
-    lastTs = ts; clockT += dt;
-    if (phase !== 'menu' && phase !== 'over') update(dt);
-    draw(clockT);
-    requestAnimationFrame(frame);
-  }
-  requestAnimationFrame(frame);
-
-  /* ============================== input ============================== */
-  for (var bi = 0; bi < 6; bi++) {
-    (function (idx) {
-      mvBtns[idx].addEventListener('pointerdown', function (ev) {
-        ev.preventDefault();
-        pressMove(idx);
-      });
-    })(bi);
-  }
-  el('startBtn').addEventListener('click', function () { AU.click(); startGame(); });
-  el('againBtn').addEventListener('click', function () { AU.click(); startGame(); });
-  el('pauseBtn').addEventListener('click', function () { AU.click(); togglePause(); });
-  el('resumeBtn').addEventListener('click', function () { AU.click(); togglePause(false); });
-  window.addEventListener('keydown', function (ev) {
-    if (ev.key >= '1' && ev.key <= '6') { pressMove(Number(ev.key) - 1); return; }
-    if (ev.code === 'KeyP') { togglePause(); return; }
-    if (ev.code === 'Space' || ev.code === 'Enter') {
-      if (phase === 'menu' || phase === 'over') { ev.preventDefault(); startGame(); }
-    }
-  });
-
-  /* ============================== init ============================== */
-  (function init() {
-    var all = loadStats(), st = all[GAME_ID];
-    if (st && st.best > 0) bestLine.textContent = '🏆 Best show: ' + st.bestLabel;
-    refreshHUD();
-  })();
-
-  /* ============================== test hooks ============================== */
-  if (typeof module !== 'undefined' && module.exports) {
-    module.exports = {
-      MOVES: MOVES,
-      startGame: startGame,
-      pressMove: pressMove,
-      togglePause: togglePause,
-      AU: AU,
-      update: update,
-      setRng: function (fn) { rng = fn; },
-      state: function () {
-        return { phase: phase, round: round, sequence: sequence.slice(), inputIdx: inputIdx,
-                 strikes: strikes, score: score, movesNailed: movesNailed, hype: hype, paused: paused };
-      }
-    };
-  }
-})();
+  document.getElementById('playBtn').addEventListener('click', launch);
+  document.getElementById('closeBtn').addEventListener('click', closeGame);
+  document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && player.classList.contains('open')) closeGame(); });
+  if (/[?&]play=1/.test(location.search)) launch();
 </script>
 </body>
 </html>

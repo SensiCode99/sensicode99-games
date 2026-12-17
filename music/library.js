@@ -5,6 +5,16 @@
    The web page reads ONLY this file. Edit it right here on GitHub,
    commit, and the site updates itself in a minute or two.
 
+   WHERE THE MUSIC COMES FROM (Rich's source order)
+   -------------------------------------------------
+   1. His Discord server "MUSIC IN THE WHOLE WORLD" — the foundation.
+      Those rooms are marked DISCORD HARVEST below.
+   2. His YouTube liked + watch history — pours in as data-only edits.
+   3. Spotify — only where a room is still thin, tagged source:"spotify".
+   A few rooms still run on VERIFIED STAPLES (hand-picked, every ID
+   checked) where no harvest has landed yet — first in line to be
+   replaced when the YouTube harvest pours in.
+
    HOW TO ADD A SONG
    -----------------
    1. Copy any song line below.
@@ -42,31 +52,35 @@ const BLOCKLIST = [
 const LIBRARY = [
 
   // ---------------------------------------------------------------
-  // 🌿 WEED · chill — couch-locked downtempo
+  // 🌿 WEED · chill — DISCORD HARVEST
   // ---------------------------------------------------------------
-  { room: "weed/chill", title: "Destiny", artist: "Zero 7", youtubeId: "sXk7Rof6cV4" },
-  { room: "weed/chill", title: "Lebanese Blonde", artist: "Thievery Corporation", youtubeId: "cwFhrJBKjjM" },
-  { room: "weed/chill", title: "Wandering Eye", artist: "Fat Freddy's Drop", youtubeId: "JtyCtksvSOg" },
-  { room: "weed/chill", title: "Three Little Birds", artist: "Bob Marley & The Wailers", youtubeId: "HNBCVM4KbUM" },
+  { room: "weed/chill", title: "Relax Your Mind", artist: "Gonza", youtubeId: "3ILxT4PqhD8" },
+  { room: "weed/chill", title: "Moon (And It Went Like)", artist: "Kid Francescoli", youtubeId: "fdixQDPA2h0" },
+  { room: "weed/chill", title: "Black Rabbit (with Dub)", artist: "Prince Fatty & Shniece", youtubeId: "ncHctrAluLM" },
+  { room: "weed/chill", title: "Under Mi Sensi", artist: "Barrington Levy", youtubeId: "YW1kk-J1U8M" },
 
   // ---------------------------------------------------------------
-  // 🌿 WEED · groovin — reggae with its hips moving
+  // 🌿 WEED · groovin — DISCORD HARVEST
   // ---------------------------------------------------------------
-  { room: "weed/groovin", title: "Kingston Town", artist: "Alborosie", youtubeId: "w0c_dv0TUmU" },
-  { room: "weed/groovin", title: "Could You Be Loved", artist: "Bob Marley & The Wailers", youtubeId: "1ti2YCFgCoI" },
-  { room: "weed/groovin", title: "Come Around", artist: "Collie Buddz", youtubeId: "hadAFzwc8-o" },
-  { room: "weed/groovin", title: "Roady", artist: "Fat Freddy's Drop", youtubeId: "pTZYlxt11jw" },
+  { room: "weed/groovin", title: "Howling Around My Happy Home", artist: "Daniel Norgren", youtubeId: "ist5OQ9CA4w" },
+  { room: "weed/groovin", title: "Hello Echo (feat. Bestley)", artist: "Kiwi", youtubeId: "EsmkxvbdCbo" },
+  { room: "weed/groovin", title: "another day (breathe edit)", artist: "DJ ÆDIDIAS", youtubeId: "lgYKQmzAXcw" },
+  { room: "weed/groovin", title: "Natural Mystic (feat. Ky-Mani Marley)", artist: "Alborosie", youtubeId: "649Ji6PeLwU" },
+  { room: "weed/groovin", title: "Destiny (Live at Glastonbury, 2004)", artist: "Zero 7 feat. Sia", youtubeId: "QASyTeSuD5c" },
+  { room: "weed/groovin", title: "Slo Mo", artist: "Fat Freddy's Drop", youtubeId: "YekW4CZv-PE" },
+  { room: "weed/groovin", title: "No One Else", artist: "Pijus", youtubeId: "srlraEO4BBY" },
+  { room: "weed/groovin", title: "Moon (Revilo & Longfield Remix)", artist: "Kid Francescoli", youtubeId: "sqUOx8-LcVY" },
 
   // ---------------------------------------------------------------
-  // 🌿 WEED · thug-life — smoke-heavy hip-hop & dancehall
+  // 🌿 WEED · thug-life — DISCORD HARVEST (+ 2 staples as ballast)
   // ---------------------------------------------------------------
-  { room: "weed/thug-life", title: "Hits from the Bong", artist: "Cypress Hill", youtubeId: "eMK4cfXj5c0" },
+  { room: "weed/thug-life", title: "Don't Lose Faith", artist: "Planet Ragtime", youtubeId: "tw_cgnlAOCk" },
   { room: "weed/thug-life", title: "Welcome to Jamrock", artist: "Damian Marley", youtubeId: "_GZlJGERbvE" },
   { room: "weed/thug-life", title: "Insane in the Brain", artist: "Cypress Hill", youtubeId: "RijB8wnJCN0" },
-  { room: "weed/thug-life", title: "Santeria", artist: "Sublime", youtubeId: "AEYN5w4T_aM" },
+  { room: "weed/thug-life", title: "Crime Square", artist: "Lord Finesse", youtubeId: "B8rN6piV7Dg" },
 
   // ---------------------------------------------------------------
-  // 💊 ECSTASY · dance — hands up, the floor is yours
+  // 💊 ECSTASY · dance — VERIFIED STAPLES (no harvest yet)
   // ---------------------------------------------------------------
   { room: "ecstasy/dance", title: "Lady (Hear Me Tonight)", artist: "Modjo", youtubeId: "mMfxI3r_LyA" },
   { room: "ecstasy/dance", title: "One More Time", artist: "Daft Punk", youtubeId: "FGBhQbmPwH8" },
@@ -74,7 +88,7 @@ const LIBRARY = [
   { room: "ecstasy/dance", title: "Praise You", artist: "Fatboy Slim", youtubeId: "ruAi4VBoBSM" },
 
   // ---------------------------------------------------------------
-  // 💊 ECSTASY · floored — flat on your back, trip-hop velvet
+  // 💊 ECSTASY · floored — VERIFIED STAPLES (no harvest yet)
   // ---------------------------------------------------------------
   { room: "ecstasy/floored", title: "Teardrop", artist: "Massive Attack", youtubeId: "u7K72X4eo_s" },
   { room: "ecstasy/floored", title: "Glory Box", artist: "Portishead", youtubeId: "4qQyUi4zfDs" },
@@ -82,55 +96,83 @@ const LIBRARY = [
   { room: "ecstasy/floored", title: "The Sea", artist: "Morcheeba", youtubeId: "zWHXPz6qF7g" },
 
   // ---------------------------------------------------------------
-  // 💊 ECSTASY · rolling-balls — peak-time trance euphoria
+  // 💊 ECSTASY · rolling-balls — DISCORD HARVEST (+ 1 staple)
   // ---------------------------------------------------------------
   { room: "ecstasy/rolling-balls", title: "Children (Dream Version)", artist: "Robert Miles", youtubeId: "CC5ca6Hsb2Q" },
-  { room: "ecstasy/rolling-balls", title: "9PM (Till I Come)", artist: "ATB", youtubeId: "5A9OIIapSko" },
-  { room: "ecstasy/rolling-balls", title: "Sandstorm", artist: "Darude", youtubeId: "y6120QOlsfU" },
-  { room: "ecstasy/rolling-balls", title: "Born Slippy (Nuxx)", artist: "Underworld", youtubeId: "t01E5q1Lny8" },
+  { room: "ecstasy/rolling-balls", title: "Brazilian Blowjob", artist: "Mr. Carmack", youtubeId: "SCwuwVyKMds" },
+  { room: "ecstasy/rolling-balls", title: "Among The Graves", artist: "EDDIE", youtubeId: "p6XqKXOXLeA" },
 
   // ---------------------------------------------------------------
-  // 🍄 SHROOMS · matrix — digital rain, Goa circuitry
+  // 🍄 SHROOMS · matrix — DISCORD HARVEST
   // ---------------------------------------------------------------
-  { room: "shrooms/matrix", title: "LSD", artist: "Hallucinogen", youtubeId: "iIsVzSMRw8E" },
-  { room: "shrooms/matrix", title: "Becoming Insane", artist: "Infected Mushroom", youtubeId: "Z6hL6fkJ1_k" },
-  { room: "shrooms/matrix", title: "Divine Moments of Truth", artist: "Shpongle", youtubeId: "igy8q2nWg-o" },
+  { room: "shrooms/matrix", title: "Lovin U", artist: "Stwo", youtubeId: "U4dxjIEP_5o" },
 
   // ---------------------------------------------------------------
-  // 🍄 SHROOMS · shaman — drums, ritual, old gods
+  // 🍄 SHROOMS · shaman — VERIFIED STAPLES (no harvest yet)
   // ---------------------------------------------------------------
   { room: "shrooms/shaman", title: "Helvegen", artist: "Wardruna", youtubeId: "n90SVmnomdM" },
   { room: "shrooms/shaman", title: "Norupo", artist: "Heilung", youtubeId: "64CACoHNBEI" },
   { room: "shrooms/shaman", title: "Nothing Is Something Worth Doing", artist: "Shpongle", youtubeId: "2tVs_R8-WT0" },
 
   // ---------------------------------------------------------------
-  // 🍄 SHROOMS · space — weightless ambient transmissions
+  // 🍄 SHROOMS · space — DISCORD HARVEST (+ 1 staple)
   // ---------------------------------------------------------------
-  { room: "shrooms/space", title: "Little Fluffy Clouds", artist: "The Orb", youtubeId: "2Ng9Pf_p7Fw" },
-  { room: "shrooms/space", title: "Dayvan Cowboy", artist: "Boards of Canada", youtubeId: "A2zKARkpDW4" },
+  { room: "shrooms/space", title: "Warm Shower", artist: "Buildthings", youtubeId: "-wV_C40FWKs" },
   { room: "shrooms/space", title: "An Ending (Ascent)", artist: "Brian Eno", youtubeId: "OlaTeXX3uH8" },
 
   // ---------------------------------------------------------------
-  // 👅 LSD · calm — slow color tides
+  // 👅 LSD · calm — VERIFIED STAPLES (no harvest yet)
   // ---------------------------------------------------------------
   { room: "lsd/calm", title: "In the Waiting Line", artist: "Zero 7", youtubeId: "V1zrEGsj234" },
   { room: "lsd/calm", title: "La Femme d'Argent", artist: "Air", youtubeId: "wLmfNFVDa_U" },
   { room: "lsd/calm", title: "Kerala", artist: "Bonobo", youtubeId: "S0Q4gqBUs7c" },
 
   // ---------------------------------------------------------------
-  // 👅 LSD · trippy — the walls are breathing
+  // 👅 LSD · trippy — DISCORD HARVEST (+ staples as ballast)
   // ---------------------------------------------------------------
-  { room: "lsd/trippy", title: "White Rabbit", artist: "Jefferson Airplane", youtubeId: "pnJM_jC7j_4" },
   { room: "lsd/trippy", title: "Let It Happen", artist: "Tame Impala", youtubeId: "pFptt7Cargc" },
-  { room: "lsd/trippy", title: "Comfortably Numb (Live 8)", artist: "Pink Floyd", youtubeId: "P_4uEaZQ2Kg" },
   { room: "lsd/trippy", title: "Riders on the Storm", artist: "The Doors", youtubeId: "7G2-FPlvY58" },
 
   // ---------------------------------------------------------------
-  // 👅 LSD · rockstar — stadium-sized guitar mythology
+  // 👅 LSD · rockstar — VERIFIED STAPLES (no harvest yet)
   // ---------------------------------------------------------------
   { room: "lsd/rockstar", title: "All Along the Watchtower", artist: "The Jimi Hendrix Experience", youtubeId: "TLV4_xaYynY" },
   { room: "lsd/rockstar", title: "Stairway to Heaven", artist: "Led Zeppelin", youtubeId: "QkF3oxziUI4" },
   { room: "lsd/rockstar", title: "Gimme Shelter", artist: "The Rolling Stones", youtubeId: "RbmS3tQJ7Os" },
   { room: "lsd/rockstar", title: "Light My Fire", artist: "The Doors", youtubeId: "xXgCIjYjXWY" },
+
+  // ---------------------------------------------------------------
+  // 🎧 MOOD · mellow — DISCORD HARVEST (the mood's own mix)
+  // ---------------------------------------------------------------
+  { room: "mood/mellow", title: "Down For This", artist: "Sam Gouthro", youtubeId: "keaJIg0Cvbs" },
+  { room: "mood/mellow", title: "Black Rabbit (with Dub)", artist: "Prince Fatty & Shniece", youtubeId: "ncHctrAluLM" },
+  { room: "mood/mellow", title: "Be Thankful for What You Got", artist: "Orgōne", youtubeId: "HbygM0kNo_A" },
+
+  // ---------------------------------------------------------------
+  // 🎧 MOOD · downbeat — DISCORD HARVEST (the mood's own mix)
+  // ---------------------------------------------------------------
+  { room: "mood/downbeat", title: "Innerbloom", artist: "RÜFÜS DU SOL", youtubeId: "Tx9zMFodNtA" },
+  { room: "mood/downbeat", title: "Hey Little Baby", artist: "DOPE LEMON", youtubeId: "5EYk7Cp9Eow" },
+  { room: "mood/downbeat", title: "Holding Me Down", artist: "Danielle Ponder", youtubeId: "UQ0guH17esY" },
+
+  // ---------------------------------------------------------------
+  // 🎧 MOOD · energetic — DISCORD HARVEST (the mood's own mix)
+  // ---------------------------------------------------------------
+  { room: "mood/energetic", title: "No One Else", artist: "Pijus", youtubeId: "srlraEO4BBY" },
+
+  // ---------------------------------------------------------------
+  // 🎧 MOOD · upbeat — DISCORD HARVEST (the mood's own mix)
+  // ---------------------------------------------------------------
+  { room: "mood/upbeat", title: "Harvest Moon", artist: "Poolside", youtubeId: "suWbFPaVoEA" },
+
+  // ---------------------------------------------------------------
+  // ✦ negative harmony — a hidden room. You found the gem.
+  // ---------------------------------------------------------------
+  { room: "secret/negative-harmony", title: "Hideaway", artist: "Jacob Collier", youtubeId: "4v3zyPEy-Po" },
+  { room: "secret/negative-harmony", title: "Bakumbe (feat. Sam Amidon)", artist: "Jacob Collier", youtubeId: "xuxMvvHtZ-E" },
+  { room: "secret/negative-harmony", title: "Moon River", artist: "Jacob Collier", youtubeId: "VPLCk-FTVvw" },
+  { room: "secret/negative-harmony", title: "Tiny Desk Concert", artist: "Jacob Collier · NPR Music", youtubeId: "vPBirt1YhuM" },
+  { room: "secret/negative-harmony", title: "The Audience Choir (Live at O2 Academy Brixton)", artist: "Jacob Collier", youtubeId: "3KsF309XpJo" },
+  { room: "secret/negative-harmony", title: "World O World", artist: "Jacob Collier feat. The Aeolians", youtubeId: "c4ymjzdUAGE" },
 
 ];

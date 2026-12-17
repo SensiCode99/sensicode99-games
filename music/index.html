@@ -169,6 +169,8 @@
   #breathClose{margin-top:22px;}
   footer.site{margin-top:36px; text-align:center; color:var(--mut); font-size:.88rem; line-height:1.6;}
   footer.site a{color:var(--acc);}
+  #gemBtn{background:none; border:0; color:var(--acc2); opacity:.25; font-size:1.1rem; cursor:pointer; padding:10px 14px; transition:opacity .35s ease, transform .35s ease;}
+  #gemBtn:hover,#gemBtn:focus{opacity:.95; transform:scale(1.25) rotate(20deg);}
   @media (prefers-reduced-motion: reduce){ .grain{animation:none;} }
 </style>
 </head>
@@ -250,6 +252,7 @@
   <footer class="site">
     SensiDose plays through YouTube embeds — all music belongs to its artists and labels.<br>
     A <a href="../">SensiCode99</a> listening room · more games at <a href="../">games.sensicode99.com</a>
+    <div style="margin-top:16px"><button id="gemBtn" type="button" title="✦" aria-label="a hidden room">✦</button></div>
   </footer>
 </div>
 
@@ -290,7 +293,8 @@ const ROOMS = {
   'shrooms/space': { label:'space', desc:'Weightless. Ambient transmissions from the far side.', pal:['#040818','#1c2f6e','#6f9dff','#e8f2ff'], speed:.45, warp:'slow' },
   'lsd/calm': { label:'calm', desc:'Slow color tides. Nothing is required of you here.', pal:['#071418','#175263','#6fd3e0','#c9b8ff'], speed:.4, mode:'tides' },
   'lsd/trippy': { label:'trippy', desc:'The walls are breathing and so is the guitar.', pal:['#150722','#5e1e8a','#ff4fd8','#ff9440'], speed:1.0 },
-  'lsd/rockstar': { label:'rockstar', desc:'Stadium-sized guitar mythology. Play it loud.', pal:['#180604','#8a2312','#ff5a2a','#ffd23f'], speed:1.05 }
+  'lsd/rockstar': { label:'rockstar', desc:'Stadium-sized guitar mythology. Play it loud.', pal:['#180604','#8a2312','#ff5a2a','#ffd23f'], speed:1.05 },
+  'secret/negative-harmony': { label:'negative harmony', desc:'A hidden room. Layered voices, impossible chords, harmony stacked to the ceiling.', pal:['#0a0618','#2a1656','#b388ff','#ffd97a'], speed:.7, mode:'harmony' }
 };
 function isBlocked(t){
   const bl = (typeof BLOCKLIST !== 'undefined' && Array.isArray(BLOCKLIST)) ? BLOCKLIST : [];
@@ -318,6 +322,7 @@ const SITTER = {
   shrooms: ["you're doing great. the forest is friendly.","hydrate. even shamans drink water.","this next one is the one the trees picked.","look at the patterns. now look away. both are good.","you are exactly where the trip meant you to be."],
   lsd:     ["you're doing great. reality will wait.","hydrate, rockstar. even legends sip water.","this next one is the one. turn it up a little.","notice one new sound in this track. there it is.","the come-down is just the trip waving goodbye."]
 };
+SITTER.secret = ["you're doing great. every voice matters here.","hydrate. even choirs take water breaks.","this next one is the one. listen for the impossible chord.","one voice is a note. together, it's a chord.","breathe in time with the voices. that's the whole trick."];
 const BREATHE_ROOMS = ['weed/chill','lsd/calm','ecstasy/floored'];
 const DOSE_NAMES = ['Microdose','Standard','Full Send'];
 const PARTY_WS = 'wss://sensidose-live.sensimillhai.workers.dev';
@@ -326,7 +331,7 @@ const PARTY_WS = 'wss://sensidose-live.sensimillhai.workers.dev';
 /* ================= STATE ================= */
 const $ = s => document.querySelector(s);
 const state = {
-  roomKey:null, dose:1, order:[], idx:-1, started:false,
+  roomKey:null, trackKey:null, moodName:null, dose:1, order:[], idx:-1, started:false,
   playing:false, sitterTimer:null, sitterIdx:0,
   party:{ mode:null, code:null, ws:null, myId:null, hostId:null, peers:new Map(), name:null, heartbeat:null, lastSent:0, ended:false }
 };
@@ -334,7 +339,7 @@ const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matc
 
 function roomFamily(key){ return key.split('/')[0]; }
 function roomDef(key){ return ROOMS[key]; }
-function famDef(key){ return FAMILIES[roomFamily(key)]; }
+function famDef(key){ return FAMILIES[roomFamily(key)] || { name:'', emoji:'✦', mode:'harmony', tag:'' }; }
 
 /* dosage: 0 microdose = calmest first · 1 standard = authored journey · 2 full send = wildest first */
 function orderFor(key, dose){
@@ -350,8 +355,9 @@ function buildPickers(){
   MOODS.forEach(md=>{
     const b=document.createElement('button');
     b.className='mood'; b.type='button';
-    b.innerHTML = md.name + '<small>'+md.note+'</small>';
-    b.addEventListener('click', ()=> selectRoom(md.room, true));
+    const own = roomTracks('mood/'+md.name).length;
+    b.innerHTML = md.name + '<small>'+(own ? 'its own mix · '+own+' tracks' : md.note)+'</small>';
+    b.addEventListener('click', ()=> selectMood(md, true));
     m.appendChild(b);
   });
   const host = $('#families');
@@ -384,24 +390,34 @@ function setHash(roomKey, partyCode){
   if(partyCode) h += '?party=' + partyCode;
   history.replaceState(null,'',h);
 }
-function selectRoom(key, autoplay){
+function selectRoom(key, autoplay){ enterSession(key, key, null, autoplay); }
+function selectMood(md, autoplay){
+  const own = roomTracks('mood/'+md.name).length;
+  enterSession(md.room, own ? 'mood/'+md.name : md.room, md.name, autoplay);
+}
+function enterSession(key, trackKey, moodName, autoplay){
   if(!ROOMS[key]) return;
   state.roomKey = key;
-  state.order = orderFor(key, state.dose);
+  state.trackKey = trackKey;
+  state.moodName = moodName;
+  state.order = orderFor(trackKey, state.dose);
   state.idx = -1;
   const r = roomDef(key), fam = famDef(key);
   document.documentElement.style.setProperty('--acc', r.pal[2]);
   document.documentElement.style.setProperty('--acc2', r.pal[3]);
   document.querySelectorAll('.room').forEach(b=> b.classList.toggle('active', b.dataset.room===key));
-  $('#roomTitle').textContent = fam.emoji+' '+fam.name+' · '+r.label;
-  $('#roomSub').textContent = r.desc;
+  $('#roomTitle').textContent = moodName ? ('🎧 mood · '+moodName) : (key==='secret/negative-harmony' ? '✦ negative harmony' : (fam.emoji+' '+fam.name+' · '+r.label));
+  $('#roomSub').textContent = moodName ? ('Playing the '+moodName+' mix inside the '+r.label+' room — '+r.desc) : r.desc;
   $('#playerPanel').classList.add('on');
   $('#breathBtn').style.display = BREATHE_ROOMS.includes(key) ? '' : 'none';
   setPaletteTarget(r.pal, r.speed, r.mode || fam.mode, r.warp);
   renderTrackList(); renderTimeline();
   $('#nowPlaying').textContent = 'Press play — the journey is queued.';
   $('#phaseLine').textContent = 'Come-up → peak → comedown · dosage: '+DOSE_NAMES[state.dose];
-  if(state.party.mode!=='guest') setHash(key, state.party.mode==='host' ? state.party.code : null);
+  if(state.party.mode!=='guest'){
+    if(moodName) history.replaceState(null,'','#'+'/mood/'+moodName + (state.party.mode==='host' && state.party.code ? '?party='+state.party.code : ''));
+    else setHash(key, state.party.mode==='host' ? state.party.code : null);
+  }
   loadPlaylistIntoPlayer();
   if(autoplay && state.started) playCurrent(0);
   $('#playerPanel').scrollIntoView({behavior: reducedMotion?'auto':'smooth', block:'start'});
@@ -524,7 +540,7 @@ $('#doseRange').addEventListener('input', e=>{
   visualIntensity = [0.55,1,1.6][state.dose];
   if(state.roomKey){
     const curId = currentTrack() ? currentTrack().id : null;
-    state.order = orderFor(state.roomKey, state.dose);
+    state.order = orderFor(state.trackKey || state.roomKey, state.dose);
     renderTrackList();
     if(ytReady && ytPlayer && ytPlayer.loadPlaylist){
       ytPlayer.loadPlaylist(state.order.map(t=>t.id), 0, 0);
@@ -697,6 +713,32 @@ function drawWarp(t, dt){
   g.addColorStop(0, rgba(palCur[3], .10)); g.addColorStop(1, rgba(palCur[3],0));
   bctx.fillStyle=g; bctx.fillRect(0,0,BW,BH);
 }
+/* --- harmony (secret room): rising harmony rings + stacked waveforms --- */
+function drawHarmony(t){
+  const cx=BW/2, cy=BH*0.66;
+  for(let i=0;i<5;i++){
+    const r = ((t*34*speedMul*visualIntensity + i*115) % 575);
+    const a = Math.max(0, (1 - r/575)) * 0.34;
+    bctx.strokeStyle = 'hsla('+((i*58 + t*7) % 360)+',85%,68%,'+a+')';
+    bctx.lineWidth = 2.2*DPR;
+    bctx.beginPath(); bctx.arc(cx, cy, r, 0, 6.29); bctx.stroke();
+  }
+  for(let L=0;L<4;L++){
+    bctx.strokeStyle = 'hsla('+((L*72 + t*5) % 360)+',85%,70%,.30)';
+    bctx.lineWidth = 2*DPR;
+    bctx.beginPath();
+    const baseY = BH*(0.22 + 0.12*L);
+    for(let x=0;x<=BW;x+=14*DPR){
+      const y = baseY + Math.sin(x*0.006/DPR + t*(0.5+0.22*L)*speedMul + L*1.7) * 15*DPR*visualIntensity
+                      + Math.sin(x*0.02/DPR - t*0.8*speedMul + L) * 5*DPR;
+      if(x===0) bctx.moveTo(x,y); else bctx.lineTo(x,y);
+    }
+    bctx.stroke();
+  }
+  const g=bctx.createRadialGradient(cx,cy,0,cx,cy,BH*.5);
+  g.addColorStop(0, rgba(palCur[2], .12)); g.addColorStop(1, rgba(palCur[2],0));
+  bctx.fillStyle=g; bctx.fillRect(0,0,BW,BH);
+}
 /* --- tides (lsd calm) --- */
 function drawTides(t){
   bctx.globalCompositeOperation='lighter';
@@ -726,6 +768,7 @@ function frame(ts){
   else if(visMode==='kaleido') drawKaleido(t);
   else if(visMode==='warp') drawWarp(t, dt);
   else if(visMode==='tides') drawTides(t);
+  else if(visMode==='harmony') drawHarmony(t);
   bctx.globalAlpha = 1;
   drawNPCs(t);
   requestAnimationFrame(frame);
@@ -821,7 +864,7 @@ function refreshPartyStatus(){
 }
 function showPartyBar(){
   $('#partyBar').classList.add('on');
-  $('#partyLink').value = location.origin + location.pathname + '#/' + state.roomKey + '?party=' + state.party.code;
+  $('#partyLink').value = location.origin + location.pathname + (state.moodName ? '#/mood/'+state.moodName : '#/' + state.roomKey) + '?party=' + state.party.code;
   refreshPartyStatus();
 }
 function endPartyLocal(note){
@@ -834,7 +877,8 @@ function endPartyLocal(note){
   $('#partyBtn').disabled=false; $('#partyBtn').textContent='🎉 Start a Listening Party';
   renderTrackList();
   if(note) toast(note);
-  if(state.roomKey) setHash(state.roomKey, null);
+  if(state.roomKey && !state.moodName) setHash(state.roomKey, null);
+  if(state.moodName) history.replaceState(null,'','#/mood/'+state.moodName);
 }
 function connectParty(code, asHost, name){
   const P = state.party;
@@ -897,11 +941,15 @@ function hostBroadcast(kind){
   const P = state.party;
   if(P.mode!=='host' || !P.ws || P.ws.readyState!==1 || !currentTrack()) return;
   let time=0; try{ time = ytPlayer && ytPlayer.getCurrentTime ? (ytPlayer.getCurrentTime()||0) : 0; }catch(e){}
-  try{ P.ws.send(JSON.stringify({ type:'state', room: state.roomKey, index: state.idx, videoId: currentTrack().id, playing: state.playing, time: time, ts: Date.now() })); }catch(e){}
+  try{ P.ws.send(JSON.stringify({ type:'state', room: state.roomKey, tk: state.trackKey, index: state.idx, videoId: currentTrack().id, playing: state.playing, time: time, ts: Date.now() })); }catch(e){}
 }
 function applyHostState(m){
   if(!m || !m.videoId) return;
-  if(m.room && m.room!==state.roomKey){ selectRoom(m.room, false); }
+  const wantTk = m.tk || m.room;
+  if((m.room && m.room!==state.roomKey) || (wantTk && wantTk!==state.trackKey)){
+    if(wantTk && wantTk.indexOf('mood/')===0){ const md = MOODS.find(x=> 'mood/'+x.name===wantTk); if(md){ selectMood(md, false); } else if(m.room){ selectRoom(m.room, false); } }
+    else if(m.room){ selectRoom(m.room, false); }
+  }
   if(!ytReady || !ytPlayer){ state._pendingHost = m; return; }
   const target = state.order.findIndex(t=>t.id===m.videoId);
   if(target<0) return;
@@ -950,12 +998,18 @@ $('#leaveBtn').addEventListener('click', ()=>{
   endPartyLocal(wasHost ? 'Party ended' : 'You left the party');
 });
 
+$('#gemBtn').addEventListener('click', ()=>{ selectRoom('secret/negative-harmony', true); toast('✦ you found the hidden room'); });
+
 /* ================= INIT ================= */
 buildPickers();
 (function init(){
   const { path, party } = parseHash();
-  const roomKey = ROOMS[path] ? path : 'weed/chill';
-  selectRoom(roomKey, false);
+  if(path.indexOf('mood/')===0){
+    const md = MOODS.find(x=> x.name===path.slice(5));
+    if(md) selectMood(md, false); else selectRoom('weed/chill', false);
+  } else {
+    selectRoom(ROOMS[path] ? path : 'weed/chill', false);
+  }
   if(party){
     state.party.code = party;
     $('#nameInput').value = myName();
@@ -965,7 +1019,12 @@ buildPickers();
 })();
 addEventListener('hashchange', ()=>{
   const { path } = parseHash();
-  if(ROOMS[path] && path!==state.roomKey && state.party.mode!=='guest') selectRoom(path, state.started);
+  if(state.party.mode==='guest') return;
+  if(path.indexOf('mood/')===0){
+    const md = MOODS.find(x=> x.name===path.slice(5));
+    if(md && state.moodName!==md.name) selectMood(md, state.started);
+  }
+  else if(ROOMS[path] && (path!==state.roomKey || state.moodName)) selectRoom(path, state.started);
 });
 </script>
 </body>

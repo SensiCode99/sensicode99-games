@@ -2,1025 +2,190 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-<title>The Well — a SENSICODE99 game</title>
-<link rel="icon" type="image/x-icon" href="favicon.ico">
-<link rel="icon" type="image/png" sizes="64x64" href="favicon.png">
-<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Well — Play Free | SENSICODE99 Games</title>
+<link rel="icon" type="image/x-icon" href="../favicon.ico">
+<link rel="icon" type="image/png" sizes="64x64" href="../favicon.png">
+<link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png">
 <link rel="canonical" href="https://games.sensicode99.com/the-well/">
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "VideoGame",
-  "name": "The Well",
-  "url": "https://games.sensicode99.com/the-well/",
-  "description": "The Well: a free browser service-well bartending game. Tickets firing in, drinks to build, servers waiting. Ring the bell, keep the rail moving. No downloads, no sign-ups.",
-  "genre": "Service Well",
-  "gamePlatform": "Web browser",
-  "applicationCategory": "Game",
-  "operatingSystem": "Any (web browser)",
-  "image": "https://games.sensicode99.com/the-well/og.png",
-  "author": {
-    "@type": "Person",
-    "name": "Richard Ceglarski"
-  },
-  "publisher": {
-    "@type": "Organization",
-    "name": "SENSICODE99",
-    "url": "https://sensicode99.com/"
-  },
-  "offers": {
-    "@type": "Offer",
-    "price": "0",
-    "priceCurrency": "USD",
-    "availability": "https://schema.org/InStock"
-  }
-}
-</script>
-
-<!-- Open Graph / Twitter Card -->
-<meta property="og:type" content="website">
-<meta property="og:title" content="The Well">
-<meta property="og:description" content="Service well: tickets fire in, drinks go out, the bell rings. No guests, no chit-chat.">
-<meta property="og:url" content="https://games.sensicode99.com/the-well/">
-<meta property="og:image" content="https://games.sensicode99.com/the-well/og.png">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="The Well">
-<meta name="twitter:description" content="Service well: tickets fire in, drinks go out, the bell rings. No guests, no chit-chat.">
-<meta name="twitter:image" content="https://games.sensicode99.com/the-well/og.png">
-<meta name="description" content="The Well: a free browser service-well bartending game. Tickets firing in, drinks to build, servers waiting. Ring the bell, keep the rail moving. No downloads, no sign-ups.">
+<meta name="description" content="No guests, no chit-chat — just the ticket rail. Build every drink on the ticket before it dies, ring the bell, keep the servers moving.">
 <style>
-  :root { color-scheme: dark; }
-  * { box-sizing: border-box; }
-  body {
-    margin: 0; min-height: 100vh; background: #070a12; color: #e8edf5;
-    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    display: flex; flex-direction: column; align-items: center;
-    padding: 18px 12px 28px;
-    background-image: radial-gradient(1100px 500px at 50% -8%, rgba(110,168,255,.10), transparent 60%),
-                      radial-gradient(900px 480px at 85% 0%, rgba(124,92,255,.13), transparent 55%);
-  }
-  header.top { text-align: center; margin-bottom: 10px; }
-  header.top h1 { margin: 0; font-size: 26px; letter-spacing: 3px; font-weight: 900; }
-  header.top h1 .neon { color: #6ea8ff; text-shadow: 0 0 16px rgba(110,168,255,.75); }
-  header.top p { margin: 4px 0 0; color: #9fb0c7; font-size: 13.5px; }
-  header.top a { color: #6ea8ff; }
-  #wrap { width: min(96vw, 980px); }
-  canvas {
-    display: block; width: 100%; height: auto; border-radius: 16px;
-    border: 1px solid #26334d; background: #0b0f17;
-    box-shadow: 0 24px 60px rgba(0,0,0,.55);
-    touch-action: manipulation; cursor: pointer;
-    -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none;
-  }
-  .hint { text-align: center; color: #5f7089; font-size: 12.5px; margin-top: 10px; line-height: 1.6; }
-  footer { margin-top: 12px; color: #5f7089; font-size: 12.5px; text-align: center; }
-  footer a { color: #9fb0c7; }
+  :root{ --bg:#070a16; --ink:#e9eefb; --muted:#9fb0c7; --line:#26334d; --card:#0d1424; }
+  *{box-sizing:border-box}
+  body{ margin:0; color:var(--ink); background:var(--bg);
+    font-family:"Avenir Next","Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
+    min-height:100vh; position:relative; overflow-x:hidden; }
+  body::before, body::after{ content:""; position:fixed; width:60vmax; height:60vmax; border-radius:50%;
+    filter:blur(90px); opacity:.30; pointer-events:none; z-index:0; }
+  body::before{ top:-22vmax; left:-16vmax;
+    background:radial-gradient(circle at 35% 35%, #7c5cff, transparent 62%), radial-gradient(circle at 70% 70%, #123a8f, transparent 60%); }
+  body::after{ bottom:-26vmax; right:-18vmax;
+    background:radial-gradient(circle at 60% 40%, #0e7a4d, transparent 60%), radial-gradient(circle at 30% 70%, #8f2a7a, transparent 62%); }
+  .wrap{ position:relative; z-index:1; max-width:920px; margin:0 auto; padding:20px 16px 46px; }
+  .back{ color:#8fd0ff; text-decoration:none; font-weight:700; font-size:.95rem; }
+  .back:hover{ text-decoration:underline; }
+  .hero-art{ margin-top:14px; border:1px solid var(--line); border-radius:18px; overflow:hidden; line-height:0;
+    box-shadow:0 22px 60px rgba(0,0,0,.5); }
+  .hero-art svg{ width:100%; height:auto; display:block; }
+  h1{ margin:22px 0 8px; font-size:clamp(2rem,6.4vw,3.1rem); font-weight:900; line-height:1.04; }
+  .desc{ color:#c6d4ea; font-size:clamp(1rem,2.8vw,1.14rem); line-height:1.6; margin:0 0 14px; max-width:700px; }
+  .badges{ display:flex; flex-wrap:wrap; gap:6px; margin:0 0 22px; }
+  .badge{ font-size:.74rem; font-weight:700; letter-spacing:.03em; color:#cfe0ff;
+    background:rgba(124,92,255,.16); border:1px solid rgba(124,92,255,.4); padding:3px 10px; border-radius:999px; }
+  .play-btn{ display:block; width:100%; border:0; cursor:pointer; text-align:center;
+    font-family:inherit; font-weight:900; letter-spacing:.04em; font-size:clamp(1.25rem,4.4vw,1.7rem); color:#08130c;
+    background:linear-gradient(92deg,#7ee787,#35e0ff); padding:18px 20px; border-radius:16px;
+    box-shadow:0 14px 40px rgba(53,224,255,.35);
+    transition:transform .15s ease, box-shadow .15s ease; }
+  .play-btn:hover{ transform:translateY(-2px) scale(1.01); box-shadow:0 20px 52px rgba(53,224,255,.5); }
+  .play-note{ text-align:center; color:var(--muted); font-size:.9rem; margin:10px 0 0; }
+  .play-note a{ color:#8fd0ff; }
+  .panel{ margin-top:28px; background:linear-gradient(180deg,var(--card),#0a1020);
+    border:1px solid var(--line); border-radius:16px; padding:20px 20px 8px; }
+  .panel h2{ margin:0 0 12px; font-size:1.15rem; letter-spacing:.02em; }
+  .cols{ display:grid; grid-template-columns:1fr 1fr; gap:6px 28px; }
+  @media (max-width:640px){ .cols{ grid-template-columns:1fr; } }
+  .cols h3{ margin:0 0 8px; font-size:.95rem; color:#7ee787; }
+  .cols ul{ margin:0 0 14px; padding-left:18px; color:#c6d4ea; line-height:1.55; font-size:.95rem; }
+  footer{ margin-top:30px; text-align:center; color:var(--muted); font-size:.88rem; line-height:1.6; }
+  footer a{ color:#8fd0ff; }
+  /* in-page player */
+  #player{ display:none; position:fixed; inset:0; z-index:50; background:#000; flex-direction:column; }
+  #player.open{ display:flex; }
+  #player .bar{ display:flex; align-items:center; gap:12px; padding:8px 12px; background:#0d1424; border-bottom:1px solid var(--line); }
+  #player .bar .t{ font-weight:800; font-size:.95rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  #player .bar button{ margin-left:auto; font-family:inherit; cursor:pointer; font-weight:800; font-size:.9rem;
+    color:var(--ink); background:#1a2742; border:1px solid var(--line); border-radius:9px; padding:7px 14px; }
+  #player iframe{ flex:1; width:100%; border:0; background:#000; }
 </style>
 </head>
 <body>
-<header class="top">
-  <h1>THE <span class="neon">WELL</span></h1>
-  <p>A <a href="https://sensicode99.com">SENSICODE99</a> game · service well · tickets in, drinks out, ring the bell</p>
-</header>
-
-<div id="wrap">
-  <canvas id="game" width="960" height="540" aria-label="The Well service bartending game"></canvas>
-  <p class="hint">Tap a ticket to work it · tap ingredients in order to build each drink on it.<br>
-  Finish the ticket and the bell rings. Three dead tickets and you're 86'd.</p>
+<div class="wrap" id="page">
+  <a class="back" href="../">← All games</a>
+  <div class="hero-art"><svg class="card-svg" viewBox="0 0 340 230" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+<defs>
+<linearGradient id="tw-bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#123a63"/><stop offset=".6" stop-color="#17608c"/><stop offset="1" stop-color="#0a223d"/></linearGradient>
+<linearGradient id="tw-steel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e6eef6"/><stop offset=".25" stop-color="#9db2c6"/><stop offset="1" stop-color="#4d657c"/></linearGradient>
+<linearGradient id="tw-ice" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8fbff"/><stop offset="1" stop-color="#67c7e8"/></linearGradient>
+<radialGradient id="tw-glow"><stop offset="0" stop-color="#9be7ff" stop-opacity=".75"/><stop offset="1" stop-color="#9be7ff" stop-opacity="0"/></radialGradient>
+<g id="tw-t"><path d="M-26 0h52v66l-7 6-6-6-7 6-6-6-7 6-6-6-7 6Z" fill="#fff6df"/><path d="M-17 56h34M-17 64h24" stroke="#9db2c6" stroke-width="4"/></g>
+</defs>
+<rect width="340" height="230" fill="url(#tw-bg)"/><ellipse cx="165" cy="100" rx="180" ry="110" fill="url(#tw-glow)"/>
+<g stroke="#0d2c4d" stroke-width="3" opacity=".65">
+<path d="M0 38h340M0 76h340M0 114h340M0 150h340"/>
+<path d="M42 0v38M126 0v38M210 0v38M294 0v38M84 38v38M168 38v38M252 38v38M42 76v38M126 76v38M210 76v38M294 76v38M84 114v36M252 114v36"/>
+</g>
+<g stroke="#08182c" stroke-width="3.5" stroke-linejoin="round">
+<path d="M70 0v14M170 0v14"/><path d="M48 30q22-22 44 0ZM148 30q22-22 44 0Z" fill="#e64533"/>
+<circle cx="70" cy="33" r="6" fill="#ffd97a"/><circle cx="170" cy="33" r="6" fill="#ffd97a"/>
+</g>
+<path d="M52 36h36l16 56H36ZM152 36h36l16 56h-68Z" fill="#ffd97a" opacity=".13"/>
+<g stroke="#08182c" stroke-width="4" stroke-linecap="round">
+<circle cx="303" cy="34" r="27" fill="#e64533"/><circle cx="303" cy="34" r="21" fill="#fff6df"/>
+<path d="M303 18v5M303 45v5M287 34h5M314 34h5" stroke-width="3.5"/>
+<path d="M303 34V21M303 34l12 7" stroke-width="4.5"/><circle cx="303" cy="34" r="4" fill="#e64533"/>
+<path d="M272 12l-7-6M334 12l7-6" stroke="#ffd23f" stroke-width="5"/>
+</g>
+<g stroke="#08182c" stroke-linejoin="round">
+<rect x="8" y="48" width="282" height="13" rx="6" fill="url(#tw-steel)" stroke-width="4"/><rect x="8" y="52" width="282" height="4" fill="#2c4257"/>
+<circle cx="16" cy="54" r="4" fill="#ffd23f" stroke-width="2.5"/><circle cx="282" cy="54" r="4" fill="#ffd23f" stroke-width="2.5"/>
+</g>
+<g stroke="#08182c" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round">
+<g transform="translate(42 58) rotate(-3)"><use href="#tw-t"/><rect x="-26" width="52" height="13" fill="#e64533"/>
+<path d="M-11 22h22l-3 26H-8Z" fill="#ff7b3d"/><path d="M4 22l9-12" stroke="#15917f"/><circle cx="-10" cy="20" r="6" fill="#ffcf3f"/></g>
+<g transform="translate(100 58) rotate(2)"><use href="#tw-t"/><rect x="-26" width="52" height="13" fill="#12a5a0"/>
+<path d="M-12 21h24l-4 28H-8Z" fill="#16c2b5"/><path d="M-6 21q-4-13-12-13 2 12 12 13M2 21q2-14 12-15 0 13-12 15" fill="#2f9e4f"/></g>
+<g transform="translate(161 58) scale(1.12 1.14)"><use href="#tw-t"/><rect x="-26" width="52" height="13" fill="#d81b60"/><circle cx="18" cy="6" r="5" fill="#ffd23f"/>
+<path d="M-13 21h27l-4 30H-9Z" fill="#ef3e7b"/><path d="M-7 35l9-4 4 9-9 4ZM3 42l8-4 4 8-8 4Z" fill="#fff" stroke-width="2"/>
+<path d="M7 21L19 7" stroke="#3a86d6" stroke-width="5"/><circle cx="-12" cy="18" r="7" fill="#c9184a"/></g>
+<g transform="translate(222 58) rotate(-2)"><use href="#tw-t"/><rect x="-26" width="52" height="13" fill="#f4a51f"/>
+<path d="M-11 24h22l-3 26H-8Z" fill="#f4a51f"/><path d="M-14 26q-2-12 9-10 3-8 12-3 9-3 8 9 3 8-6 7H-8q-8 3-6-3Z" fill="#fff6df"/>
+<path d="M-4 34v12M5 34v12" stroke="#ffd97a"/></g>
+<g transform="translate(273 58) rotate(7) scale(.9 .88)"><use href="#tw-t"/><rect x="-26" width="52" height="13" fill="#7b4fd6"/>
+<path d="M-11 22h21l-3 24H-8Z" fill="#8e4fd6"/><circle cx="-9" cy="20" r="6" fill="#5b2a9e"/></g>
+</g>
+<g fill="none" stroke="#9be7ff" stroke-width="15" stroke-linecap="round">
+<path d="M18 176q52-26 78-54" opacity=".35"/><path d="M8 190q56-22 96-52" opacity=".22"/>
+<path d="M330 178q-38-20-54-54" opacity=".35"/><path d="M338 192q-38-16-50-52" opacity=".22"/>
+</g>
+<g stroke="#08182c" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+<path d="M-4 196q46-18 80-50l22 14q-32 36-80 54H-4Z" fill="#fff3df"/>
+<path d="M344 194q-32-16-52-48l-24 10q18 38 54 58h22Z" fill="#fff3df"/>
+<rect x="58" y="154" width="26" height="13" rx="5" fill="#123a63" transform="rotate(-38 71 160)"/>
+<rect x="272" y="156" width="26" height="13" rx="5" fill="#123a63" transform="rotate(38 285 162)"/>
+<g transform="translate(104 138) rotate(-24)"><path d="M-15-30h30l-5 46H-10Z" fill="url(#tw-steel)"/><rect x="-10" y="-42" width="20" height="14" rx="4" fill="#7d94a9"/><path d="M-7-24l3 34" stroke="#fff" stroke-width="6"/></g>
+<circle cx="88" cy="152" r="12" fill="#f2b183"/><path d="M80 144q8-5 16 0M79 154q9-4 18 1" fill="none" stroke-width="3"/>
+<circle cx="276" cy="138" r="12" fill="#f2b183"/><path d="M268 128l-4-13M277 126v-14M286 129l6-12" stroke="#f2b183" stroke-width="7"/>
+</g>
+<path d="M72 108h.1M88 96h.1M128 104h.1M140 122h.1M64 128h.1" stroke="#d9f6ff" stroke-width="7" stroke-linecap="round"/>
+<g stroke="#08182c" stroke-width="4" stroke-linejoin="round">
+<rect x="-4" y="184" width="348" height="50" fill="url(#tw-steel)"/><rect x="-4" y="176" width="348" height="14" rx="5" fill="#c7d5e2"/>
+<path d="M0 183h340" stroke="#fff" stroke-width="3"/>
+<path d="M118 176h104l-8 44h-88Z" fill="#33536e"/><path d="M124 178h92l-4 16h-84Z" fill="url(#tw-ice)"/>
+<g fill="#fff" stroke-width="2.5"><path d="M132 172l13-6 7 12-13 7ZM154 166l14-5 6 13-14 6ZM178 170l13-7 8 12-13 7ZM198 166l13-4 5 12-13 6Z"/></g>
+<path d="M142 184l10-4 5 9-10 5ZM184 184l10-4 5 9-10 5Z" fill="#a9e4f7" stroke-width="2"/>
+<path d="M196 176q18-18 36-20" fill="none" stroke="#7d94a9" stroke-width="7"/><path d="M186 184q-2-18 16-20 12 4 6 20Z" fill="#c7d5e2"/>
+<g stroke-width="3">
+<path d="M26 180v-30q0-5 6-6v-14h4v14q6 1 7 6v30Z" fill="#12a5a0"/>
+<path d="M50 180v-34q0-5 6-6v-14h4v14q6 1 7 6v34Z" fill="#f4a51f"/>
+<rect x="20" y="172" width="56" height="10" rx="3" fill="#33536e"/>
+</g>
+<path d="M238 146h24l-4 34h-16Z" fill="url(#tw-steel)"/><ellipse cx="250" cy="146" rx="12" ry="4" fill="#7d94a9"/><path d="M245 152l2 22" stroke="#fff" stroke-width="5"/>
+<ellipse cx="306" cy="182" rx="28" ry="7" fill="#33536e"/><path d="M282 180q2-28 24-28t24 28Z" fill="#ffd23f"/>
+<path d="M292 178q1-18 10-22" fill="none" stroke="#fff3a8" stroke-width="6" stroke-linecap="round"/>
+<rect x="302" y="140" width="8" height="13" fill="#c98a12"/><circle cx="306" cy="138" r="8" fill="#e64533"/>
+</g>
+</svg></div>
+  <h1>The Well</h1>
+  <p class="desc">No guests, no chit-chat — just the ticket rail. Build every drink on the ticket before it dies, ring the bell, keep the servers moving.</p>
+  <div class="badges"><span class="badge">Service Well</span><span class="badge">~3 min runs</span><span class="badge">Speed</span><span class="badge">📱 Mobile ready</span></div>
+  <button class="play-btn" id="playBtn" type="button">▶ PLAY THE WELL</button>
+  <p class="play-note">Free · No download · Plays right here — or <a href="play.html">open the game directly</a>. Your scores and saves keep working: this page and the game live on the same site.</p>
+  <section class="panel">
+    <h2>🎮 How to play</h2>
+    <div class="cols">
+      <div>
+        <h3>🖥️ Desktop</h3>
+        <ul>          <li>Work a ticket / pick ingredients: Mouse click</li>
+          <li>Start shift: Click the button, or SPACE</li>
+          <li>Mute: M</li></ul>
+      </div>
+      <div>
+        <h3>📱 Mobile</h3>
+        <ul>          <li>Work a ticket / pick ingredients: Tap</li>
+          <li>Start shift: Tap the button</li>
+          <li>Mute: 🔊 button</li></ul>
+      </div>
+    </div>
+  </section>
+  <footer>Built by <a href="https://github.com/SensiCode99">SensiCode99</a> · <a href="https://games.sensicode99.com/">SENSICODE99 Games</a> · <a href="https://sensidose.sensicode99.com">🎧 SensiDose</a></footer>
 </div>
-
-<footer>
-  Free in your browser · no downloads · <a href="https://games.sensicode99.com">More SENSICODE99 games</a>
-</footer>
-
+<div id="player" role="dialog" aria-label="The Well — game player">
+  <div class="bar"><span class="t">▶ The Well</span><button id="closeBtn" type="button">✕ Close game</button></div>
+  <iframe id="gameFrame" title="The Well" allow="autoplay; fullscreen; gamepad" allowfullscreen></iframe>
+</div>
 <script>
-(function () {
-  'use strict';
-
-  /* ============================== data ============================== */
-  var ING = {
-    tequila:  ['Tequila', '🌵', '#e8d44d'],
-    triplesec:['Triple Sec', '🍾', '#f0a03c'],
-    lime:     ['Lime', '🍋', '#9ed44d'],
-    salt:     ['Salt Rim', '🧂', '#f2f2f2'],
-    rum:      ['Rum', '🥥', '#d9c9a3'],
-    mint:     ['Mint', '🌿', '#3fae5a'],
-    soda:     ['Soda', '🫧', '#cfe8f5'],
-    bourbon:  ['Bourbon', '🥃', '#c47b2d'],
-    bitters:  ['Bitters', '💧', '#8a4b2a'],
-    sugar:    ['Sugar', '🍬', '#f5e9f0'],
-    orange:   ['Orange', '🍊', '#f58a2d'],
-    vodka:    ['Vodka', '🍸', '#e6eef5'],
-    tomato:   ['Tomato', '🍅', '#d63c2f'],
-    lemon:    ['Lemon', '🍋', '#f2dd4d'],
-    spice:    ['Hot Sauce', '🌶️', '#e03a1e'],
-    espresso: ['Espresso', '☕', '#4a2c1a'],
-    coffeeliqueur: ['Coffee Liq.', '🍫', '#5a3a22'],
-    gin:      ['Gin', '🌲', '#cfe8d9'],
-    tonic:    ['Tonic', '🥤', '#e8f5ff']
-  };
-  var SHELF = ['tequila', 'bourbon', 'vodka', 'gin', 'rum', 'triplesec', 'coffeeliqueur', 'espresso', 'lime', 'lemon',
-               'orange', 'mint', 'sugar', 'salt', 'bitters', 'soda', 'tonic', 'tomato', 'spice'];
-  var DRINKS = [
-    { name: 'Margarita', price: 11, recipe: ['tequila', 'triplesec', 'lime', 'salt'] },
-    { name: 'Mojito', price: 10, recipe: ['rum', 'mint', 'lime', 'soda'] },
-    { name: 'Old Fashioned', price: 12, recipe: ['bourbon', 'bitters', 'sugar', 'orange'] },
-    { name: 'Bloody Mary', price: 9, recipe: ['vodka', 'tomato', 'lemon', 'spice'] },
-    { name: 'Espresso Martini', price: 13, recipe: ['vodka', 'espresso', 'coffeeliqueur'] },
-    { name: 'Gin & Tonic', price: 10, recipe: ['gin', 'tonic', 'lime'] },
-    { name: 'Vodka Soda', price: 9, recipe: ['vodka', 'soda', 'lime'] }
-  ];
-
-  /* ============================== stats ============================== */
-  var STATS_KEY = 'sensicode99_game_stats';
-  var GAME_ID = 'the-well';
-  function loadStats() {
-    try { return JSON.parse(localStorage.getItem(STATS_KEY) || '{}') || {}; }
-    catch (e) { return {}; }
-  }
-  function saveStats(patch) {
+  var player = document.getElementById('player');
+  var frame = document.getElementById('gameFrame');
+  function launch(){
+    if (!frame.getAttribute('src')) frame.setAttribute('src', 'play.html');
+    player.classList.add('open');
+    document.body.style.overflow = 'hidden';
     try {
-      var all = loadStats();
-      var s = all[GAME_ID] || { plays: 0, best: 0, bestLabel: '', seconds: 0, lastPlayed: '' };
-      patch(s);
-      all[GAME_ID] = s;
-      localStorage.setItem(STATS_KEY, JSON.stringify(all));
-    } catch (e) { /* private mode */ }
+      var p = player.requestFullscreen && player.requestFullscreen();
+      if (p && p.catch) p.catch(function(){});
+    } catch (e) { /* fullscreen is a bonus, never a blocker */ }
+    try { frame.focus(); } catch (e) {}
   }
-
-  /* ============ SENSICODE99 global tracker (fire-and-forget) ============
-     Anonymous play/time reporting + the Top-10 leaderboard initials flow.
-     A dead or blocked tracker changes nothing: every call is wrapped. */
-  var TRACKER_URL = 'https://sensicode99-stats.sensimillhai.workers.dev';
-  var TRK_ID = 'the-well';
-  var trkPending = 0;   /* seconds of play not yet reported */
-  var trkRunWave = 0;   /* mount-fund-defense only: highest wave cleared this run */
-  function trkSend(payload) {
-    try {
-      var body = JSON.stringify(payload);
-      if (navigator.sendBeacon) {
-        navigator.sendBeacon(TRACKER_URL + '/report', new Blob([body], { type: 'text/plain' }));
-      } else if (window.fetch) {
-        fetch(TRACKER_URL + '/report', { method: 'POST', body: body, keepalive: true, headers: { 'Content-Type': 'text/plain' } }).then(function () {}, function () {});
-      }
-    } catch (e) { /* tracker is optional — the game plays on */ }
+  function closeGame(){
+    player.classList.remove('open');
+    document.body.style.overflow = '';
+    if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(function(){});
   }
-  function trkPlay() { trkSend({ game: TRK_ID, play: 1, seconds: 0 }); }
-  function trkTick(add) {
-    if (!(add > 0)) return;
-    trkPending += add;
-    if (trkPending >= 30) {
-      var chunk = Math.floor(trkPending / 30) * 30;
-      trkPending -= chunk;
-      trkSend({ game: TRK_ID, seconds: chunk });
-    }
-  }
-  function trkFlush() {
-    var whole = Math.floor(trkPending);
-    if (whole > 0) { trkPending -= whole; trkSend({ game: TRK_ID, seconds: whole }); }
-  }
-  if (window.addEventListener) window.addEventListener('pagehide', trkFlush);
-  function trkGameOver(score, label) {
-    trkFlush();
-    trkSend({ game: TRK_ID, seconds: 0, score: score, bestLabel: label });
-    trkBoardPrompt(score, label);
-  }
-  function trkFetchStats(cb) {
-    var done = false;
-    function finish(data) { if (!done) { done = true; cb(data); } }
-    try {
-      if (!window.fetch) { finish(null); return; }
-      setTimeout(function () { finish(null); }, 3000);
-      fetch(TRACKER_URL + '/stats', { cache: 'no-store' }).then(function (r) {
-        if (!r.ok) throw new Error('stats');
-        return r.json();
-      }).then(function (data) { finish(data); }).catch(function () { finish(null); });
-    } catch (e) { finish(null); }
-  }
-  function trkBoardPrompt(score, label) {
-    try {
-      if (!(score > 0)) return;
-      trkFetchStats(function (data) {
-        if (!data || !data.boards) return;
-        var board = data.boards[TRK_ID] || [];
-        var qualifies = board.length < 10 || score > board[board.length - 1].score;
-        if (qualifies) trkShowInitials(score, label);
-      });
-    } catch (e) { /* silent */ }
-  }
-    function trkClaimName(name) {
-    /* Members club: if this device plays under `name` but has no member
-       number yet, claim it (or fetch the number) — fire-and-forget. A taken
-       name or a dead tracker is ignored silently; the claim surfaces on the
-       hub / leaderboards pages handle the messaging. */
-    try {
-      var user = '', no = '';
-      try { user = localStorage.getItem('sensicode99_username') || ''; } catch (e) {}
-      try { no = localStorage.getItem('sensicode99_member_no') || ''; } catch (e) {}
-      if (no) return;
-      if (user && user !== name) return;
-      if (!window.fetch) return;
-      fetch(TRACKER_URL + '/register', { method: 'POST', body: JSON.stringify({ name: name }), headers: { 'Content-Type': 'text/plain' } })
-        .then(function (r) { return r.ok ? r.json() : null; })
-        .then(function (res) {
-          if (res && res.ok) {
-            try {
-              if (!user) localStorage.setItem('sensicode99_username', res.name || name);
-              if (typeof res.memberNo === 'number') localStorage.setItem('sensicode99_member_no', String(res.memberNo));
-            } catch (e) {}
-          }
-        })
-        .catch(function () { /* silent */ });
-    } catch (e) { /* silent */ }
-  }
-  function trkShowInitials(score, label) {
-    try {
-      if (document.getElementById('trkOverlay')) return;
-      var last = '';
-      try { last = localStorage.getItem('sensicode99_username') || localStorage.getItem(TRK_ID + '_initials') || ''; } catch (e) {}
-      var ov = document.createElement('div');
-      ov.id = 'trkOverlay';
-      ov.setAttribute('style', 'position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:9999;background:#0d1420;border:2px solid #ffd94d;border-radius:12px;padding:14px 16px;color:#e8edf5;font-family:ui-monospace,Menlo,Consolas,monospace;text-align:center;box-shadow:0 10px 34px rgba(0,0,0,.55);max-width:92vw;');
-      var head = document.createElement('div');
-      head.textContent = '🏆 TOP 10 — ENTER YOUR NAME';
-      head.setAttribute('style', 'font-size:15px;letter-spacing:.12em;margin-bottom:8px;');
-      ov.appendChild(head);
-      var row = document.createElement('div');
-      var input = document.createElement('input');
-      input.type = 'text';
-      input.maxLength = 10;
-      input.placeholder = 'YOUR NAME';
-      input.value = last;
-      input.setAttribute('style', 'width:230px;font-size:22px;text-align:center;letter-spacing:.18em;text-transform:uppercase;font-family:inherit;background:#131a28;color:#ffd94d;border:1px solid #26334d;border-radius:8px;padding:6px 4px 6px 10px;');
-      var btn = document.createElement('button');
-      btn.type = 'button';
-      btn.textContent = 'SAVE';
-      btn.setAttribute('style', 'margin-left:10px;font-size:16px;font-family:inherit;letter-spacing:.1em;background:#ffd94d;color:#0d1420;border:0;border-radius:8px;padding:9px 16px;cursor:pointer;font-weight:700;');
-      var close = document.createElement('button');
-      close.type = 'button';
-      close.textContent = '✕';
-      close.setAttribute('style', 'margin-left:8px;font-size:14px;background:transparent;color:#9fb0c7;border:0;cursor:pointer;');
-      close.onclick = function () { if (ov.parentNode) ov.parentNode.removeChild(ov); };
-      btn.onclick = function () {
-        btn.disabled = true;
-        var name = (input.value || '').toUpperCase().replace(/[^A-Z0-9_-]/g, '').slice(0, 10) || 'ACE';
-        try { localStorage.setItem(TRK_ID + '_initials', name); } catch (e) {}
-        trkClaimName(name);
-        function finish(msg) {
-          ov.innerHTML = '';
-          var line = document.createElement('div');
-          line.textContent = msg;
-          line.setAttribute('style', 'font-size:16px;letter-spacing:.08em;');
-          ov.appendChild(line);
-          setTimeout(function () { if (ov.parentNode) ov.parentNode.removeChild(ov); }, 4200);
-        }
-        try {
-          fetch(TRACKER_URL + '/report', { method: 'POST', body: JSON.stringify({ game: TRK_ID, board: { name: name, score: score, label: label } }), headers: { 'Content-Type': 'text/plain' } })
-            .then(function (r) { if (!r.ok) throw new Error('post'); return r.json(); })
-            .then(function (res) {
-              if (res && typeof res.rank === 'number' && res.rank > 0) finish('🏆 #' + res.rank + ' on the board!');
-              else if (res && res.rank === -1) finish("So close — didn't crack the Top 10");
-              else if (ov.parentNode) ov.parentNode.removeChild(ov);
-            })
-            .catch(function () { if (ov.parentNode) ov.parentNode.removeChild(ov); });
-        } catch (e) { if (ov.parentNode) ov.parentNode.removeChild(ov); }
-      };
-      row.appendChild(input);
-      row.appendChild(btn);
-      row.appendChild(close);
-      ov.appendChild(row);
-      document.body.appendChild(ov);
-      try { input.focus(); input.select(); } catch (e) {}
-    } catch (e) { /* silent */ }
-  }
-
-  /* ==== AUDIO ============================================================
-     The Well music + SFX: 100% synthesized WebAudio — no audio files.
-     Its own skin of the shared SENSICODE99 engine, skinned to feel like
-     a ticket rail during a rush: a tense kitchen-pulse at 104 BPM in
-     D minor (Dm — Dm — Bbmaj7 — A7), a ticking clock pulse on every
-     8th note under a low, dark pad. Nothing like the Flair! reggae
-     groove (76 BPM) or the Last Call lounge loop (70 BPM).
-     Failure-proof by design: the context is only created on a user
-     gesture, and every entry point is wrapped — if audio is blocked,
-     missing, or broken, the game plays exactly as it did without it. */
-  var AU = (function () {
-    var MUTE_KEY = 'thewell_muted';
-    var ctx = null;        // AudioContext (lazy — first user gesture only)
-    var master = null;     // master gain -> compressor -> destination
-    var musicBus = null;   // pulse gain (faded in/out with the shift)
-    var sfxBus = null;     // effects gain
-    var padFilter = null;  // shared lowpass for the chord pad
-    var bassFilter = null; // shared lowpass for the bass line
-    var noiseBuf = null;   // shared 1s white-noise buffer
-    var started = false;   // context successfully created at least once
-    var musicPlaying = false;
-    var schedTimer = null;
-    var step = 0;          // 8th-note position in the 32-step (4-bar) loop
-    var nextStepTime = 0;
-    var muted = false;
-    try { muted = localStorage.getItem(MUTE_KEY) === '1'; } catch (e) { /* private mode */ }
-
-    var BPM = 104;
-    var STEP_DUR = 60 / BPM / 2;   // one 8th note ≈ 0.288s
-    var MUSIC_LEVEL = 0.8;         // music bus level while the shift runs
-    // One chord per bar: Dm — Dm — Bbmaj7 — A7 (i–i–VI–V in D minor).
-    // pad = chord voicing (MIDI); root/fifth = bass line notes (MIDI).
-    var BARS = [
-      { pad: [50, 53, 57], root: 38, fifth: 45 },  // Dm — D3 F3 A3 / D2 A2
-      { pad: [53, 57, 62], root: 38, fifth: 45 },  // Dm, higher voicing — F3 A3 D4
-      { pad: [58, 62, 65], root: 46, fifth: 53 },  // Bbmaj7 — Bb3 D4 F4 / Bb2 F3
-      { pad: [57, 61, 64], root: 45, fifth: 52 }   // A7 — A3 C#4 E4 / A2 E3
-    ];
-    function mf(m) { return 440 * Math.pow(2, (m - 69) / 12); }
-
-    function ensureCtx() {
-      if (ctx) {
-        if (ctx.state === 'suspended') { try { ctx.resume(); } catch (e) {} }
-        return true;
-      }
-      try {
-        var AC = window.AudioContext || window.webkitAudioContext;
-        if (!AC) return false;
-        ctx = new AC();
-        var comp = ctx.createDynamicsCompressor();
-        comp.threshold.value = -16; comp.knee.value = 18; comp.ratio.value = 5;
-        comp.attack.value = 0.004; comp.release.value = 0.24;
-        comp.connect(ctx.destination);
-        master = ctx.createGain();
-        master.gain.value = muted ? 0 : 0.9;
-        master.connect(comp);
-        musicBus = ctx.createGain(); musicBus.gain.value = 0.0001; musicBus.connect(master);
-        sfxBus = ctx.createGain(); sfxBus.gain.value = 0.9; sfxBus.connect(master);
-        padFilter = ctx.createBiquadFilter(); padFilter.type = 'lowpass';
-        padFilter.frequency.value = 600; padFilter.Q.value = 0.4; padFilter.connect(musicBus);
-        bassFilter = ctx.createBiquadFilter(); bassFilter.type = 'lowpass';
-        bassFilter.frequency.value = 320; bassFilter.Q.value = 0.4; bassFilter.connect(musicBus);
-        noiseBuf = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
-        var d = noiseBuf.getChannelData(0);
-        for (var i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
-        started = true;
-        return true;
-      } catch (e) { ctx = null; return false; }
-    }
-
-    /* ------------------------- music voices ------------------------- */
-    // low pad — darker and tighter than the bar games: quicker swell,
-    // less bleed, kept low so the tick stays in front
-    function padNote(midi, t, dur) {
-      var g = ctx.createGain();
-      g.gain.setValueAtTime(0.0001, t);
-      g.gain.exponentialRampToValueAtTime(0.038, t + 0.35);
-      g.gain.setValueAtTime(0.038, t + Math.max(0.35, dur - 0.5));
-      g.gain.exponentialRampToValueAtTime(0.0001, t + dur + 0.3);
-      var o1 = ctx.createOscillator(); o1.type = 'triangle'; o1.frequency.value = mf(midi);
-      var o2 = ctx.createOscillator(); o2.type = 'sine'; o2.frequency.value = mf(midi); o2.detune.value = 5;
-      var g2 = ctx.createGain(); g2.gain.value = 0.5;
-      o1.connect(g); o2.connect(g2); g2.connect(g);
-      g.connect(padFilter);
-      o1.start(t); o2.start(t);
-      o1.stop(t + dur + 0.35); o2.stop(t + dur + 0.35);
-    }
-    function bassNote(midi, t, dur, peak) {
-      var g = ctx.createGain();
-      g.gain.setValueAtTime(0.0001, t);
-      g.gain.exponentialRampToValueAtTime(peak, t + 0.012);
-      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-      var o = ctx.createOscillator(); o.type = 'sine'; o.frequency.value = mf(midi);
-      var o2 = ctx.createOscillator(); o2.type = 'triangle'; o2.frequency.value = mf(midi);
-      var g2 = ctx.createGain(); g2.gain.value = 0.35;
-      o.connect(g); o2.connect(g2); g2.connect(g);
-      g.connect(bassFilter);
-      o.start(t); o2.start(t);
-      o.stop(t + dur + 0.05); o2.stop(t + dur + 0.05);
-    }
-    // the signature: a kitchen-timer tick on every 8th note — a short
-    // bandpassed noise click, accented on the quarter notes
-    function tickPulse(accent, t) {
-      var src = ctx.createBufferSource(); src.buffer = noiseBuf; src.loop = true;
-      src.playbackRate.value = 0.9 + Math.random() * 0.2;
-      var f = ctx.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 2100; f.Q.value = 7;
-      var g = ctx.createGain();
-      g.gain.setValueAtTime(0.0001, t);
-      g.gain.exponentialRampToValueAtTime(accent ? 0.03 : 0.013, t + 0.004);
-      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.03);
-      src.connect(f); f.connect(g); g.connect(musicBus);
-      src.start(t, Math.random() * 0.5); src.stop(t + 0.05);
-    }
-
-    /* ------------------------- music scheduler ------------------------- */
-    function scheduleStep(s, t) {
-      var bar = BARS[Math.floor(s / 8) % 4];
-      var inBar = s % 8;
-      if (inBar === 0) {
-        for (var i = 0; i < bar.pad.length; i++) padNote(bar.pad[i], t, STEP_DUR * 8);
-      }
-      // pulsing bass — short root hits, not a walk: heartbeat, not groove
-      if (inBar === 0) bassNote(bar.root, t, STEP_DUR * 1.1, 0.14);
-      if (inBar === 4) bassNote(bar.root, t, STEP_DUR * 0.9, 0.10);
-      if (inBar === 6) bassNote(bar.fifth, t, STEP_DUR * 0.9, 0.09);
-      tickPulse(inBar % 2 === 0, t);
-    }
-    function tick() {
-      if (!ctx) return;
-      if (!musicPlaying || ctx.state !== 'running') {
-        // stay parked just ahead of the clock so resume never bursts
-        nextStepTime = Math.max(nextStepTime, ctx.currentTime + 0.06);
-        return;
-      }
-      if (nextStepTime < ctx.currentTime - 0.1) nextStepTime = ctx.currentTime + 0.05;
-      while (nextStepTime < ctx.currentTime + 0.18) {
-        try { scheduleStep(step, nextStepTime); } catch (e) { /* skip a step, keep pulsing */ }
-        nextStepTime += STEP_DUR;
-        step = (step + 1) % 32;
-      }
-    }
-    function startMusic() {
-      if (!ensureCtx()) return;
-      musicPlaying = true;
-      try {
-        musicBus.gain.cancelScheduledValues(ctx.currentTime);
-        musicBus.gain.setTargetAtTime(MUSIC_LEVEL, ctx.currentTime, 0.5);
-      } catch (e) {}
-      if (!schedTimer) {
-        step = 0;
-        nextStepTime = ctx.currentTime + 0.08;
-        schedTimer = setInterval(tick, 90);
-      }
-    }
-    function stopMusic() {
-      musicPlaying = false;
-      if (ctx && musicBus) {
-        try { musicBus.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.22); } catch (e) {}
-      }
-    }
-
-    /* ------------------------- sfx voices ------------------------- */
-    function blip(midi, t, peak, dur, detune) {
-      var o = ctx.createOscillator(); o.type = 'sine'; o.frequency.value = mf(midi);
-      if (detune) o.detune.value = detune;
-      var g = ctx.createGain();
-      g.gain.setValueAtTime(0.0001, t);
-      g.gain.exponentialRampToValueAtTime(peak, t + 0.006);
-      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-      o.connect(g); g.connect(sfxBus);
-      o.start(t); o.stop(t + dur + 0.05);
-    }
-    function noiseHit(t, freq, q, peak, dur, type) {
-      var src = ctx.createBufferSource(); src.buffer = noiseBuf; src.loop = true;
-      src.playbackRate.value = 0.9 + Math.random() * 0.2;
-      var f = ctx.createBiquadFilter(); f.type = type || 'bandpass'; f.frequency.value = freq; f.Q.value = q;
-      var g = ctx.createGain();
-      g.gain.setValueAtTime(0.0001, t);
-      g.gain.exponentialRampToValueAtTime(peak, t + 0.008);
-      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-      src.connect(f); f.connect(g); g.connect(sfxBus);
-      src.start(t, Math.random() * 0.5); src.stop(t + dur + 0.05);
-    }
-    // one bell hit — fundamental + the inharmonic partials that make a
-    // service bell read as metal, not a synth tone
-    function bellHit(t, baseMidi, peak, dur, detune) {
-      var f0 = mf(baseMidi);
-      var parts = [[1, 1.0, 1.0], [2.74, 0.45, 0.55], [5.43, 0.18, 0.3]];
-      for (var i = 0; i < parts.length; i++) {
-        var o = ctx.createOscillator(); o.type = 'sine';
-        o.frequency.value = f0 * parts[i][0];
-        if (detune) o.detune.value = detune;
-        var g = ctx.createGain();
-        g.gain.setValueAtTime(0.0001, t);
-        g.gain.exponentialRampToValueAtTime(peak * parts[i][1], t + 0.004);
-        g.gain.exponentialRampToValueAtTime(0.0001, t + dur * parts[i][2]);
-        o.connect(g); g.connect(sfxBus);
-        o.start(t); o.stop(t + dur + 0.05);
-      }
-    }
-    function sTicket() {
-      if (!ensureCtx()) return;
-      var t = ctx.currentTime;
-      // printer zip — noise swept down through a bandpass, a ticket
-      // spitting out of the printer and onto the rail
-      var src = ctx.createBufferSource(); src.buffer = noiseBuf; src.loop = true;
-      var f = ctx.createBiquadFilter(); f.type = 'bandpass'; f.Q.value = 1.1;
-      f.frequency.setValueAtTime(2900, t);
-      f.frequency.exponentialRampToValueAtTime(750, t + 0.09);
-      var g = ctx.createGain();
-      g.gain.setValueAtTime(0.0001, t);
-      g.gain.exponentialRampToValueAtTime(0.13, t + 0.01);
-      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.11);
-      src.connect(f); f.connect(g); g.connect(sfxBus);
-      src.start(t, Math.random() * 0.5); src.stop(t + 0.14);
-      // the paper settling onto the rail a beat later
-      noiseHit(t + 0.08, 1700, 1.4, 0.05, 0.04, 'bandpass');
-    }
-    function sStep() {
-      if (!ensureCtx()) return;
-      // glass tick — an ingredient landing in the glass
-      blip(88 + Math.random() * 2, ctx.currentTime, 0.05, 0.05, 0);
-    }
-    function sBell(dbl) {
-      if (!ensureCtx()) return;
-      var t = ctx.currentTime;
-      // THE bell — bright E6 ding; a finished ticket gets the double ring
-      bellHit(t, 88, 0.20, 0.85, 0);
-      if (dbl) bellHit(t + 0.17, 88, 0.17, 0.85, 0);
-    }
-    function sWrong() {
-      if (!ensureCtx()) return;
-      var t = ctx.currentTime;
-      // muted thud — a bottle set down wrong, deliberately not a crash
-      var o = ctx.createOscillator(), g = ctx.createGain();
-      o.type = 'sine';
-      o.frequency.setValueAtTime(140, t);
-      o.frequency.exponentialRampToValueAtTime(52, t + 0.11);
-      g.gain.setValueAtTime(0.0001, t);
-      g.gain.exponentialRampToValueAtTime(0.22, t + 0.01);
-      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.15);
-      o.connect(g); g.connect(sfxBus);
-      o.start(t); o.stop(t + 0.17);
-      noiseHit(t, 480, 0.7, 0.07, 0.09, 'lowpass');
-    }
-    function sStrike() {
-      if (!ensureCtx()) return;
-      var t = ctx.currentTime;
-      // harsh-but-soft buzzer — two detuned triangles sliding down
-      // together through a lowpass, kept quiet: a wince, not an alarm
-      var f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 850; f.Q.value = 0.5;
-      var g = ctx.createGain();
-      g.gain.setValueAtTime(0.0001, t);
-      g.gain.exponentialRampToValueAtTime(0.11, t + 0.015);
-      g.gain.setValueAtTime(0.11, t + 0.22);
-      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.4);
-      g.connect(f); f.connect(sfxBus);
-      var detunes = [0, 9];
-      for (var i = 0; i < detunes.length; i++) {
-        var o = ctx.createOscillator(); o.type = 'triangle'; o.detune.value = detunes[i];
-        o.frequency.setValueAtTime(216, t);
-        o.frequency.exponentialRampToValueAtTime(108, t + 0.34);
-        o.connect(g);
-        o.start(t); o.stop(t + 0.45);
-      }
-    }
-    function stingNote(midi, t) {
-      var o = ctx.createOscillator(), g = ctx.createGain();
-      o.type = 'triangle'; o.frequency.value = mf(midi);
-      g.gain.setValueAtTime(0.0001, t);
-      g.gain.exponentialRampToValueAtTime(0.16, t + 0.03);
-      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.55);
-      o.connect(g); g.connect(sfxBus);
-      o.start(t); o.stop(t + 0.6);
-    }
-    function sGameOver() {
-      stopMusic();
-      if (!ensureCtx()) return;
-      var t = ctx.currentTime + 0.05;
-      // 86'd — the bell once, sad: low, slightly detuned, long decay…
-      bellHit(t, 62, 0.15, 1.5, -9);   // D4
-      // …then the lights go down: A3 down to the D3 tonic
-      stingNote(57, t + 0.4);
-      stingNote(50, t + 0.75);
-    }
-    function sClick() {
-      if (!ensureCtx()) return;
-      blip(79, ctx.currentTime, 0.06, 0.04, 0);  // G5 tick
-    }
-
-    /* ------------------------- mute: button + M key ------------------------- */
-    var muteBtn = null;
-    function paintBtn() { if (muteBtn) muteBtn.textContent = muted ? '🔇' : '🔊'; }
-    function setMuted(m) {
-      muted = !!m;
-      try { localStorage.setItem(MUTE_KEY, muted ? '1' : '0'); } catch (e) {}
-      if (ctx && master) {
-        try { master.gain.setTargetAtTime(muted ? 0 : 0.9, ctx.currentTime, 0.03); } catch (e) {}
-      }
-      paintBtn();
-    }
-    function toggleMute() {
-      setMuted(!muted);
-      if (!muted) sClick();  // a little tick to confirm the sound is back
-    }
-    try {
-      var wrap = document.getElementById('wrap');
-      if (wrap) {
-        if (!wrap.style.position) wrap.style.position = 'relative';
-        muteBtn = document.createElement('button');
-        muteBtn.type = 'button';
-        muteBtn.title = 'Toggle sound (M)';
-        muteBtn.setAttribute('aria-label', 'Toggle sound');
-        muteBtn.setAttribute('style', 'position:absolute;right:10px;bottom:10px;z-index:60;width:42px;height:42px;border-radius:50%;border:1px solid #26334d;background:rgba(13,20,32,.86);font-size:19px;line-height:1;cursor:pointer;color:#fff;padding:0;');
-        muteBtn.addEventListener('click', function (ev) {
-          if (ev && ev.stopPropagation) ev.stopPropagation();
-          toggleMute();
-        });
-        wrap.appendChild(muteBtn);
-        paintBtn();
-      }
-    } catch (e) { /* no button, no problem */ }
-    try {
-      window.addEventListener('keydown', function (ev) {
-        if (!ev || ev.code !== 'KeyM') return;
-        var tg = ev.target;
-        if (tg && (tg.tagName === 'INPUT' || tg.tagName === 'TEXTAREA')) return;
-        toggleMute();
-      });
-    } catch (e) { /* M key is a bonus, not a dependency */ }
-    // keep the pulse in the room: hush everything while the tab is hidden
-    try {
-      document.addEventListener('visibilitychange', function () {
-        try {
-          if (!ctx) return;
-          if (document.hidden) { if (ctx.state === 'running') ctx.suspend(); }
-          else if (started && ctx.state === 'suspended') ctx.resume();
-        } catch (e) {}
-      });
-    } catch (e) { /* visibility handling is a bonus too */ }
-
-    return {
-      start: function () { try { startMusic(); } catch (e) {} },
-      gameOver: function () { try { sGameOver(); } catch (e) {} },
-      ticket: function () { try { sTicket(); } catch (e) {} },
-      step: function () { try { sStep(); } catch (e) {} },
-      bell: function (dbl) { try { sBell(dbl); } catch (e) {} },
-      wrong: function () { try { sWrong(); } catch (e) {} },
-      strike: function () { try { sStrike(); } catch (e) {} },
-      click: function () { try { sClick(); } catch (e) {} }
-    };
-  })();
-
-  /* ============================== canvas ============================== */
-  var W = 960, H = 540;
-  var canvas = document.getElementById('game');
-  var ctx = canvas.getContext('2d');
-
-  /* ============================== state ============================== */
-  var state = 'menu'; // menu | playing | over
-  var tickets = []; // {id, table, drinks:[{def, built:[], done}], patience, maxPatience}
-  var selTicketId = null;
-  var rung = 0, ticketsDone = 0, drinksMade = 0, strikes = 0;
-  var elapsed = 0, ticketT = 1;
-  var nextId = 1, tableSeq = 4;
-  var floaters = [];
-  var shakeT = 0;
-  var playSeconds = 0, statTick = 0;
-  var endStats = null;
-  var pointer = { x: -1, y: -1 };
-
-  var CHIP_W = 88, CHIP_H = 40, CHIP_GAP = 6;
-  var SHELF_Y = [448, 494];
-  var TICKET_X = [36, 348, 660], TICKET_W = 264, TICKET_Y = 64, TICKET_H = 108;
-
-  function chipRect(i) {
-    var perRow = Math.ceil(SHELF.length / 2);
-    var row = i < perRow ? 0 : 1;
-    var idx = row === 0 ? i : i - perRow;
-    var rowCount = row === 0 ? perRow : SHELF.length - perRow;
-    var totalW = rowCount * CHIP_W + (rowCount - 1) * CHIP_GAP;
-    var x0 = (W - totalW) / 2;
-    return { x: x0 + idx * (CHIP_W + CHIP_GAP), y: SHELF_Y[row], w: CHIP_W, h: CHIP_H, key: SHELF[i] };
-  }
-  function selTicket() {
-    for (var i = 0; i < tickets.length; i++) if (tickets[i].id === selTicketId) return tickets[i];
-    return null;
-  }
-  function currentDrink(t) {
-    if (!t) return null;
-    for (var i = 0; i < t.drinks.length; i++) if (!t.drinks[i].done) return t.drinks[i];
-    return null;
-  }
-  function addFloater(x, y, text, color) {
-    floaters.push({ x: x, y: y, text: text, color: color || '#ffd94d', t: 0, life: 1.2 });
-  }
-  function addTicket() {
-    if (tickets.length >= 3) return null;
-    var n = elapsed < 30 ? 1 + Math.floor(Math.random() * 2) : 2 + Math.floor(Math.random() * 2);
-    var drinks = [];
-    for (var i = 0; i < n; i++) {
-      drinks.push({ def: DRINKS[Math.floor(Math.random() * DRINKS.length)], built: [], done: false });
-    }
-    var maxP = Math.max(24, 36 - elapsed * 0.05);
-    var t = { id: nextId++, table: tableSeq++, drinks: drinks, patience: maxP, maxPatience: maxP };
-    tickets.push(t);
-    if (selTicketId === null) selTicketId = t.id;
-    AU.ticket();
-    return t;
-  }
-  function startShift() {
-    state = 'playing';
-    tickets = []; selTicketId = null;
-    rung = 0; ticketsDone = 0; drinksMade = 0; strikes = 0;
-    elapsed = 0; ticketT = 0.5; nextId = 1; tableSeq = 4;
-    floaters = []; shakeT = 0; endStats = null;
-    playSeconds = 0; statTick = 0;
-    saveStats(function (s) { s.plays += 1; s.lastPlayed = new Date().toISOString(); });
-    trkPlay();
-    AU.start();
-  }
-  function endShift() {
-    state = 'over';
-    endStats = { rung: rung, tickets: ticketsDone, drinks: drinksMade };
-    saveStats(function (s) {
-      if (rung > s.best) { s.best = rung; s.bestLabel = '$' + rung + ' rung'; }
-    });
-    trkGameOver(rung, '$' + rung + ' rung');
-    AU.gameOver();
-  }
-  function completeTicket(t) {
-    var frac = Math.max(0, t.patience / t.maxPatience);
-    var total = t.drinks.reduce(function (sum, d) { return sum + d.def.price; }, 0);
-    var bonus = Math.round(total * frac * 0.5);
-    rung += total + bonus;
-    ticketsDone += 1;
-    var idx = tickets.indexOf(t);
-    addFloater(TICKET_X[idx] + TICKET_W / 2, 196, '🔔 ORDER UP! +$' + (total + bonus), '#7ed492');
-    AU.bell(true);
-    tickets = tickets.filter(function (x) { return x.id !== t.id; });
-    selTicketId = tickets.length ? tickets[0].id : null;
-  }
-  function tapIngredient(key) {
-    var t = selTicket();
-    var d = currentDrink(t);
-    if (!d) return;
-    var expected = d.def.recipe[d.built.length];
-    if (key === expected) {
-      d.built.push(key);
-      if (d.built.length === d.def.recipe.length) {
-        d.done = true;
-        drinksMade += 1;
-        if (!currentDrink(t)) completeTicket(t);
-        else AU.bell(false);
-      } else {
-        AU.step();
-      }
-    } else {
-      d.built = [];
-      shakeT = 0.35;
-      t.patience = Math.max(1, t.patience - 2);
-      addFloater(W / 2, 330, 'SPILLED! 💦', '#6ea8ff');
-      AU.wrong();
-    }
-  }
-  function update(dt) {
-    elapsed += dt;
-    if (shakeT > 0) shakeT -= dt;
-    floaters = floaters.filter(function (f) { f.t += dt; return f.t < f.life; });
-    ticketT -= dt;
-    if (ticketT <= 0) {
-      if (tickets.length < 3) addTicket();
-      ticketT = Math.max(4.5, 9 - elapsed * 0.03);
-    }
-    var dead = [];
-    tickets.forEach(function (t) {
-      t.patience -= dt;
-      if (t.patience <= 0) dead.push(t);
-    });
-    dead.forEach(function (t) {
-      tickets = tickets.filter(function (x) { return x.id !== t.id; });
-      strikes += 1;
-      addFloater(W / 2, 210, '🎟️ TICKET DIED — comp! (' + strikes + '/3)', '#e05656');
-      AU.strike();
-      if (selTicketId === t.id) selTicketId = tickets.length ? tickets[0].id : null;
-    });
-    if (strikes >= 3) { endShift(); return; }
-    playSeconds += dt; statTick += dt;
-    if (statTick >= 5) {
-      var add = Math.floor(playSeconds); playSeconds -= add; statTick = 0;
-      if (add > 0) saveStats(function (s) { s.seconds += add; });
-      trkTick(add);
-    }
-  }
-
-  /* ============================== draw ============================== */
-  function rr(x, y, w, h, r) {
-    ctx.beginPath();
-    ctx.moveTo(x + r, y);
-    ctx.arcTo(x + w, y, x + w, y + h, r);
-    ctx.arcTo(x + w, y + h, x, y + h, r);
-    ctx.arcTo(x, y + h, x, y, r);
-    ctx.arcTo(x, y, x + w, y, r);
-    ctx.closePath();
-  }
-  function drawWell() {
-    var g = ctx.createLinearGradient(0, 0, 0, H);
-    g.addColorStop(0, '#0d1524'); g.addColorStop(0.6, '#0a101d'); g.addColorStop(1, '#070a12');
-    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-    // rail
-    ctx.fillStyle = '#1d2942'; ctx.fillRect(0, 56, W, 6);
-    ctx.fillStyle = 'rgba(110,168,255,.5)'; ctx.fillRect(0, 56, W, 2);
-    // steel counter
-    var cg = ctx.createLinearGradient(0, 330, 0, 436);
-    cg.addColorStop(0, '#232c3f'); cg.addColorStop(1, '#141a29');
-    ctx.fillStyle = cg; ctx.fillRect(0, 330, W, 106);
-    ctx.fillStyle = 'rgba(110,168,255,.22)'; ctx.fillRect(0, 330, W, 2);
-  }
-  function drawTicket(t, slot) {
-    var x = TICKET_X[slot], y = TICKET_Y;
-    var sel = t.id === selTicketId;
-    ctx.save();
-    ctx.translate(x, y);
-    ctx.rotate(slot === 0 ? -0.012 : (slot === 2 ? 0.012 : 0));
-    ctx.fillStyle = sel ? '#fdf6dd' : '#e9e4d2';
-    ctx.strokeStyle = sel ? '#ffd94d' : '#8a8570'; ctx.lineWidth = sel ? 3 : 1;
-    rr(0, 0, TICKET_W, TICKET_H, 5); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = '#23202a'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
-    ctx.font = '800 14.5px system-ui, sans-serif';
-    ctx.fillText('TABLE ' + t.table, 12, 17);
-    ctx.textAlign = 'right'; ctx.font = '700 12px system-ui, sans-serif'; ctx.fillStyle = '#8a2d2d';
-    ctx.fillText('SERVER: SAM', TICKET_W - 12, 17);
-    ctx.textAlign = 'left';
-    t.drinks.forEach(function (d, i) {
-      var dy = 42 + i * 21;
-      ctx.font = '600 13.5px system-ui, sans-serif';
-      ctx.fillStyle = d.done ? '#2e7d46' : '#23202a';
-      var label = (d.done ? '✔ ' : '• ') + d.def.name;
-      ctx.fillText(label, 12, dy);
-      if (!d.done) {
-        ctx.font = '11px system-ui, sans-serif'; ctx.textAlign = 'right';
-        ctx.fillStyle = '#6b675a';
-        var dots = '';
-        for (var k = 0; k < d.def.recipe.length; k++) dots += k < d.built.length ? '●' : '○';
-        ctx.fillText(dots, TICKET_W - 12, dy);
-        ctx.textAlign = 'left';
-      }
-    });
-    // patience
-    var frac = Math.max(0, t.patience / t.maxPatience);
-    ctx.fillStyle = 'rgba(0,0,0,.14)'; rr(10, TICKET_H - 12, TICKET_W - 20, 6, 3); ctx.fill();
-    ctx.fillStyle = frac > 0.5 ? '#2e7d46' : (frac > 0.25 ? '#d9a02d' : '#c23a2a');
-    if (frac > 0) { rr(10, TICKET_H - 12, (TICKET_W - 20) * frac, 6, 3); ctx.fill(); }
-    ctx.restore();
-  }
-  function drawGlass() {
-    var t = selTicket();
-    var d = currentDrink(t);
-    var gx = W / 2, gy = 392;
-    var jx = shakeT > 0 ? Math.sin(shakeT * 60) * 4 : 0;
-    ctx.save(); ctx.translate(jx, 0);
-    ctx.strokeStyle = 'rgba(230,238,245,.75)'; ctx.lineWidth = 2.5;
-    ctx.beginPath();
-    ctx.moveTo(gx - 30, gy - 44); ctx.lineTo(gx - 22, gy + 26); ctx.lineTo(gx + 22, gy + 26); ctx.lineTo(gx + 30, gy - 44);
-    ctx.stroke();
-    if (d && d.built.length) {
-      var layerH = 66 / d.def.recipe.length;
-      for (var i = 0; i < d.built.length; i++) {
-        var tt = i / d.def.recipe.length, b = (i + 1) / d.def.recipe.length;
-        var yTop = gy + 24 - b * 66, yBot = gy + 24 - tt * 66;
-        var wTop = 26 - (yTop - (gy - 44)) * 0.09, wBot = 26 - (yBot - (gy - 44)) * 0.09;
-        ctx.fillStyle = ING[d.built[i]][2];
-        ctx.globalAlpha = 0.88;
-        ctx.beginPath();
-        ctx.moveTo(gx - wBot, yBot); ctx.lineTo(gx + wBot, yBot); ctx.lineTo(gx + wTop, yTop); ctx.lineTo(gx - wTop, yTop);
-        ctx.closePath(); ctx.fill();
-      }
-      ctx.globalAlpha = 1;
-    }
-    ctx.restore();
-    ctx.fillStyle = '#9fb0c7'; ctx.font = '600 12.5px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillText(d ? ('Now building: ' + d.def.name + ' — ' + d.built.length + '/' + d.def.recipe.length) : 'Rail is clear. Breathe.', gx, gy + 44);
-  }
-  function drawShelf() {
-    for (var i = 0; i < SHELF.length; i++) {
-      var r = chipRect(i), ing = ING[r.key];
-      var hover = pointer.x >= r.x && pointer.x <= r.x + r.w && pointer.y >= r.y && pointer.y <= r.y + r.h;
-      ctx.fillStyle = hover ? '#1d2942' : '#131a28';
-      ctx.strokeStyle = '#26334d'; ctx.lineWidth = 1;
-      rr(r.x, r.y, r.w, r.h, 9); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = ing[2]; ctx.beginPath(); ctx.arc(r.x + 11, r.y + r.h / 2, 4.5, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#e8edf5'; ctx.font = '600 10.8px system-ui, sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
-      ctx.fillText(ing[0], r.x + 20, r.y + r.h / 2 + 1);
-    }
-    ctx.textAlign = 'center';
-  }
-  function drawHUD() {
-    ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
-    ctx.font = '800 19px system-ui, sans-serif'; ctx.fillStyle = '#7ed492';
-    ctx.fillText('💵 $' + rung + ' rung', 16, 22);
-    ctx.fillStyle = '#e8edf5'; ctx.font = '700 14.5px system-ui, sans-serif';
-    ctx.fillText('🔔 Tickets: ' + ticketsDone + ' · 🍸 Drinks: ' + drinksMade, 170, 22);
-    ctx.textAlign = 'right';
-    var s = '';
-    for (var i = 0; i < 3; i++) s += i < (3 - strikes) ? '🎟️' : '💀';
-    ctx.font = '15px system-ui, sans-serif'; ctx.fillText(s, W - 16, 22);
-    ctx.textAlign = 'center';
-  }
-  function drawFloaters() {
-    ctx.textAlign = 'center'; ctx.font = '800 16.5px system-ui, sans-serif';
-    floaters.forEach(function (f) {
-      ctx.globalAlpha = Math.max(0, 1 - f.t / f.life);
-      ctx.fillStyle = f.color;
-      ctx.fillText(f.text, f.x, f.y - f.t * 30);
-    });
-    ctx.globalAlpha = 1;
-  }
-  function drawButton(x, y, w, h, label, fill) {
-    ctx.fillStyle = fill; rr(x, y, w, h, 12); ctx.fill();
-    ctx.fillStyle = '#fff'; ctx.font = '800 19px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillText(label, x + w / 2, y + h / 2 + 1);
-    return { x: x, y: y, w: w, h: h };
-  }
-  var menuBtn = null, againBtn = null;
-  function drawMenu() {
-    drawWell();
-    ctx.fillStyle = 'rgba(7,10,18,.74)'; ctx.fillRect(0, 0, W, H);
-    ctx.textAlign = 'center';
-    ctx.font = '900 52px system-ui, sans-serif';
-    ctx.shadowColor = 'rgba(110,168,255,.85)'; ctx.shadowBlur = 20;
-    ctx.fillStyle = '#6ea8ff'; ctx.fillText('THE WELL', W / 2, 142);
-    ctx.shadowBlur = 0;
-    ctx.font = '600 16.5px system-ui, sans-serif'; ctx.fillStyle = '#e8edf5';
-    ctx.fillText('No guests. No chit-chat. Just the ticket rail and the rush.', W / 2, 190);
-    ctx.font = '400 15px system-ui, sans-serif'; ctx.fillStyle = '#9fb0c7';
-    ctx.fillText('Servers fire tickets — tap one to work it, build every drink on it in order,', W / 2, 226);
-    ctx.fillText('and the bell rings when the ticket is done. Faster tickets, bigger bonuses.', W / 2, 250);
-    ctx.fillText('Let a ticket die and it comps on you. Three comps and you are 86\'d.', W / 2, 274);
-    menuBtn = drawButton(W / 2 - 110, 316, 220, 54, 'START SHIFT', '#7c5cff');
-    var all = loadStats(), s = all[GAME_ID];
-    if (s && s.best > 0) {
-      ctx.fillStyle = '#ffd94d'; ctx.font = '700 14.5px system-ui, sans-serif';
-      ctx.fillText('🏆 Best shift: $' + s.best + ' rung', W / 2, 404);
-    }
-  }
-  function drawOver() {
-    drawWell();
-    ctx.fillStyle = 'rgba(7,10,18,.8)'; ctx.fillRect(0, 0, W, H);
-    ctx.textAlign = 'center';
-    ctx.font = '900 42px system-ui, sans-serif'; ctx.fillStyle = '#6ea8ff';
-    ctx.shadowColor = 'rgba(110,168,255,.8)'; ctx.shadowBlur = 16;
-    ctx.fillText('86\'D — SHIFT OVER', W / 2, 148);
-    ctx.shadowBlur = 0;
-    if (endStats) {
-      ctx.font = '700 21px system-ui, sans-serif'; ctx.fillStyle = '#e8edf5';
-      ctx.fillText('💵 Rung up: $' + endStats.rung, W / 2, 206);
-      ctx.font = '600 16.5px system-ui, sans-serif'; ctx.fillStyle = '#9fb0c7';
-      ctx.fillText('🔔 Tickets completed: ' + endStats.tickets, W / 2, 240);
-      ctx.fillText('🍸 Drinks made: ' + endStats.drinks, W / 2, 268);
-    }
-    againBtn = drawButton(W / 2 - 110, 302, 220, 54, 'NEXT SHIFT', '#7c5cff');
-  }
-  function draw() {
-    ctx.clearRect(0, 0, W, H);
-    if (state === 'menu') { drawMenu(); return; }
-    if (state === 'over') { drawOver(); return; }
-    drawWell();
-    tickets.forEach(function (t, i) { drawTicket(t, i); });
-    drawGlass();
-    drawShelf();
-    drawHUD();
-    drawFloaters();
-  }
-
-  /* ============================== loop ============================== */
-  var lastTs = 0;
-  function frame(ts) {
-    var dt = Math.min(0.05, (ts - lastTs) / 1000 || 0);
-    lastTs = ts;
-    if (state === 'playing') update(dt);
-    draw();
-    requestAnimationFrame(frame);
-  }
-  requestAnimationFrame(frame);
-
-  /* ============================== input ============================== */
-  function toGame(ev) {
-    var rect = canvas.getBoundingClientRect();
-    var cx = (ev.touches && ev.touches[0]) ? ev.touches[0].clientX : ev.clientX;
-    var cy = (ev.touches && ev.touches[0]) ? ev.touches[0].clientY : ev.clientY;
-    return { x: (cx - rect.left) * (W / rect.width), y: (cy - rect.top) * (H / rect.height) };
-  }
-  function inRect(x, y, r) { return r && x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h; }
-  function onTap(x, y) {
-    if (state === 'menu') { if (inRect(x, y, menuBtn)) { AU.click(); startShift(); } return; }
-    if (state === 'over') { if (inRect(x, y, againBtn)) { AU.click(); startShift(); } return; }
-    for (var i = 0; i < tickets.length; i++) {
-      if (x >= TICKET_X[i] && x <= TICKET_X[i] + TICKET_W && y >= TICKET_Y && y <= TICKET_Y + TICKET_H) {
-        selTicketId = tickets[i].id;
-        return;
-      }
-    }
-    for (var j = 0; j < SHELF.length; j++) {
-      var r = chipRect(j);
-      if (inRect(x, y, r)) { tapIngredient(r.key); return; }
-    }
-  }
-  canvas.addEventListener('pointerdown', function (ev) { var p = toGame(ev); onTap(p.x, p.y); });
-  canvas.addEventListener('pointermove', function (ev) { pointer = toGame(ev); });
-  window.addEventListener('keydown', function (ev) {
-    if (ev.code === 'Space') { ev.preventDefault(); if (state !== 'playing') startShift(); }
-  });
-
-  /* ============================== test hooks ============================== */
-  if (typeof module !== 'undefined' && module.exports) {
-    module.exports = {
-      ING: ING, DRINKS: DRINKS, SHELF: SHELF,
-      startShift: startShift, addTicket: addTicket, tapIngredient: tapIngredient, update: update,
-      selectTicket: function (id) { selTicketId = id; },
-      state: function () {
-        return { state: state, rung: rung, ticketsDone: ticketsDone, drinksMade: drinksMade,
-                 strikes: strikes, tickets: tickets, selTicketId: selTicketId };
-      }
-    };
-  }
-})();
+  document.getElementById('playBtn').addEventListener('click', launch);
+  document.getElementById('closeBtn').addEventListener('click', closeGame);
+  document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && player.classList.contains('open')) closeGame(); });
+  if (/[?&]play=1/.test(location.search)) launch();
 </script>
 </body>
 </html>

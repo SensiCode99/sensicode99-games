@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Page not found — SENSICODE99 Games</title>
+<link rel="icon" type="image/x-icon" href="/favicon.ico">
+<link rel="icon" type="image/png" sizes="64x64" href="/favicon.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<meta name="description" content="That page doesn't exist — but 23 free browser games and one living music world do.">
+<style>
+  :root{ --bg:#070a16; --ink:#e9eefb; --muted:#9fb0c7; --line:#26334d; --card:#0d1424; }
+  *{box-sizing:border-box}
+  body{ margin:0; color:var(--ink); background:var(--bg);
+    font-family:"Avenir Next","Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
+    min-height:100vh; position:relative; overflow-x:hidden;
+    display:flex; align-items:center; justify-content:center; padding:24px 16px; }
+  body::before, body::after{ content:""; position:fixed; width:60vmax; height:60vmax; border-radius:50%;
+    filter:blur(90px); opacity:.30; pointer-events:none; z-index:0; }
+  body::before{ top:-22vmax; left:-16vmax;
+    background:radial-gradient(circle at 35% 35%, #7c5cff, transparent 62%), radial-gradient(circle at 70% 70%, #123a8f, transparent 60%); }
+  body::after{ bottom:-26vmax; right:-18vmax;
+    background:radial-gradient(circle at 60% 40%, #0e7a4d, transparent 60%), radial-gradient(circle at 30% 70%, #8f2a7a, transparent 62%); }
+  .wrap{ position:relative; z-index:1; max-width:640px; text-align:center; }
+  .code{ font-size:clamp(4rem,18vw,7rem); font-weight:900; line-height:1; margin:0;
+    background:linear-gradient(92deg,#7ee787,#35e0ff); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  h1{ font-size:clamp(1.4rem,5vw,2rem); font-weight:900; margin:14px 0 10px; }
+  p{ color:var(--muted); line-height:1.6; margin:0 0 26px; }
+  .doors{ display:flex; flex-wrap:wrap; gap:10px; justify-content:center; }
+  .doors a{ display:inline-block; padding:10px 18px; border:1px solid var(--line); border-radius:999px;
+    background:var(--card); color:#cfe0ff; text-decoration:none; font-weight:700; }
+  .doors a:hover{ border-color:#8fd0ff; color:#8fd0ff; }
+  .doors a.primary{ background:linear-gradient(92deg,#7ee787,#35e0ff); color:#08130c; border:0; }
+</style>
+</head>
+<body>
+  <main class="wrap">
+    <p class="code">404</p>
+    <h1>This page wiped out.</h1>
+    <p>The link you followed doesn't exist — the game may have been shelved, or the address has a typo. Everything that <em>is</em> live is one click away:</p>
+    <nav class="doors" aria-label="Where to go next">
+      <a class="primary" href="/">🎮 All 23 games</a>
+      <a href="https://sensidose.sensicode99.com">🎧 SensiDose</a>
+      <a href="https://sensicode99.com">🏠 sensicode99.com home</a>
+    </nav>
+  </main>
+</body>
+</html>

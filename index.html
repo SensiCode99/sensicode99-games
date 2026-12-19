@@ -364,6 +364,9 @@
   .closing .claim { margin-bottom: 0; }
   footer{ margin-top:26px; text-align:center; color:var(--muted); font-size:.9rem; line-height:1.6; }
   footer a{ color:#8fd0ff; }
+  .socials{ display:flex; flex-wrap:wrap; gap:10px; justify-content:center; margin:0 0 14px; }
+  .socials a{ display:inline-block; padding:8px 16px; border:1px solid var(--line); border-radius:999px; background:var(--card); color:#cfe0ff; text-decoration:none; font-weight:700; }
+  .socials a:hover{ border-color:#8fd0ff; color:#8fd0ff; }
   .privacy{ color:#5f7089; font-size:.82rem; }
   .music-banner { display:none; }
 </style>
@@ -1691,7 +1694,7 @@
     <p style="text-align:center;margin:0 0 22px"><a href="leaderboards.html" style="font-weight:800;letter-spacing:.04em;color:#ffd94d">🏆 LEADERBOARDS — every Top 10, live</a></p>
     <div class="claim" id="claimBox"></div>
   </section>
-  <footer>Built by <a href="https://github.com/SensiCode99">SensiCode99</a> · <a href="https://sensicode99.com">sensicode99.com</a><br><span class="privacy">Plays and times are counted anonymously — no accounts, no tracking. Leaderboard initials are typed in by the players themselves.</span></footer>
+  <footer><nav class="socials" aria-label="Watch and follow"><a href="https://www.twitch.tv/sensimillhai">🎮 Twitch</a><a href="https://discord.gg/gfGrXR44jP">💬 Discord</a><a href="https://www.youtube.com/@SensimillhaiYT">📺 YouTube</a></nav>Built by <a href="https://github.com/SensiCode99">SensiCode99</a> · <a href="https://sensicode99.com">sensicode99.com</a><br><span class="privacy">Plays and times are counted anonymously — no accounts, no tracking. Leaderboard initials are typed in by the players themselves.</span></footer>
 <script>
   var TRACKER_URL = 'https://sensicode99-stats.sensimillhai.workers.dev';
   /* Curated showcase order (Rich's): the fallback whenever popularity data

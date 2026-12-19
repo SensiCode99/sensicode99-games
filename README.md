@@ -1,8 +1,8 @@
 # SensiCode99 Games
 
-**[games.sensicode99.com](https://games.sensicode99.com)** — 23 free browser games. No downloads, no accounts, no ads. All open source, and every game is fully playable on a phone with touch controls.
+**[games.sensicode99.com](https://games.sensicode99.com)** — 25 free browser games. No downloads, no accounts, no ads. All open source, and every game is fully playable on a phone with touch controls.
 
-This repository *is* the site: the hub that serves all 23 games, the shared leaderboards, and **[SensiDose](https://sensidose.sensicode99.com)** — the mood-room music experience that lives under [`music/`](music/).
+This repository *is* the site: the hub that serves all 25 games, the shared leaderboards, and **[SensiDose](https://sensidose.sensicode99.com)** — the mood-room music experience that lives under [`music/`](music/).
 
 ## The games
 
@@ -14,7 +14,7 @@ Every game has a store page on the hub — pitch, art, and desktop + mobile cont
 
 ## Leaderboards
 
-One identity, every board: live Top 10 leaderboards for all 23 games at **[games.sensicode99.com/leaderboards.html](https://games.sensicode99.com/leaderboards.html)** — a name saved once follows you across every board.
+One identity, every board: live Top 10 leaderboards across the slate at **[games.sensicode99.com/leaderboards.html](https://games.sensicode99.com/leaderboards.html)** — a name saved once follows you across every board.
 
 ## SensiDose
 

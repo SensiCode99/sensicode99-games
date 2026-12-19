@@ -81,6 +81,12 @@
     font-family:inherit; font-size:13px; font-weight:bold; padding:6px 12px; cursor:pointer;
   }
   .hbtn:hover{background:#37598f;}
+  .fallbtn{
+    touch-action:none; user-select:none; -webkit-user-select:none;
+    -webkit-tap-highlight-color:transparent; min-height:44px; padding:6px 14px;
+  }
+  .fallbtn.held{background:var(--accent); color:#3a2a05; border-color:#ffe1a0;}
+  .fallbtn:disabled{opacity:.45; cursor:default;}
   #deployBtn{
     background:var(--danger); color:#fff; border:2px solid #ff9d97; border-radius:8px;
     font-family:inherit; font-size:15px; font-weight:bold; padding:6px 16px; cursor:pointer;
@@ -140,6 +146,8 @@
     <div class="stat">Rings<b id="ringsTxt">0</b></div>
     <div class="stat">Best<b id="bestTxt">0</b></div>
     <button id="deployBtn" disabled>🪂 DEPLOY</button>
+    <button class="hbtn fallbtn" id="spreadBtn" disabled>👐 SPREAD</button>
+    <button class="hbtn fallbtn" id="tuckBtn" disabled>💨 TUCK</button>
     <button class="hbtn" id="pauseBtn">⏸ Pause</button>
   </div>
 
@@ -155,6 +163,7 @@
       <p class="vidline">The real jump — Eric, 15,000 ft, straight through a rain cloud. <a href="https://www.youtube.com/watch?v=dirMQhlxAa0" target="_blank" rel="noopener">Watch on YouTube ↗</a></p>
       <div class="howto">
         🪂 <b>Steer</b> in freefall — thread the glowing <b>rings</b> (+50 each).<br>
+        🐢 <b>Spread</b> (↑ / W) to fall slower, <b>tuck</b> (↓ / S) to dive faster — your fall rate sets up the deploy. On touch, <b>hold the SPREAD / TUCK buttons</b>.<br>
         🌧️ At <b>7,000–5,000 ft</b> you hit the <b>RAIN CLOUD</b>: whiteout, turbulence, no rings. Fly by feel — and <b>watch the altimeter</b>, top right.<br>
         🎯 <b>DEPLOY</b> (SPACE or the red button) in the gold zone — <b>2,500–3,500 ft</b> — for a perfect +300. Too high and you drift; under <b>800 ft</b>… rough landing.<br>
         🏁 Under canopy, steer onto the <b>DZ target</b>. Center = +500.
@@ -171,7 +180,7 @@
   </div>
 
   <div id="msg"></div>
-  <div id="hint">← → or A / D = steer · ↑ ↓ or W / S = spread / tuck (fall slower / faster) · SPACE = deploy · drag on touch · P = pause · M = mute</div>
+  <div id="hint">← → or A / D = steer · ↑ ↓ or W / S = spread / tuck (fall slower / faster) · SPACE = deploy · touch: drag to steer, hold SPREAD / TUCK · P = pause · M = mute</div>
 </div>
 
 <footer style="margin-top:14px; font-size:12px; color:#8fa8cc; text-align:center;">
@@ -774,6 +783,16 @@ function burst(x, y, n, color, spread) {
 }
 
 // ---------- Run setup ----------
+// The SPREAD / TUCK hold buttons live only in freefall — the same places
+// the DEPLOY button is enabled — since fall-rate control exists only there.
+function setFallButtons(enabled) {
+  for (const id of ['spreadBtn', 'tuckBtn']) {
+    const el = document.getElementById(id);
+    el.disabled = !enabled;
+    if (!enabled) el.classList.remove('held');
+  }
+}
+
 function resetJump() {
   gameState = 'falling';
   paused = false;
@@ -790,6 +809,7 @@ function resetJump() {
   playSeconds = 0; statTick = 0;
   document.getElementById('pauseBtn').textContent = '⏸ Pause';
   document.getElementById('deployBtn').disabled = false;
+  setFallButtons(true);
   setMsg('Exit at 15,000 ft. Thread the rings — and mind the altimeter.');
   updateHUD();
 }
@@ -824,6 +844,7 @@ function deploy() {
   // but an early deploy drifts more (handled in update()).
   canopyRate = Math.max(110, alt / 22);
   document.getElementById('deployBtn').disabled = true;
+  setFallButtons(false);
   AU.deploy();
   AU.wind(0.1);
   addFloater('🪂 ' + g.label + ' +' + g.bonus, px * W, PLAYER_Y - 70, g.zone === 'perfect' ? '#ffd94d' : '#ffffff');
@@ -842,6 +863,7 @@ function finishJump(kind) {
   endKind = kind;
   statFlush();
   document.getElementById('deployBtn').disabled = true;
+  setFallButtons(false);
   const total = score();
   let newBest = false;
   if (total > best) {
@@ -1360,6 +1382,25 @@ function togglePause() {
 }
 document.getElementById('pauseBtn').onclick = togglePause;
 document.getElementById('deployBtn').onclick = () => { AU.click(); deploy(); };
+// SPREAD / TUCK hold buttons (touch + mouse): holding one sets the exact
+// same flag the keyboard sets (↑/W = upHeld, ↓/S = downHeld), so a phone
+// player gets identical fall-rate control. Hold semantics match the keys.
+function bindHoldButton(id, set) {
+  const el = document.getElementById(id);
+  const on = ev => { ev.preventDefault(); set(true); el.classList.add('held'); };
+  const off = () => { set(false); el.classList.remove('held'); };
+  el.addEventListener('pointerdown', on);
+  el.addEventListener('pointerup', off);
+  el.addEventListener('pointercancel', off);
+  el.addEventListener('pointerleave', off);
+  el.addEventListener('contextmenu', ev => ev.preventDefault());
+  // Fallback for older mobile browsers without Pointer Events.
+  el.addEventListener('touchstart', on, { passive: false });
+  el.addEventListener('touchend', off);
+  el.addEventListener('touchcancel', off);
+}
+bindHoldButton('spreadBtn', v => { upHeld = v; });
+bindHoldButton('tuckBtn', v => { downHeld = v; });
 document.getElementById('jumpBtn').onclick = () => { AU.click(); startJump(); };
 document.getElementById('againBtn').onclick = () => { AU.click(); startJump(); };
 if (best > 0) {
@@ -1392,13 +1433,13 @@ if (typeof module !== 'undefined' && module.exports) {
     W, H, PLAYER_Y, EXIT_ALT, FALL_BASE, FALL_SPREAD, FALL_TUCK,
     CLOUD_TOP, CLOUD_BOT, ZONE_LO, ZONE_HI, HARD_DECK,
     RING_PTS, CLOUD_PTS, RING_TOL, SCORE_CAP,
-    gradeDeploy, resetJump, startJump, deploy, update, setMove, score,
+    gradeDeploy, resetJump, startJump, deploy, update, setMove, score, inputFall,
     roughLanding, touchDown,
     get state() {
       return {
         gameState, paused, alt, px, scorePts, ringsHit, ringsSeen,
         cloudBonus, deployInfo, landPts, endKind, inCloud, best, dzX,
-        playSeconds, rings
+        playSeconds, rings, upHeld, downHeld
       };
     }
   };

@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sow &amp; Reap — Play Free | SENSICODE99 Games</title>
+<link rel="icon" type="image/x-icon" href="../favicon.ico">
+<link rel="icon" type="image/png" sizes="64x64" href="../favicon.png">
+<link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png">
+<link rel="canonical" href="https://games.sensicode99.com/sow-and-reap/">
+<meta name="description" content="Mancala, replanted in the garden. Sow seeds down your rows one by one, land your last seed in an empty row to capture everything opposite, and finish the season with the fullest harvest basket. Outsmart the Rival Gardener — Gentle or Sharp — or pass-and-play with a friend.">
+<meta property="og:title" content="Sow &amp; Reap — Play Free | SENSICODE99 Games">
+<meta property="og:description" content="Mancala, replanted in the garden. Sow seeds down your rows one by one, land your last seed in an empty row to capture everything opposite, and finish the season with the fullest harvest basket. Outsmart the Rival Gardener — Gentle or Sharp — or pass-and-play with a friend.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://games.sensicode99.com/sow-and-reap/">
+<meta property="og:image" content="https://games.sensicode99.com/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Sow &amp; Reap — Play Free | SENSICODE99 Games">
+<meta name="twitter:description" content="Mancala, replanted in the garden. Sow seeds down your rows one by one, land your last seed in an empty row to capture everything opposite, and finish the season with the fullest harvest basket. Outsmart the Rival Gardener — Gentle or Sharp — or pass-and-play with a friend.">
+<meta name="twitter:image" content="https://games.sensicode99.com/og.png">
+<style>
+  :root{ --bg:#070a16; --ink:#e9eefb; --muted:#9fb0c7; --line:#26334d; --card:#0d1424; }
+  *{box-sizing:border-box}
+  body{ margin:0; color:var(--ink); background:var(--bg);
+    font-family:"Avenir Next","Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
+    min-height:100vh; position:relative; overflow-x:hidden; }
+  body::before, body::after{ content:""; position:fixed; width:60vmax; height:60vmax; border-radius:50%;
+    filter:blur(90px); opacity:.30; pointer-events:none; z-index:0; }
+  body::before{ top:-22vmax; left:-16vmax;
+    background:radial-gradient(circle at 35% 35%, #7c5cff, transparent 62%), radial-gradient(circle at 70% 70%, #123a8f, transparent 60%); }
+  body::after{ bottom:-26vmax; right:-18vmax;
+    background:radial-gradient(circle at 60% 40%, #0e7a4d, transparent 60%), radial-gradient(circle at 30% 70%, #8f2a7a, transparent 62%); }
+  .wrap{ position:relative; z-index:1; max-width:920px; margin:0 auto; padding:20px 16px 46px; }
+  .back{ color:#8fd0ff; text-decoration:none; font-weight:700; font-size:.95rem; }
+  .back:hover{ text-decoration:underline; }
+  .hero-art{ margin-top:14px; border:1px solid var(--line); border-radius:18px; overflow:hidden; line-height:0;
+    box-shadow:0 22px 60px rgba(0,0,0,.5); }
+  .hero-art svg{ width:100%; height:auto; display:block; }
+  h1{ margin:22px 0 8px; font-size:clamp(2rem,6.4vw,3.1rem); font-weight:900; line-height:1.04; }
+  .desc{ color:#c6d4ea; font-size:clamp(1rem,2.8vw,1.14rem); line-height:1.6; margin:0 0 14px; max-width:700px; }
+  .badges{ display:flex; flex-wrap:wrap; gap:6px; margin:0 0 22px; }
+  .badge{ font-size:.74rem; font-weight:700; letter-spacing:.03em; color:#cfe0ff;
+    background:rgba(124,92,255,.16); border:1px solid rgba(124,92,255,.4); padding:3px 10px; border-radius:999px; }
+  .play-btn{ display:block; width:100%; border:0; cursor:pointer; text-align:center;
+    font-family:inherit; font-weight:900; letter-spacing:.04em; font-size:clamp(1.25rem,4.4vw,1.7rem); color:#08130c;
+    background:linear-gradient(92deg,#7ee787,#35e0ff); padding:18px 20px; border-radius:16px;
+    box-shadow:0 14px 40px rgba(53,224,255,.35);
+    transition:transform .15s ease, box-shadow .15s ease; }
+  .play-btn:hover{ transform:translateY(-2px) scale(1.01); box-shadow:0 20px 52px rgba(53,224,255,.5); }
+  .play-note{ text-align:center; color:var(--muted); font-size:.9rem; margin:10px 0 0; }
+  .play-note a{ color:#8fd0ff; }
+  .panel{ margin-top:28px; background:linear-gradient(180deg,var(--card),#0a1020);
+    border:1px solid var(--line); border-radius:16px; padding:20px 20px 8px; }
+  .panel h2{ margin:0 0 12px; font-size:1.15rem; letter-spacing:.02em; }
+  .cols{ display:grid; grid-template-columns:1fr 1fr; gap:6px 28px; }
+  @media (max-width:640px){ .cols{ grid-template-columns:1fr; } }
+  .cols h3{ margin:0 0 8px; font-size:.95rem; color:#7ee787; }
+  .cols ul{ margin:0 0 14px; padding-left:18px; color:#c6d4ea; line-height:1.55; font-size:.95rem; }
+  footer{ margin-top:30px; text-align:center; color:var(--muted); font-size:.88rem; line-height:1.6; }
+  footer a{ color:#8fd0ff; }
+  /* in-page player */
+  #player{ display:none; position:fixed; inset:0; z-index:50; background:#000; flex-direction:column; }
+  #player.open{ display:flex; }
+  #player .bar{ display:flex; align-items:center; gap:12px; padding:8px 12px; background:#0d1424; border-bottom:1px solid var(--line); }
+  #player .bar .t{ font-weight:800; font-size:.95rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  #player .bar button{ margin-left:auto; font-family:inherit; cursor:pointer; font-weight:800; font-size:.9rem;
+    color:var(--ink); background:#1a2742; border:1px solid var(--line); border-radius:9px; padding:7px 14px; }
+  #player iframe{ flex:1; width:100%; border:0; background:#000; }
+</style>
+</head>
+<body>
+<div class="wrap" id="page">
+  <a class="back" href="../">← All games</a>
+  <div class="hero-art"><svg class="card-svg" viewBox="0 0 340 230" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><defs><linearGradient id="sr-wood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b57f47"/><stop offset="1" stop-color="#7a4a26"/></linearGradient><radialGradient id="sr-soil" cx=".5" cy=".42" r=".65"><stop offset="0" stop-color="#54341e"/><stop offset="1" stop-color="#2c1a0e"/></radialGradient><radialGradient id="sr-glow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffe9a3" stop-opacity=".5"/><stop offset="1" stop-color="#ffe9a3" stop-opacity="0"/></radialGradient></defs><rect width="340" height="230" fill="url(#sr-wood)"/><g stroke="#5d3a1e" stroke-width="2" opacity=".45"><path d="M0 38h340M0 192h340M0 222h340"/></g><circle cx="52" cy="30" r="52" fill="url(#sr-glow)"/><path d="M8 62 h34 l-5 104 a7 7 0 0 1 -7 6 h-10 a7 7 0 0 1 -7 -6 z" fill="#8a5a33" stroke="#4a2a12" stroke-width="2.5"/><g stroke="#4a2a12" stroke-width="2" opacity=".55"><path d="M11 96 h28M13 128 h24"/></g><rect x="6" y="56" width="38" height="10" rx="5" fill="#c98a5a" stroke="#4a2a12" stroke-width="2"/><ellipse cx="26" cy="49" rx="3.4" ry="2.6" fill="#f6e7c3" stroke="#d9b078" stroke-width=".8"/><ellipse cx="28" cy="50" rx="3.4" ry="2.6" fill="#f6e7c3" stroke="#d9b078" stroke-width=".8"/><ellipse cx="32" cy="50" rx="3.4" ry="2.6" fill="#f6e7c3" stroke="#d9b078" stroke-width=".8"/><ellipse cx="29" cy="49" rx="3.4" ry="2.6" fill="#f6e7c3" stroke="#d9b078" stroke-width=".8"/><ellipse cx="32" cy="55" rx="3.4" ry="2.6" fill="#f6e7c3" stroke="#d9b078" stroke-width=".8"/><path d="M294 62 h40 l-5 104 a7 7 0 0 1 -7 6 h-16 a7 7 0 0 1 -7 -6 z" fill="#8a5a33" stroke="#4a2a12" stroke-width="2.5"/><g stroke="#4a2a12" stroke-width="2" opacity=".55"><path d="M297 96 h34M299 128 h30"/></g><rect x="292" y="56" width="44" height="10" rx="5" fill="#c98a5a" stroke="#4a2a12" stroke-width="2"/><ellipse cx="306" cy="51" rx="3.4" ry="2.6" fill="#f6e7c3" stroke="#d9b078" stroke-width=".8"/><ellipse cx="308" cy="50" rx="3.4" ry="2.6" fill="#f6e7c3" stroke="#d9b078" stroke-width=".8"/><ellipse cx="321" cy="47" rx="3.4" ry="2.6" fill="#f6e7c3" stroke="#d9b078" stroke-width=".8"/><ellipse cx="308" cy="46" rx="3.4" ry="2.6" fill="#f6e7c3" stroke="#d9b078" stroke-width=".8"/><ellipse cx="305" cy="50" rx="3.4" ry="2.6" fill="#f6e7c3" stroke="#d9b078" stroke-width=".8"/><ellipse cx="307" cy="46" rx="3.4" ry="2.6" fill="#f6e7c3" stroke="#d9b078" stroke-width=".8"/><ellipse cx="318" cy="48" rx="3.4" ry="2.6" fill="#f6e7c3" stroke="#d9b078" stroke-width=".8"/><ellipse cx="311" cy="48" rx="3.4" ry="2.6" fill="#f6e7c3" stroke="#d9b078" stroke-width=".8"/><ellipse cx="320" cy="82" rx="3.4" ry="2.6" fill="#f6e7c3" stroke="#d9b078" stroke-width=".8"/><ellipse cx="317" cy="88" rx="3.4" ry="2.6" fill="#f6e7c3" stroke="#d9b078" stroke-width=".8"/><ellipse cx="315" cy="82" rx="3.4" ry="2.6" fill="#f6e7c3" stroke="#d9b078" stroke-width=".8"/><ellipse cx="307" cy="85" rx="3.4" ry="2.6" fill="#f6e7c3" stroke="#d9b078" stroke-width=".8"/><ellipse cx="308" cy="83" rx="3.4" ry="2.6" fill="#f6e7c3" stroke="#d9b078" stroke-width=".8"/><ellipse cx="66" cy="80" rx="18" ry="15" fill="url(#sr-soil)" stroke="#241105" stroke-width="2"/><ellipse cx="72" cy="83" rx="3.4" ry="2.6" fill="#f6e7c3" stroke="#d9b078" stroke-width=".8"/><ellipse cx="62" cy="79" rx="3.4" ry="2.6" fill="#f6e7c3" stroke="#d9b078" stroke-width=".8"/><ellipse cx="62" cy="78" rx="3.4" ry="2.6" fill="#f6e7c3" stroke="#d9b078" stroke-width=".8"/><ellipse cx="66" cy="77" rx="3.4" ry="2.6" fill="#f6e7c3" stroke="#d9b078" stroke-width=".8"/><ellipse cx="106" cy="80" rx="18" ry="15" fill="url(#sr-soil)" stroke="#241105" stroke-width="2"/><ellipse cx="99" cy="77" rx="3.4" ry="2.6" fill="#f6e7c3" stroke="#d9b078" stroke-width=".8"/><ellipse cx="103" cy="80" rx="3.4" ry="2.6" fill="#f6e7c3" stroke="#d9b078" stroke-width=".8"/><ellipse cx="103" cy="79" rx="3.4" ry="2.6" fill="#f6e7c3" stroke="#d9b078" stroke-width=".8"/><ellipse cx="146" cy="80" rx="18" ry="15" fill="url(#sr-soil)" stroke="#241105" stroke-width="2"/><ellipse cx="151" cy="83" rx="3.4" ry="2.6" fill="#f6e7c3" stroke="#d9b078" stroke-width=".8"/><ellipse cx="145" cy="83" rx="3.4" ry="2.6" fill="#f6e7c3" stroke="#d9b078" stroke-width=".8"/><ellipse cx="137" cy="81" rx="3.4" ry="2.6" fill="#f6e7c3" stroke="#d9b078" stroke-width=".8"/><ellipse cx="149" cy="79" rx="3.4" ry="2.6" fill="#f6e7c3" stroke="#d9b078" stroke-width=".8"/><ellipse cx="145" cy="78" rx="3.4" ry="2.6" fill="#f6e7c3" stroke="#d9b078" stroke-width=".8"/><ellipse cx="186" cy="80" rx="18" ry="15" fill="url(#sr-soil)" stroke="#241105" stroke-width="2"/><ellipse cx="191" cy="77" rx="3.4" ry="2.6" fill="#f6e7c3" stroke="#d9b078" stroke-width=".8"/><ellipse cx="187" cy="82" rx="3.4" ry="2.6" fill="#f6e7c3" stroke="#d9b078" stroke-width=".8"/><ellipse cx="226" cy="80" rx="18" ry="15" fill="url(#sr-soil)" stroke="#241105" stroke-width="2"/><ellipse cx="232" cy="84" rx="3.4" ry="2.6" fill="#f6e7c3" stroke="#d9b078" stroke-width=".8"/><ellipse cx="220" cy="77" rx="3.4" ry="2.6" fill="#f6e7c3" stroke="#d9b078" stroke-width=".8"/><ellipse cx="222" cy="83" rx="3.4" ry="2.6" fill="#f6e7c3" stroke="#d9b078" stroke-width=".8"/><ellipse cx="227" cy="82" rx="3.4" ry="2.6" fill="#f6e7c3" stroke="#d9b078" stroke-width=".8"/><ellipse cx="266" cy="80" rx="18" ry="15" fill="url(#sr-soil)" stroke="#241105" stroke-width="2"/><ellipse cx="265" cy="80" rx="3.4" ry="2.6" fill="#f6e7c3" stroke="#d9b078" stroke-width=".8"/><ellipse cx="275" cy="79" rx="3.4" ry="2.6" fill="#f6e7c3" stroke="#d9b078" stroke-width=".8"/><ellipse cx="265" cy="81" rx="3.4" ry="2.6" fill="#f6e7c3" stroke="#d9b078" stroke-width=".8"/><ellipse cx="66" cy="150" rx="18" ry="15" fill="url(#sr-soil)" stroke="#241105" stroke-width="2"/><ellipse cx="73" cy="154" rx="3.4" ry="2.6" fill="#f6e7c3" stroke="#d9b078" stroke-width=".8"/><ellipse cx="67" cy="146" rx="3.4" ry="2.6" fill="#f6e7c3" stroke="#d9b078" stroke-width=".8"/><ellipse cx="59" cy="146" rx="3.4" ry="2.6" fill="#f6e7c3" stroke="#d9b078" stroke-width=".8"/><ellipse cx="57" cy="151" rx="3.4" ry="2.6" fill="#f6e7c3" stroke="#d9b078" stroke-width=".8"/><ellipse cx="64" cy="146" rx="3.4" ry="2.6" fill="#f6e7c3" stroke="#d9b078" stroke-width=".8"/><ellipse cx="106" cy="150" rx="18" ry="15" fill="url(#sr-soil)" stroke="#241105" stroke-width="2"/><ellipse cx="112" cy="151" rx="3.4" ry="2.6" fill="#f6e7c3" stroke="#d9b078" stroke-width=".8"/><ellipse cx="106" cy="153" rx="3.4" ry="2.6" fill="#f6e7c3" stroke="#d9b078" stroke-width=".8"/><ellipse cx="99" cy="150" rx="3.4" ry="2.6" fill="#f6e7c3" stroke="#d9b078" stroke-width=".8"/><ellipse cx="108" cy="150" rx="3.4" ry="2.6" fill="#f6e7c3" stroke="#d9b078" stroke-width=".8"/><ellipse cx="146" cy="150" rx="18" ry="15" fill="url(#sr-soil)" stroke="#241105" stroke-width="2"/><ellipse cx="141" cy="152" rx="3.4" ry="2.6" fill="#f6e7c3" stroke="#d9b078" stroke-width=".8"/><ellipse cx="152" cy="154" rx="3.4" ry="2.6" fill="#f6e7c3" stroke="#d9b078" stroke-width=".8"/><ellipse cx="148" cy="147" rx="3.4" ry="2.6" fill="#f6e7c3" stroke="#d9b078" stroke-width=".8"/><ellipse cx="186" cy="150" rx="18" ry="15" fill="url(#sr-soil)" stroke="#241105" stroke-width="2"/><ellipse cx="181" cy="146" rx="3.4" ry="2.6" fill="#f6e7c3" stroke="#d9b078" stroke-width=".8"/><ellipse cx="195" cy="149" rx="3.4" ry="2.6" fill="#f6e7c3" stroke="#d9b078" stroke-width=".8"/><ellipse cx="182" cy="146" rx="3.4" ry="2.6" fill="#f6e7c3" stroke="#d9b078" stroke-width=".8"/><ellipse cx="183" cy="154" rx="3.4" ry="2.6" fill="#f6e7c3" stroke="#d9b078" stroke-width=".8"/><ellipse cx="189" cy="146" rx="3.4" ry="2.6" fill="#f6e7c3" stroke="#d9b078" stroke-width=".8"/><ellipse cx="181" cy="154" rx="3.4" ry="2.6" fill="#f6e7c3" stroke="#d9b078" stroke-width=".8"/><ellipse cx="226" cy="150" rx="18" ry="15" fill="url(#sr-soil)" stroke="#241105" stroke-width="2"/><ellipse cx="223" cy="152" rx="3.4" ry="2.6" fill="#f6e7c3" stroke="#d9b078" stroke-width=".8"/><ellipse cx="229" cy="146" rx="3.4" ry="2.6" fill="#f6e7c3" stroke="#d9b078" stroke-width=".8"/><ellipse cx="233" cy="153" rx="3.4" ry="2.6" fill="#f6e7c3" stroke="#d9b078" stroke-width=".8"/><ellipse cx="234" cy="146" rx="3.4" ry="2.6" fill="#f6e7c3" stroke="#d9b078" stroke-width=".8"/><ellipse cx="266" cy="150" rx="18" ry="15" fill="url(#sr-soil)" stroke="#241105" stroke-width="2"/><path d="M272 138 Q296 104 308 84" fill="none" stroke="#f6e7c3" stroke-width="2.4" stroke-dasharray="1 7" stroke-linecap="round"/><g fill="#f6e7c3" stroke="#d9b078" stroke-width=".8"><ellipse cx="282" cy="122" rx="3.6" ry="2.8"/><ellipse cx="294" cy="104" rx="3.6" ry="2.8"/><ellipse cx="303" cy="90" rx="3.6" ry="2.8"/></g><g fill="#58b368"><ellipse cx="322" cy="206" rx="10" ry="5" transform="rotate(-24 322 206)"/><ellipse cx="308" cy="214" rx="8" ry="4" transform="rotate(18 308 214)"/></g><g fill="#58b368"><ellipse cx="20" cy="24" rx="9" ry="4.6" transform="rotate(24 20 24)"/></g></svg></div>
+  <h1>Sow &amp; Reap</h1>
+  <p class="desc">Mancala, replanted in the garden. Sow seeds down your rows one by one, land your last seed in an empty row to capture everything opposite, and finish the season with the fullest harvest basket. Outsmart the Rival Gardener — Gentle or Sharp — or pass-and-play with a friend.</p>
+  <div class="badges"><span class="badge">Strategy</span><span class="badge">Board Game</span><span class="badge">vs AI + 2P</span><span class="badge">📱 Mobile ready</span></div>
+  <button class="play-btn" id="playBtn" type="button">▶ PLAY SOW &amp; REAP</button>
+  <p class="play-note">Free · No download · Plays right here — or <a href="play.html">open the game directly</a>. Your scores and saves keep working: this page and the game live on the same site.</p>
+  <section class="panel">
+    <h2>🎮 How to play</h2>
+    <div class="cols">
+      <div>
+        <h3>🖥️ Desktop</h3>
+        <ul>          <li>Sow a row: click a glowing row on your side</li>
+          <li>New game: the 🔄 New Game button</li>
+          <li>Mode and difficulty: the buttons above the board</li>
+          <li>Sound on/off: the 🔊 Sound button</li></ul>
+      </div>
+      <div>
+        <h3>📱 Mobile</h3>
+        <ul>          <li>Sow a row: tap a glowing row on your side</li>
+          <li>New game: the 🔄 New Game button</li>
+          <li>Mode and difficulty: the buttons above the board</li>
+          <li>Sound on/off: the 🔊 Sound button</li></ul>
+      </div>
+    </div>
+  </section>
+  <footer>Built by <a href="https://github.com/SensiCode99">SensiCode99</a> · <a href="https://games.sensicode99.com/">SENSICODE99 Games</a> · <a href="https://sensidose.sensicode99.com">🎧 SensiDose</a></footer>
+</div>
+<div id="player" role="dialog" aria-label="Sow &amp; Reap — game player">
+  <div class="bar"><span class="t">▶ Sow &amp; Reap</span><button id="closeBtn" type="button">✕ Close game</button></div>
+  <iframe id="gameFrame" title="Sow &amp; Reap" allow="autoplay; fullscreen; gamepad" allowfullscreen></iframe>
+</div>
+<script>
+  var player = document.getElementById('player');
+  var frame = document.getElementById('gameFrame');
+  function launch(){
+    if (!frame.getAttribute('src')) frame.setAttribute('src', 'play.html');
+    player.classList.add('open');
+    document.body.style.overflow = 'hidden';
+    try {
+      var p = player.requestFullscreen && player.requestFullscreen();
+      if (p && p.catch) p.catch(function(){});
+    } catch (e) { /* fullscreen is a bonus, never a blocker */ }
+    try { frame.focus(); } catch (e) {}
+  }
+  function closeGame(){
+    player.classList.remove('open');
+    document.body.style.overflow = '';
+    if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(function(){});
+  }
+  document.getElementById('playBtn').addEventListener('click', launch);
+  document.getElementById('closeBtn').addEventListener('click', closeGame);
+  document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && player.classList.contains('open')) closeGame(); });
+  if (/[?&]play=1/.test(location.search)) launch();
+</script>
+</body>
+</html>

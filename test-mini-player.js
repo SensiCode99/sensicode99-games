@@ -137,13 +137,30 @@ function loadPlayer(opts) {
   documentStub.hidden = false;
   documentStub.createElement = tag => new El(tag);
   documentStub.getElementsByTagName = () => [];
+  documentStub.getElementById = id => walk(body, e => e.id === id)[0] || walk(head, e => e.id === id)[0] || null;
+  let shell = null;
+  if (opts.gameShell) {
+    shell = new El('div');
+    shell.id = 'player';
+    if (opts.gameShellOpen !== false) shell.classList.add('open');
+    body.appendChild(shell);
+  }
   const store = new Map(Object.entries(opts.storage || {}));
   const dispatched = [];
   const rafQueue = [];
+  const observers = [];
+  const timers = [];
   const sandbox = {
     console,
     CustomEvent: class { constructor(type) { this.type = type; } },
     dispatchEvent(e) { dispatched.push(e.type); return true; },
+    MutationObserver: class {
+      constructor(cb) { this.cb = cb; this.dead = false; observers.push(this); }
+      observe() {}
+      disconnect() { this.dead = true; }
+    },
+    setInterval(fn) { timers.push(fn); return timers.length; },
+    clearInterval() {},
     document: documentStub,
     sessionStorage: {
       getItem: k => (store.has(k) ? store.get(k) : null),
@@ -168,8 +185,10 @@ function loadPlayer(opts) {
   vm.runInContext(fs.readFileSync(path.join(ROOT, 'mini-player-rotation.js'), 'utf8'), sandbox);
   if (opts.miniRotation) sandbox.SENSIDOSE_MINI_ROTATION = opts.miniRotation;
   vm.runInContext(fs.readFileSync(path.join(ROOT, 'mini-player.js'), 'utf8'), sandbox);
-  return { sandbox, document: documentStub, body, log, players, store, dispatched,
+  return { sandbox, document: documentStub, body, log, players, store, dispatched, shell,
            pump(n) { for (let i = 0; i < (n || 1); i++) { rafQueue.splice(0).forEach(cb => cb(0)); } },
+           moTrigger() { observers.filter(o => !o.dead).forEach(o => o.cb([], o)); },
+           tickTimers() { timers.slice().forEach(fn => fn()); },
            apiReady() { sandbox.YT = makeYT(log, players); sandbox.onYouTubeIframeAPIReady(); } };
 }
 
@@ -448,6 +467,113 @@ console.log('scenario: reduced motion');
   ok(s.log.includes('playVideo'), 'the play button still plays under reduced motion');
   byClass(s.body, 'sdm-close')[0].fire('click');
   ok(!byClass(s.body, 'sdm-panda')[0].classList.contains('sdm-bob'), 'the panda does not bob under reduced motion');
+}
+
+/* =============== scenario 4: playback continuity =============== */
+const ROT3 = [
+  { videoId: 'Tx9zMFodNtA', title: 'Innerbloom', artist: 'RÜFÜS DU SOL' },
+  { videoId: 'Kpm1l0HfkV0', title: 'Resynthesis', artist: 'Max Cooper' },
+  { videoId: 'x5faT66jmG4', title: 'In Motion', artist: 'Trent Reznor & Atticus Ross' }
+];
+console.log('scenario: continuity — a playing track survives navigation');
+{
+  const s = loadPlayer({ miniRotation: ROT3 });
+  s.apiReady();
+  const p = s.players[0];
+  p.opts.events.onReady();
+  p.opts.events.onStateChange({ data: 1 });
+  p._time = 83;
+  s.tickTimers();
+  const saved = JSON.parse(s.store.get('sensidose-mini-player-playback') || 'null');
+  ok(!!saved, 'playback state is kept for the session');
+  ok(saved && saved.position === 83 && saved.paused === false,
+     'the saved state carries the position and the playing flag');
+  ok(saved && saved.order[saved.pos] === p.opts.videoId,
+     'the saved queue points at the playing track');
+
+  const s2 = loadPlayer({ storage: Object.fromEntries(s.store), miniRotation: ROT3 });
+  s2.apiReady();
+  const p2 = s2.players[0];
+  ok(p2.opts.videoId === p.opts.videoId, 'the next page opens on the same track — no restart, no replacement');
+  ok(p2.opts.playerVars.start === 83, 'the next page starts the track at the saved position');
+  ok(byClass(s2.body, 'sdm-title')[0].textContent === byClass(s.body, 'sdm-title')[0].textContent,
+     'the bar names the same track on the next page');
+  p2.opts.events.onReady();
+  ok(s2.log.includes('playVideo'), 'a track that was playing resumes playing');
+}
+console.log('scenario: continuity — a hand-paused track stays paused');
+{
+  const s = loadPlayer({ miniRotation: ROT3 });
+  s.apiReady();
+  const p = s.players[0];
+  p.opts.events.onReady();
+  p.opts.events.onStateChange({ data: 1 });
+  p._time = 41;
+  byClass(s.body, 'sdm-btn')[0].fire('click'); /* pause by hand */
+  p.opts.events.onStateChange({ data: 2 });
+  const saved = JSON.parse(s.store.get('sensidose-mini-player-playback') || 'null');
+  ok(saved && saved.paused === true && saved.position === 41,
+     'the paused state and position are what get saved');
+
+  const s2 = loadPlayer({ storage: Object.fromEntries(s.store), miniRotation: ROT3 });
+  s2.apiReady();
+  const p2 = s2.players[0];
+  ok(p2.opts.videoId === p.opts.videoId && p2.opts.playerVars.start === 41,
+     'the paused track is restored at its position');
+  p2.opts.events.onReady();
+  ok(!s2.log.includes('playVideo') && s2.log.includes('pauseVideo'),
+     'a hand-paused track does not autoplay on the next page');
+  s2.sandbox.fire('pointerdown');
+  ok(!s2.log.includes('unMute'), 'the first-touch swell stays disarmed for a hand-paused restore');
+}
+console.log('scenario: continuity — the queue advances only on end or next');
+{
+  const s = loadPlayer({ miniRotation: ROT3 });
+  s.apiReady();
+  const p = s.players[0];
+  p.opts.events.onReady();
+  p.opts.events.onStateChange({ data: 1 });
+  const firstId = p.opts.videoId;
+  p.opts.events.onStateChange({ data: 0 }); /* natural end */
+  const loaded = s.log.filter(x => x.startsWith('loadVideoById ')).pop();
+  ok(!!loaded && loaded !== 'loadVideoById ' + firstId, 'a natural end moves the queue on');
+  const saved = JSON.parse(s.store.get('sensidose-mini-player-playback') || 'null');
+  ok(saved && saved.order[saved.pos] === loaded.slice('loadVideoById '.length),
+     'the saved queue follows the advance');
+  ok(saved && saved.position === 0, 'the advanced track starts from the top');
+  byClass(s.body, 'sdm-close')[0].fire('click');
+  ok(!s.store.has('sensidose-mini-player-playback'), 'dismissing the player clears the saved playback');
+}
+
+/* =============== scenario 5: the in-page game shell =============== */
+console.log('scenario: the corner yields while an in-page game is open');
+{
+  const s = loadPlayer({ gameShell: true });
+  const root = byClass(s.body, 'sdm-root')[0];
+  ok(!!root && root.classList.contains('sdm-game-on'),
+     'an open game shell hides the corner from the start');
+  s.shell.classList.remove('open');
+  s.moTrigger();
+  ok(!root.classList.contains('sdm-game-on'), 'closing the game brings the corner back');
+  s.shell.classList.add('open');
+  s.moTrigger();
+  ok(root.classList.contains('sdm-game-on'), 'reopening the game hides the corner again');
+}
+console.log('scenario: a closed game shell leaves the corner alone');
+{
+  const s = loadPlayer({ gameShell: true, gameShellOpen: false });
+  const root = byClass(s.body, 'sdm-root')[0];
+  ok(!!root && !root.classList.contains('sdm-game-on'),
+     'no yield while the game is closed');
+  s.shell.classList.add('open');
+  s.moTrigger();
+  ok(root.classList.contains('sdm-game-on'), 'the yield lands when the game opens');
+}
+console.log('scenario: game-yield stylesheet guard');
+{
+  const css = fs.readFileSync(path.join(ROOT, 'mini-player.css'), 'utf8');
+  ok(/\.sdm-root\.sdm-game-on\s*\{\s*display:\s*none/.test(css),
+     'the stylesheet hides the corner while a game is open');
 }
 
 /* =============== page wiring =============== */

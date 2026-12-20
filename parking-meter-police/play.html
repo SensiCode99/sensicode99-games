@@ -1,0 +1,1586 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Parking Meter Police — a small-town enforcement beat</title>
+<style>
+  :root {
+    --ink: #eef2f5; --dim: #9fb2c1; --panel: rgba(13, 20, 28, 0.88);
+    --line: rgba(255,255,255,0.14); --accent: #ffd23f; --good: #57cc6a;
+    --bad: #ff5d5d; --blue: #57a8ff;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { height: 100%; overflow: hidden; background: #10161d; }
+  body {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    color: var(--ink); touch-action: none; -webkit-user-select: none; user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  #wrap { position: fixed; inset: 0; }
+  canvas { display: block; width: 100%; height: 100%; }
+
+  /* ---------------- HUD ---------------- */
+  #hud { position: absolute; inset: 0; pointer-events: none; display: none; }
+  #hud.on { display: block; }
+  .chip {
+    background: var(--panel); border: 1px solid var(--line); border-radius: 10px;
+    padding: 6px 10px; font-size: 13px; line-height: 1.35; backdrop-filter: blur(3px);
+  }
+  #clockChip { position: absolute; top: 10px; left: 10px; min-width: 148px; }
+  #clockChip .big { font-size: 20px; font-weight: 700; letter-spacing: 0.5px; }
+  #clockChip .sub { color: var(--dim); font-size: 11.5px; }
+  #scoreChip { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); text-align: center; }
+  #scoreChip .big { font-size: 20px; font-weight: 700; }
+  #scoreChip .sub { color: var(--dim); font-size: 11.5px; }
+  #sysBtns { position: absolute; top: 10px; right: 10px; display: flex; gap: 8px; pointer-events: auto; }
+  .sysbtn {
+    width: 42px; height: 42px; border-radius: 10px; border: 1px solid var(--line);
+    background: var(--panel); color: var(--ink); font-size: 19px; cursor: pointer;
+  }
+  #dayBanner {
+    position: absolute; top: 64px; left: 50%; transform: translateX(-50%);
+    text-align: center; font-size: 12.5px; color: var(--accent); display: none;
+  }
+  #repChip { position: absolute; left: 10px; bottom: 10px; width: 208px; }
+  #repChip .lab { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--dim); }
+  #repChip .tier { color: var(--ink); font-weight: 700; font-size: 13px; }
+  #repBar { height: 10px; border-radius: 5px; margin-top: 5px; position: relative;
+    background: linear-gradient(90deg, #ff5d5d, #b08968 38%, #8a97a5 50%, #57cc6a); }
+  #repMark { position: absolute; top: -3px; width: 4px; height: 16px; background: #fff;
+    border-radius: 2px; box-shadow: 0 0 4px rgba(0,0,0,0.8); transform: translateX(-2px); }
+  #purseChip { position: absolute; right: 10px; bottom: 10px; text-align: right; }
+  #purseChip .big { font-size: 17px; font-weight: 700; }
+
+  /* ---------------- action bar ---------------- */
+  #actionBar {
+    position: absolute; left: 50%; bottom: 64px; transform: translateX(-50%);
+    display: none; flex-direction: column; align-items: center; gap: 7px; pointer-events: none;
+  }
+  #actionBar.on { display: flex; }
+  #meterInfo { font-size: 13px; font-weight: 700; text-shadow: 0 1px 3px #000; }
+  #meterInfo .over { color: var(--bad); }
+  #meterInfo .plead { color: var(--accent); }
+  #actionBtns { display: flex; gap: 10px; pointer-events: auto; }
+  .actbtn {
+    border: 2px solid var(--line); border-radius: 12px; padding: 12px 18px;
+    font-size: 16px; font-weight: 800; letter-spacing: 0.4px; cursor: pointer; color: #10161d;
+    min-width: 118px;
+  }
+  .actbtn small { display: block; font-size: 10.5px; font-weight: 600; opacity: 0.75; letter-spacing: 0; }
+  #btnTicket { background: var(--bad); }
+  #btnWarn { background: var(--good); }
+  #btnFeed { background: var(--accent); }
+  .actbtn:disabled { filter: grayscale(0.8) brightness(0.6); cursor: default; }
+  .actbtn.pleading { animation: shake 0.4s infinite; border-color: #fff; }
+  @keyframes shake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-2px); } 75% { transform: translateX(2px); } }
+
+  /* ---------------- joystick ---------------- */
+  #joy { position: absolute; width: 108px; height: 108px; border-radius: 50%;
+    border: 2px solid rgba(255,255,255,0.25); background: rgba(255,255,255,0.06);
+    display: none; pointer-events: none; }
+  #joyKnob { position: absolute; width: 46px; height: 46px; border-radius: 50%;
+    background: rgba(255,255,255,0.35); left: 31px; top: 31px; }
+
+  /* ---------------- screens ---------------- */
+  .screen {
+    position: absolute; inset: 0; display: none; align-items: center; justify-content: center;
+    background: rgba(8, 12, 17, 0.72); padding: 14px; overflow-y: auto;
+  }
+  .screen.on { display: flex; }
+  .card {
+    background: #16202b; border: 1px solid var(--line); border-radius: 16px;
+    max-width: 560px; width: 100%; padding: 22px 22px 18px; box-shadow: 0 18px 50px rgba(0,0,0,0.55);
+  }
+  .card h1 { font-size: 27px; letter-spacing: 0.5px; }
+  .card h1 .thin { color: var(--accent); }
+  .card h2 { font-size: 21px; margin-bottom: 6px; }
+  .card p { color: var(--dim); font-size: 14px; line-height: 1.5; margin: 8px 0; }
+  .card p b { color: var(--ink); }
+  #briefing { background: #0d141c; border: 1px solid var(--line); border-radius: 10px;
+    padding: 10px 12px; font-size: 13.5px; line-height: 1.55; margin: 12px 0; }
+  #briefing .hl { color: var(--accent); font-weight: 700; }
+  .controls { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 16px; font-size: 13px; color: var(--dim); margin: 10px 0; }
+  .controls b { color: var(--ink); font-weight: 700; }
+  .bigbtn {
+    display: block; width: 100%; margin-top: 14px; padding: 14px; border: none; border-radius: 12px;
+    background: var(--accent); color: #141a21; font-size: 17px; font-weight: 800; cursor: pointer; letter-spacing: 0.4px;
+  }
+  .bigbtn.ghost { background: transparent; color: var(--dim); border: 1px solid var(--line); font-size: 14px; padding: 10px; }
+  #gradeStamp {
+    float: right; font-size: 64px; font-weight: 900; line-height: 1; color: var(--accent);
+    border: 4px solid var(--accent); border-radius: 12px; padding: 2px 14px; transform: rotate(6deg);
+  }
+  table.stats { width: 100%; border-collapse: collapse; font-size: 14px; margin-top: 10px; }
+  table.stats td { padding: 5px 2px; border-bottom: 1px solid var(--line); color: var(--dim); }
+  table.stats td:last-child { text-align: right; color: var(--ink); font-weight: 700; }
+  #toast {
+    position: absolute; top: 108px; left: 50%; transform: translateX(-50%);
+    font-size: 15px; font-weight: 700; text-shadow: 0 1px 4px #000; opacity: 0; transition: opacity 0.25s;
+    pointer-events: none; text-align: center; white-space: nowrap;
+  }
+  @media (max-width: 560px) {
+    #repChip { width: 158px; bottom: 64px; }
+    #purseChip { bottom: 64px; }
+    #actionBar { bottom: 118px; }
+    .controls { grid-template-columns: 1fr; }
+    .card h1 { font-size: 23px; }
+  }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <canvas id="cv"></canvas>
+
+  <div id="hud">
+    <div class="chip" id="clockChip">
+      <div class="big" id="clock">5:00</div>
+      <div class="sub" id="dateline">—</div>
+    </div>
+    <div class="chip" id="scoreChip">
+      <div class="big"><span id="score">0</span> pts</div>
+      <div class="sub">quota <span id="quota">0/12</span> handled</div>
+    </div>
+    <div id="sysBtns">
+      <button class="sysbtn" id="btnMute" title="Mute (M)">🔊</button>
+      <button class="sysbtn" id="btnPause" title="Pause (P)">⏸</button>
+    </div>
+    <div class="chip" id="dayBanner"></div>
+    <div class="chip" id="repChip">
+      <div class="lab"><span>DICK COP</span><span class="tier" id="repTier">By the Book</span><span>COOL COP</span></div>
+      <div id="repBar"><div id="repMark" style="left:50%"></div></div>
+    </div>
+    <div class="chip" id="purseChip">
+      <div class="big">🪙 <span id="coins">6</span></div>
+      <div class="sub" id="weatherLine">—</div>
+    </div>
+    <div id="actionBar">
+      <div id="meterInfo"></div>
+      <div id="actionBtns">
+        <button class="actbtn" id="btnTicket">🎫 TICKET<small>key 1</small></button>
+        <button class="actbtn" id="btnWarn">✋ WARNING<small>key 2</small></button>
+        <button class="actbtn" id="btnFeed">🪙 FEED<small>key 3</small></button>
+      </div>
+    </div>
+    <div id="toast"></div>
+  </div>
+
+  <div id="joy"><div id="joyKnob"></div></div>
+
+  <div class="screen on" id="titleScreen">
+    <div class="card">
+      <h1>PARKING METER <span class="thin">POLICE</span></h1>
+      <p>One officer. One small town. One five-minute shift. Meters expire —
+        and at every expired meter you make the call: <b>ticket</b> or
+        <b>warning</b>. Ticket everything and the town will fear you. Warn
+        everyone and the desk will bury you. Read the meter, read the
+        moment, and feed the dying ones when you can.</p>
+      <div id="briefing">—</div>
+      <div class="controls">
+        <div><b>WASD / Arrows</b> — walk the beat</div>
+        <div><b>1 / 2 / 3</b> — ticket · warning · feed</div>
+        <div><b>Touch</b> — left-thumb stick, tap the buttons</div>
+        <div><b>P / Esc</b> — pause · <b>M</b> — mute</div>
+      </div>
+      <p id="bestLine"></p>
+      <button class="bigbtn" id="btnStart">START SHIFT</button>
+    </div>
+  </div>
+
+  <div class="screen" id="pauseScreen">
+    <div class="card">
+      <h2>⏸ On a donut break</h2>
+      <p>The meters keep their own time. Yours is stopped.</p>
+      <button class="bigbtn" id="btnResume">BACK TO THE BEAT</button>
+      <button class="bigbtn ghost" id="btnQuit">End shift (back to title)</button>
+    </div>
+  </div>
+
+  <div class="screen" id="reportScreen">
+    <div class="card">
+      <div id="gradeStamp">A</div>
+      <h2>END OF SHIFT</h2>
+      <p id="reportHeadline">—</p>
+      <table class="stats" id="reportStats"></table>
+      <p id="reportBest"></p>
+      <button class="bigbtn" id="btnAgain">WORK ANOTHER SHIFT</button>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+// ===== sim.js — inlined (source of truth: sim.js; rebuild with build-bundle.mjs) =====
+const { WORLD, AVENUES_X, STREETS_Y, ROAD_HALF, BUILDINGS, SQUARE_RECT, SPOTS, meterPos, SHIFT_LEN, QUOTA, START_COINS, WALK_SPEED, PLAYER_R, ACT_RANGE, POINTS, REP, FAIR_AFTER, HARSH_UNDER, LEAVE_AFTER, PAR_PER_VIOLATION, FEED_WINDOW, FEED_ADDS, WARN_ADDS, WEATHERS, REP_TIERS, repTier, describeDate, createGame, setPaused, nearestMeter, actionsFor, actOnMeter, buildReport, stepSim } = (() => {
+// sim.js — Parking Meter Police simulation core. Pure logic, no DOM, no
+// canvas. The renderer (index.html) feeds it input and enforcement
+// actions and draws the result; test-headless.js drives it directly.
+// Deterministic: all randomness comes from a seeded LCG in the state,
+// and the calendar comes from an injectable Date, so any shift —
+// holiday, parade day, plain Tuesday — can be replayed exactly.
+//
+// The beat: one officer, one small town, one five-minute shift. Meters
+// expire; at each expired meter the call is TICKET or WARNING, and the
+// town keeps score of what kind of officer that makes you. Feed a meter
+// before it dies and the town remembers that too. Weather rolls per
+// shift and leans on everything. The town runs on the real calendar:
+// holidays change the rules, the decorations and the crowds, and a
+// date-seeded daily special means no two days open the same town.
+
+// ------------------------------------------------------------------ town
+const WORLD = { W: 1440, H: 1080 };
+const AVENUES_X = [360, 720, 1080];       // vertical clearways
+const STREETS_Y = [270, 540, 810];        // metered streets
+const ROAD_HALF = 46;                     // half road width
+const SIDEWALK = 30;                             // building inset in a block
+const BLOCK_COLS = [[0, 314], [406, 674], [766, 1034], [1126, 1440]];
+const BLOCK_ROWS = [[0, 224], [316, 494], [586, 764], [856, 1080]];
+const SQUARE = { col: 1, row: 1 };               // the town square (a park)
+
+// Building footprints: every block except the square, inset by sidewalk.
+const BUILDINGS = [];
+for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) {
+  if (c === SQUARE.col && r === SQUARE.row) continue;
+  BUILDINGS.push({
+    x: BLOCK_COLS[c][0] + SIDEWALK, y: BLOCK_ROWS[r][0] + SIDEWALK,
+    w: BLOCK_COLS[c][1] - BLOCK_COLS[c][0] - SIDEWALK * 2,
+    h: BLOCK_ROWS[r][1] - BLOCK_ROWS[r][0] - SIDEWALK * 2,
+    col: c, row: r,
+  });
+}
+const SQUARE_RECT = {
+  x: BLOCK_COLS[SQUARE.col][0], y: BLOCK_ROWS[SQUARE.row][0],
+  w: BLOCK_COLS[SQUARE.col][1] - BLOCK_COLS[SQUARE.col][0],
+  h: BLOCK_ROWS[SQUARE.row][1] - BLOCK_ROWS[SQUARE.row][0],
+};
+
+// Parking spots: two per block frontage on each curb of each metered
+// street. Avenues are clearways — no parking, ever, that's the law.
+const SPOTS = [];
+{
+  let id = 0;
+  for (const sy of STREETS_Y) {
+    for (let c = 0; c < 4; c++) {
+      const [fx0, fx1] = BLOCK_COLS[c];
+      for (const t of [1 / 3, 2 / 3]) {
+        const x = fx0 + (fx1 - fx0) * t;
+        SPOTS.push({ id: id++, x, y: sy - ROAD_HALF - 13, side: 'N', streetY: sy });
+        SPOTS.push({ id: id++, x, y: sy + ROAD_HALF + 13, side: 'S', streetY: sy });
+      }
+    }
+  }
+}
+function meterPos(spot) {
+  // the meter post stands on the sidewalk side of the car
+  return { x: spot.x, y: spot.y + (spot.side === 'N' ? -17 : 17) };
+}
+
+// ------------------------------------------------------------------ tuning
+const SHIFT_LEN = 300;          // one shift = five minutes
+const QUOTA = 12;               // violations the desk wants handled
+const START_COINS = 6;          // meter-feeding coins in the pouch
+const WALK_SPEED = 138;         // units per second, before weather
+const PLAYER_R = 11;
+const ACT_RANGE = 42;           // reach of the ticket book
+
+const POINTS = {
+  ticketFair: 25,      // expired 45 s+: a righteous ticket
+  ticketMid: 15,       // expired 15–45 s
+  ticketHarsh: 5,      // expired under 15 s: legal, and ice cold
+  warn: 10,
+  warnRepeat: 3,       // warning a known repeat offender: pushover money
+  feed: 15,
+  courtesy: 15,        // free-parking day: the note IS the job
+};
+const REP = {
+  ticketFair: 2, ticketMid: -1, ticketHarsh: -6,
+  warn: 4, warnRepeat: -2, feed: 5, courtesy: 5,
+  pleadTicket: -4,     // ticketing while the owner begs at your elbow
+  pleadWarn: 3,        // …and the mercy that answers it
+  missed: -1,
+};
+const FAIR_AFTER = 45;          // seconds expired before a ticket is "fair"
+const HARSH_UNDER = 15;         // seconds expired under which a ticket is "harsh"
+const LEAVE_AFTER = 100;        // unhandled expired cars give up and go
+const PAR_PER_VIOLATION = 20;   // the desk's benchmark outcome per violation
+const FEED_WINDOW = 25;         // feed only meters this close to dying
+const FEED_ADDS = 75;
+const WARN_ADDS = 50;
+
+const WEATHERS = {
+  sun:      { label: 'Sunny',    walk: 1.0,  stayMul: 1.0,  pedMul: 1.0,  sprintP: 0.45, sprintSpeed: 124 },
+  overcast: { label: 'Overcast', walk: 1.0,  stayMul: 1.05, pedMul: 0.85, sprintP: 0.42, sprintSpeed: 120 },
+  rain:     { label: 'Rain',     walk: 0.9,  stayMul: 1.3,  pedMul: 0.55, sprintP: 0.32, sprintSpeed: 116 },
+  snow:     { label: 'Snow',     walk: 0.74, stayMul: 1.15, pedMul: 0.5,  sprintP: 0.25, sprintSpeed: 96 },
+};
+const WEATHER_WEIGHTS = { // [sun, overcast, rain, snow] by month, Jan first
+  0: [25, 30, 10, 35], 1: [25, 30, 10, 35], 2: [35, 30, 30, 5],
+  3: [35, 30, 30, 5], 4: [45, 25, 30, 0], 5: [60, 20, 20, 0],
+  6: [60, 20, 20, 0], 7: [60, 20, 20, 0], 8: [50, 30, 20, 0],
+  9: [50, 30, 20, 0], 10: [35, 35, 20, 10], 11: [25, 30, 10, 35],
+};
+
+const REP_TIERS = [
+  { min: 60,   id: 'beloved', label: "The People's Officer" },
+  { min: 35,   id: 'liked',   label: 'Friend of the Block' },
+  { min: 10,   id: 'fair',    label: 'Fair but Firm' },
+  { min: -9,   id: 'book',    label: 'By the Book' },
+  { min: -34,  id: 'strict',  label: 'The Stickler' },
+  { min: -59,  id: 'feared',  label: 'The Hammer' },
+  { min: -Infinity, id: 'menace', label: 'Meter Menace' },
+];
+function repTier(rep) {
+  return REP_TIERS.find((t) => rep >= t.min);
+}
+
+// ------------------------------------------------------------------ calendar
+function nthWeekday(year, month, weekday, n) { // month 0-based, weekday 0=Sun
+  const first = new Date(year, month, 1);
+  const offset = (weekday - first.getDay() + 7) % 7;
+  return 1 + offset + (n - 1) * 7;
+}
+function lastWeekday(year, month, weekday) {
+  const last = new Date(year, month + 1, 0);
+  const offset = (last.getDay() - weekday + 7) % 7;
+  return last.getDate() - offset;
+}
+function ymdOf(y, m, d) {
+  return `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+}
+function hashStr(s) {
+  let h = 2166136261;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return Math.abs(h);
+}
+
+// What kind of day is it in town? Pure function of the date — the tests
+// inject fixed dates; the game passes today.
+function describeDate(date) {
+  const y = date.getFullYear(), m = date.getMonth(), d = date.getDate();
+  const dow = date.getDay();
+  const ymd = ymdOf(y, m, d);
+  let holiday = null;
+  const H = (name, free, decor) => { holiday = { name, free, decor }; };
+
+  if (m === 0 && d === 1) H("New Year's Day", true, 'winter');
+  else if (m === 1 && d === 14) H("Valentine's Day", false, 'valentine');
+  else if (m === 2 && d === 17) H("St. Patrick's Day", false, 'stpat');
+  else if (m === 3 && d === 1) H("April Fools' Day", false, 'none');
+  else if (m === 4 && d === lastWeekday(y, 4, 1)) H('Memorial Day', true, 'generic');
+  else if (m === 5 && d === 19) H('Juneteenth', true, 'generic');
+  else if (m === 6 && d === 4) H('Independence Day', true, 'july4');
+  else if (m === 8 && d === nthWeekday(y, 8, 1, 1)) H('Labor Day', true, 'generic');
+  else if (m === 9 && d === 31) H('Halloween', false, 'halloween');
+  else if (m === 10 && d === nthWeekday(y, 10, 4, 4)) H('Thanksgiving', true, 'thanksgiving');
+  else if (m === 11 && d === 24) H('Christmas Eve', false, 'christmas');
+  else if (m === 11 && d === 25) H('Christmas Day', true, 'christmas');
+  else if (m === 11 && d === 31) H("New Year's Eve", false, 'winter');
+
+  const blackFriday = m === 10 && d === nthWeekday(y, 10, 4, 4) + 1;
+  const inLightsSeason = m === 11 || (m === 0 && d <= 2);
+  const decor = {
+    lights: inLightsSeason || (holiday && holiday.decor === 'christmas'),
+    tree: m === 11 && d <= 26,
+    bunting: holiday && holiday.decor === 'july4' ? 'redwhiteblue'
+      : holiday && holiday.decor === 'stpat' ? 'green' : null,
+    pumpkins: m === 9,
+    hearts: m === 1 && d === 14,
+  };
+
+  // the daily special, seeded by the date itself: same date, same town
+  let special = 'none';
+  const roll = hashStr(ymd) % 100;
+  if (roll < 8) special = 'parade';
+  else if (roll < 18) special = 'street-fair';
+  else if (roll < 28) special = 'farmers-market';
+  else if (roll < 36) special = 'game-day';
+  if (holiday && holiday.decor === 'july4') special = 'parade';
+  if (blackFriday) special = 'none';
+
+  return {
+    ymd, year: y, month: m, day: d, weekday: dow,
+    holiday,
+    freeParking: !!(holiday && holiday.free),
+    blackFriday,
+    quiet: dow === 0 && !holiday,           // Sunday-morning town
+    special,
+    decor,
+    weatherWeights: WEATHER_WEIGHTS[m],
+  };
+}
+
+// ------------------------------------------------------------------ rng
+function lcg(state) {
+  state.rng = (state.rng * 1103515245 + 12345) % 2147483648;
+  return state.rng / 2147483648;
+}
+function rand(state, lo, hi) { return lo + lcg(state) * (hi - lo); }
+function pickWeather(state, weights) {
+  const total = weights.reduce((a, b) => a + b, 0);
+  let roll = lcg(state) * total;
+  const keys = ['sun', 'overcast', 'rain', 'snow'];
+  for (let i = 0; i < 4; i++) { roll -= weights[i]; if (roll <= 0) return keys[i]; }
+  return 'sun';
+}
+
+// ------------------------------------------------------------------ setup
+const CAR_COLORS = 8; // renderer palette size; the sim just deals indexes
+
+function spotBlocked(day, spot) {
+  if (day.special === 'parade' && spot.streetY === STREETS_Y[1]) return 'barrier';
+  if (day.special === 'street-fair' && spot.streetY === STREETS_Y[2] && spot.side === 'S') return 'stall';
+  return null;
+}
+
+function createGame(seed = 1, date = new Date()) {
+  const day = describeDate(date);
+  const state = {
+    rng: (seed >>> 0) || 1,
+    status: 'shift',           // 'shift' | 'done'
+    paused: false,
+    time: 0,
+    timeLeft: SHIFT_LEN,
+    day,
+    weather: 'sun',
+    weatherDef: WEATHERS.sun,
+    player: { x: 540, y: 470, face: 1 },
+    spots: [],
+    peds: [],
+    score: 0, par: 0, rep: 0, coins: START_COINS,
+    tickets: 0, warnings: 0, feeds: 0, missed: 0, gotAway: 0,
+    violations: 0,
+    parkedCount: 0,
+    demand: 20,                // how many cars the town wants parked at once
+    report: null,
+  };
+  state.weather = pickWeather(state, day.weatherWeights);
+  state.weatherDef = WEATHERS[state.weather];
+  const w = state.weatherDef;
+  // parking demand is the town's throttle: it, not the spot count, sets
+  // the violation rate — one officer can only work so much beat
+  if (day.quiet) state.demand = 12;
+  if (day.blackFriday) state.demand = 30;
+  if (day.special === 'game-day') state.demand = 26;
+  if (day.special === 'street-fair') state.demand = 22;
+  if (day.special === 'parade') state.demand = 18;
+
+  for (const proto of SPOTS) {
+    const blocked = spotBlocked(day, proto);
+    const spot = {
+      ...proto, blocked,
+      state: blocked ? 'blocked' : 'empty',
+      timer: rand(state, 4, 30),       // time until a car arrives
+      paidLeft: 0, expiredFor: 0,
+      colorIdx: 0, repeat: false, warnCount: 0,
+      resolution: null, resolveTimer: 0,
+      sprintAt: null, runner: null,
+    };
+    if (!blocked && state.parkedCount < state.demand
+      && lcg(state) < (day.blackFriday ? 0.7 : day.quiet ? 0.3 : 0.45)) {
+      // pre-fill: the beat starts alive
+      spot.state = 'parked';
+      state.parkedCount += 1;
+      spot.colorIdx = Math.floor(lcg(state) * CAR_COLORS);
+      spot.repeat = lcg(state) < 0.12;
+      spot.paidLeft = rand(state, 10, 240) * w.stayMul;
+      if (lcg(state) < 0.14) { // a few are already on the clock
+        spot.state = 'expired';
+        spot.expiredFor = rand(state, 2, 40);
+        state.violations += 1;
+        state.par += PAR_PER_VIOLATION;
+        armSprint(state, spot);
+      }
+    }
+    state.spots.push(spot);
+  }
+
+  // townsfolk, wandering the sidewalks
+  let pedCount = Math.round(10 * w.pedMul);
+  if (day.quiet) pedCount = Math.min(pedCount, 5);
+  if (day.blackFriday || day.special === 'game-day') pedCount = 16;
+  if (day.special === 'street-fair' || day.special === 'parade') pedCount = Math.max(pedCount, 14);
+  for (let i = 0; i < pedCount; i++) {
+    const horiz = lcg(state) < 0.6;
+    const line = horiz
+      ? STREETS_Y[Math.floor(lcg(state) * 3)] + (lcg(state) < 0.5 ? -58 : 58)
+      : AVENUES_X[Math.floor(lcg(state) * 3)] + (lcg(state) < 0.5 ? -58 : 58);
+    state.peds.push({
+      horiz, line,
+      pos: rand(state, 40, (horiz ? WORLD.W : WORLD.H) - 40),
+      dir: lcg(state) < 0.5 ? -1 : 1,
+      speed: rand(state, 22, 40),
+      colorIdx: Math.floor(lcg(state) * CAR_COLORS),
+    });
+  }
+  return state;
+}
+
+// ------------------------------------------------------------------ helpers
+function setPaused(state, on) { state.paused = !!on; }
+
+function armSprint(state, spot) {
+  if (lcg(state) < state.weatherDef.sprintP) {
+    spot.sprintAt = spot.expiredFor + rand(state, 4, 14);
+  }
+}
+
+function arrive(state, spot, events) {
+  const w = state.weatherDef;
+  spot.state = 'parked';
+  state.parkedCount += 1;
+  spot.colorIdx = Math.floor(lcg(state) * CAR_COLORS);
+  spot.repeat = lcg(state) < 0.12;
+  spot.warnCount = 0;
+  spot.resolution = null;
+  let paid = rand(state, 90, 300);
+  if (state.day.blackFriday) paid *= 0.55;         // chaos turnover
+  if (state.day.special === 'game-day') paid *= 0.75;
+  spot.paidLeft = paid * w.stayMul;
+  spot.expiredFor = 0;
+  events.push({ type: 'arrive', spot: spot.id });
+}
+
+function depart(state, spot, events, why) {
+  spot.state = 'empty';
+  state.parkedCount = Math.max(0, state.parkedCount - 1);
+  spot.timer = rand(state, 12, 40) * (state.day.quiet ? 1.6 : 1);
+  spot.runner = null;
+  spot.sprintAt = null;
+  spot.resolution = null;
+  events.push({ type: 'leave', spot: spot.id, why });
+}
+
+function nearestMeter(state, maxDist = ACT_RANGE) {
+  const p = state.player;
+  let best = null, bestD = maxDist;
+  for (const spot of state.spots) {
+    if (spot.state !== 'parked' && spot.state !== 'expired') continue;
+    const mp = meterPos(spot);
+    const d = Math.hypot(mp.x - p.x, mp.y - p.y);
+    if (d <= bestD) { bestD = d; best = spot; }
+  }
+  return best;
+}
+
+// What can be done at this spot right now? (renderer greys buttons by this)
+function actionsFor(state, spot) {
+  if (!spot) return [];
+  if (spot.state === 'expired' && !spot.resolution) {
+    return state.day.freeParking ? ['warn'] : ['ticket', 'warn'];
+  }
+  if (spot.state === 'parked' && spot.paidLeft <= FEED_WINDOW && state.coins > 0) {
+    return ['feed'];
+  }
+  return [];
+}
+
+// ------------------------------------------------------------------ enforcement
+function actOnMeter(state, spotId, action) {
+  const events = [];
+  if (state.status !== 'shift' || state.paused) return events;
+  const spot = state.spots[spotId];
+  if (!spot) return events;
+  const near = nearestMeter(state, ACT_RANGE + 0.001);
+  if (!near || near.id !== spotId) {
+    events.push({ type: 'invalid', reason: 'too-far', spot: spotId });
+    return events;
+  }
+  const pleaded = !!(spot.runner && !spot.runner.arrived);
+  const clearRunner = () => { spot.runner = null; spot.sprintAt = null; };
+
+  if (action === 'ticket') {
+    if (state.day.freeParking) {
+      events.push({ type: 'invalid', reason: 'free-day', spot: spotId });
+      return events;
+    }
+    if (spot.state !== 'expired' || spot.resolution) {
+      events.push({ type: 'invalid', reason: 'not-expired', spot: spotId });
+      return events;
+    }
+    let pts, repDelta;
+    if (spot.expiredFor >= FAIR_AFTER) { pts = POINTS.ticketFair; repDelta = REP.ticketFair; }
+    else if (spot.expiredFor >= HARSH_UNDER) { pts = POINTS.ticketMid; repDelta = REP.ticketMid; }
+    else { pts = POINTS.ticketHarsh; repDelta = REP.ticketHarsh; }
+    if (pleaded) repDelta += REP.pleadTicket;
+    state.score += pts;
+    state.rep = clampRep(state.rep + repDelta);
+    state.tickets += 1;
+    spot.resolution = 'ticket';
+    spot.resolveTimer = 5;
+    clearRunner();
+    events.push({ type: 'ticket', spot: spotId, points: pts, repDelta, pleaded });
+    return events;
+  }
+
+  if (action === 'warn') {
+    if (spot.state !== 'expired' || spot.resolution) {
+      events.push({ type: 'invalid', reason: 'not-expired', spot: spotId });
+      return events;
+    }
+    let pts, repDelta;
+    if (state.day.freeParking) { pts = POINTS.courtesy; repDelta = REP.courtesy; }
+    else if (spot.repeat || spot.warnCount > 0) { pts = POINTS.warnRepeat; repDelta = REP.warnRepeat; }
+    else { pts = POINTS.warn; repDelta = REP.warn; }
+    if (pleaded) repDelta += REP.pleadWarn;
+    state.score += pts;
+    state.rep = clampRep(state.rep + repDelta);
+    state.warnings += 1;
+    spot.warnCount += 1;
+    spot.state = 'parked';
+    spot.paidLeft = WARN_ADDS;
+    spot.expiredFor = 0;
+    clearRunner();
+    events.push({ type: 'warn', spot: spotId, points: pts, repDelta, pleaded, courtesy: state.day.freeParking });
+    return events;
+  }
+
+  if (action === 'feed') {
+    if (spot.state !== 'parked' || spot.paidLeft > FEED_WINDOW) {
+      events.push({ type: 'invalid', reason: 'not-hungry', spot: spotId });
+      return events;
+    }
+    if (state.coins <= 0) {
+      events.push({ type: 'invalid', reason: 'no-coins', spot: spotId });
+      return events;
+    }
+    state.coins -= 1;
+    state.score += POINTS.feed;
+    state.rep = clampRep(state.rep + REP.feed);
+    state.feeds += 1;
+    spot.paidLeft += FEED_ADDS;
+    events.push({ type: 'feed', spot: spotId, points: POINTS.feed, repDelta: REP.feed });
+    return events;
+  }
+
+  events.push({ type: 'invalid', reason: 'unknown-action', spot: spotId });
+  return events;
+}
+
+function clampRep(rep) { return Math.max(-100, Math.min(100, rep)); }
+
+// ------------------------------------------------------------------ report
+function gradeFor(ratio) {
+  if (ratio >= 0.95) return 'S';
+  if (ratio >= 0.8) return 'A';
+  if (ratio >= 0.62) return 'B';
+  if (ratio >= 0.45) return 'C';
+  return 'D';
+}
+function buildReport(state) {
+  const handled = state.tickets + state.warnings;
+  // the grade is the desk's view, on two axes: how well each handled
+  // violation was handled (quality), and how much of the beat got
+  // covered at all (coverage). The town's view is the reputation tier,
+  // reported separately — a shift can ace one and fail the other.
+  const quality = handled > 0 ? Math.min(1, state.score / (handled * PAR_PER_VIOLATION)) : 0;
+  const coverage = state.violations > 0 ? handled / state.violations : 1;
+  const ratio = state.violations > 0 ? 0.55 * quality + 0.45 * coverage : 1;
+  return {
+    score: state.score,
+    par: state.par,
+    quality,
+    coverage,
+    ratio,
+    grade: gradeFor(ratio),
+    rep: state.rep,
+    tier: repTier(state.rep),
+    tickets: state.tickets,
+    warnings: state.warnings,
+    feeds: state.feeds,
+    missed: state.missed,
+    gotAway: state.gotAway,
+    violations: state.violations,
+    handled,
+    quota: QUOTA,
+    quotaMet: handled >= QUOTA,
+    weather: state.weatherDef.label,
+    holiday: state.day.holiday ? state.day.holiday.name : null,
+    special: state.day.special,
+    freeParking: state.day.freeParking,
+  };
+}
+
+// ------------------------------------------------------------------ step
+function stepSim(state, input, dt) {
+  const events = [];
+  if (state.paused || state.status !== 'shift') return events;
+  state.time += dt;
+  state.timeLeft = Math.max(0, SHIFT_LEN - state.time);
+
+  // ---- the officer walks
+  let mx = input.moveX || 0, my = input.moveY || 0;
+  if (input.left) mx -= 1;
+  if (input.right) mx += 1;
+  if (input.up) my -= 1;
+  if (input.down) my += 1;
+  const len = Math.hypot(mx, my);
+  if (len > 1) { mx /= len; my /= len; }
+  const speed = WALK_SPEED * state.weatherDef.walk;
+  const p = state.player;
+  if (len > 0.01) p.face = mx < -0.1 ? -1 : mx > 0.1 ? 1 : p.face;
+  p.x += mx * speed * dt;
+  p.y += my * speed * dt;
+  p.x = Math.max(PLAYER_R, Math.min(WORLD.W - PLAYER_R, p.x));
+  p.y = Math.max(PLAYER_R, Math.min(WORLD.H - PLAYER_R, p.y));
+  for (const b of BUILDINGS) collideCircleRect(p, b);
+  for (const spot of state.spots) {
+    if (spot.state === 'parked' || spot.state === 'expired') collideCircleCar(p, spot);
+  }
+
+  // ---- meters live their lives
+  for (const spot of state.spots) {
+    if (spot.state === 'empty') {
+      if (state.parkedCount >= state.demand) {
+        spot.timer = Math.min(spot.timer, 1.5); // town's full: wait at the curb
+      } else {
+        spot.timer -= dt;
+        if (spot.timer <= 0) arrive(state, spot, events);
+      }
+    } else if (spot.state === 'parked') {
+      spot.paidLeft -= dt;
+      if (spot.paidLeft <= 0) {
+        spot.state = 'expired';
+        spot.expiredFor = 0;
+        state.violations += 1;
+        state.par += PAR_PER_VIOLATION;
+        armSprint(state, spot);
+        events.push({ type: 'expire', spot: spot.id });
+      }
+    } else if (spot.state === 'expired') {
+      if (spot.resolution === 'ticket') {
+        spot.resolveTimer -= dt;
+        if (spot.resolveTimer <= 0) depart(state, spot, events, 'ticketed');
+        continue;
+      }
+      spot.expiredFor += dt;
+      // the owner, sprinting back through the weather
+      if (spot.sprintAt !== null && !spot.runner && spot.expiredFor >= spot.sprintAt) {
+        const door = nearestDoor(spot);
+        spot.runner = { x: door.x, y: door.y, arrived: false };
+        events.push({ type: 'sprint', spot: spot.id });
+      }
+      if (spot.runner) {
+        const r = spot.runner;
+        const dx = spot.x - r.x, dy = spot.y - r.y;
+        const d = Math.hypot(dx, dy);
+        const step = state.weatherDef.sprintSpeed * dt;
+        if (d <= Math.max(14, step)) {
+          r.arrived = true;
+          state.missed += 1;
+          state.gotAway += 1;
+          events.push({ type: 'gotAway', spot: spot.id });
+          depart(state, spot, events, 'gotaway');
+          continue;
+        }
+        r.x += (dx / d) * step;
+        r.y += (dy / d) * step;
+      }
+      if (spot.expiredFor >= LEAVE_AFTER) {
+        state.missed += 1;
+        state.rep = clampRep(state.rep + REP.missed);
+        events.push({ type: 'missed', spot: spot.id });
+        depart(state, spot, events, 'left');
+      }
+    }
+  }
+
+  // ---- townsfolk wander
+  for (const ped of state.peds) {
+    ped.pos += ped.dir * ped.speed * dt;
+    const lim = (ped.horiz ? WORLD.W : WORLD.H) - 40;
+    if (ped.pos > lim) { ped.pos = lim; ped.dir = -1; }
+    if (ped.pos < 40) { ped.pos = 40; ped.dir = 1; }
+  }
+
+  // ---- clock runs out
+  if (state.timeLeft <= 0) {
+    state.status = 'done';
+    state.report = buildReport(state);
+    events.push({ type: 'shiftEnd', report: state.report });
+  }
+  return events;
+}
+
+function nearestDoor(spot) {
+  // owners burst out of a door with a real run ahead of them: the
+  // nearest building corner at least ~300 units off, so the footrace
+  // is a race and not a teleport. If every corner is closer than
+  // that, take the farthest one there is.
+  let best = null, bestD = Infinity, far = null, farD = -1;
+  for (const b of BUILDINGS) {
+    for (const [cx, cy] of [[b.x, b.y], [b.x + b.w, b.y], [b.x, b.y + b.h], [b.x + b.w, b.y + b.h]]) {
+      const d = Math.hypot(cx - spot.x, cy - spot.y);
+      if (d > farD) { farD = d; far = { x: cx, y: cy }; }
+      if (d >= 300 && d < bestD) { bestD = d; best = { x: cx, y: cy }; }
+    }
+  }
+  return best || far || { x: spot.x, y: 20 };
+}
+
+function collideCircleRect(p, b) {
+  const nx = Math.max(b.x, Math.min(p.x, b.x + b.w));
+  const ny = Math.max(b.y, Math.min(p.y, b.y + b.h));
+  const dx = p.x - nx, dy = p.y - ny;
+  const d2 = dx * dx + dy * dy;
+  if (d2 >= PLAYER_R * PLAYER_R) return;
+  if (d2 > 1e-9) {
+    const d = Math.sqrt(d2);
+    p.x = nx + (dx / d) * PLAYER_R;
+    p.y = ny + (dy / d) * PLAYER_R;
+  } else {
+    // centre inside the rect: push out along the shallowest axis
+    const left = p.x - b.x, right = b.x + b.w - p.x;
+    const top = p.y - b.y, bottom = b.y + b.h - p.y;
+    const m = Math.min(left, right, top, bottom);
+    if (m === left) p.x = b.x - PLAYER_R;
+    else if (m === right) p.x = b.x + b.w + PLAYER_R;
+    else if (m === top) p.y = b.y - PLAYER_R;
+    else p.y = b.y + b.h + PLAYER_R;
+  }
+}
+
+function collideCircleCar(p, spot) {
+  // a parked car is a 40x20 box centred on the spot
+  collideCircleRect(p, { x: spot.x - 20, y: spot.y - 10, w: 40, h: 20 });
+}
+return { WORLD, AVENUES_X, STREETS_Y, ROAD_HALF, BUILDINGS, SQUARE_RECT, SPOTS, meterPos, SHIFT_LEN, QUOTA, START_COINS, WALK_SPEED, PLAYER_R, ACT_RANGE, POINTS, REP, FAIR_AFTER, HARSH_UNDER, LEAVE_AFTER, PAR_PER_VIOLATION, FEED_WINDOW, FEED_ADDS, WARN_ADDS, WEATHERS, REP_TIERS, repTier, describeDate, createGame, setPaused, nearestMeter, actionsFor, actOnMeter, buildReport, stepSim };
+})();
+
+// =================================================================== setup
+const cv = document.getElementById('cv');
+const ctx = cv.getContext('2d');
+let VW = 0, VH = 0, DPR = 1;
+function resize() {
+  DPR = Math.min(2, window.devicePixelRatio || 1);
+  VW = window.innerWidth; VH = window.innerHeight;
+  cv.width = VW * DPR; cv.height = VH * DPR;
+}
+window.addEventListener('resize', resize);
+resize();
+
+const $ = (id) => document.getElementById(id);
+const hud = $('hud'), titleScreen = $('titleScreen'), pauseScreen = $('pauseScreen'),
+  reportScreen = $('reportScreen'), actionBar = $('actionBar'), meterInfo = $('meterInfo'),
+  btnTicket = $('btnTicket'), btnWarn = $('btnWarn'), btnFeed = $('btnFeed'),
+  joyEl = $('joy'), joyKnob = $('joyKnob'), toastEl = $('toast');
+
+let game = null;
+let screen = 'title';            // title | play | report
+let paused = false;
+let seed = (Date.now() % 100000) + 1;
+let floaters = [];               // {x,y,text,color,t}
+let splats = [];                 // menace-tier egg hits, screen space {x,y,t}
+let eggCooldown = 0;
+let bubbles = new Map();         // ped index -> {text, until}
+let toastTimer = 0;
+let lastNearId = null;
+
+// =================================================================== audio
+let AC = null;
+let muted = localStorage.getItem('pmp-muted') === '1';
+function ac() {
+  if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch { AC = null; } }
+  if (AC && AC.state === 'suspended') AC.resume();
+  return AC;
+}
+function tone(freq, dur, type = 'sine', vol = 0.12, when = 0, slide = 0) {
+  if (muted) return;
+  const a = ac(); if (!a) return;
+  const t = a.currentTime + when;
+  const o = a.createOscillator(), g = a.createGain();
+  o.type = type; o.frequency.setValueAtTime(freq, t);
+  if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(30, freq + slide), t + dur);
+  g.gain.setValueAtTime(vol, t);
+  g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+  o.connect(g).connect(a.destination);
+  o.start(t); o.stop(t + dur + 0.02);
+}
+function noiseBurst(dur = 0.08, vol = 0.1) {
+  if (muted) return;
+  const a = ac(); if (!a) return;
+  const len = Math.floor(a.sampleRate * dur);
+  const buf = a.createBuffer(1, len, a.sampleRate);
+  const d = buf.getChannelData(0);
+  for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len);
+  const src = a.createBufferSource(); src.buffer = buf;
+  const g = a.createGain(); g.gain.value = vol;
+  const f = a.createBiquadFilter(); f.type = 'highpass'; f.frequency.value = 900;
+  src.connect(f).connect(g).connect(a.destination); src.start();
+}
+const sfx = {
+  ticket() { noiseBurst(0.07, 0.14); tone(1180, 0.09, 'square', 0.05, 0.02); tone(1560, 0.12, 'square', 0.05, 0.1); },
+  warn() { tone(660, 0.12, 'sine', 0.1); tone(880, 0.16, 'sine', 0.1, 0.09); },
+  feed() { tone(1320, 0.07, 'square', 0.07); tone(1760, 0.07, 'square', 0.07, 0.06); tone(2210, 0.12, 'square', 0.07, 0.12); },
+  expire() { tone(520, 0.07, 'triangle', 0.05); },
+  gotAway() { tone(700, 0.25, 'sawtooth', 0.06, 0, -420); },
+  missed() { tone(300, 0.2, 'triangle', 0.07, 0, -120); },
+  splat() { noiseBurst(0.16, 0.2); },
+  end() { [523, 659, 784, 1046].forEach((f, i) => tone(f, 0.16, 'triangle', 0.1, i * 0.11)); },
+  invalid() { tone(180, 0.09, 'square', 0.06); },
+};
+
+// =================================================================== input
+const keys = {};
+window.addEventListener('keydown', (e) => {
+  if (e.repeat) return;
+  keys[e.key.toLowerCase()] = true;
+  if (screen === 'play') {
+    if (e.key === '1') doAction('ticket');
+    if (e.key === '2') doAction('warn');
+    if (e.key === '3') doAction('feed');
+    if (e.key.toLowerCase() === 'p' || e.key === 'Escape') togglePause();
+  } else if (screen === 'pause' && (e.key.toLowerCase() === 'p' || e.key === 'Escape')) togglePause();
+  if (e.key.toLowerCase() === 'm') toggleMute();
+  if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' '].includes(e.key.toLowerCase())) e.preventDefault();
+});
+window.addEventListener('keyup', (e) => { keys[e.key.toLowerCase()] = false; });
+window.addEventListener('blur', () => { if (screen === 'play' && !paused) togglePause(true); });
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden && screen === 'play' && !paused) togglePause(true);
+});
+
+// touch joystick: anywhere on the left/bottom-left of the canvas
+const joy = { active: false, id: null, ox: 0, oy: 0, dx: 0, dy: 0 };
+cv.addEventListener('pointerdown', (e) => {
+  if (screen !== 'play' || paused) return;
+  if (e.pointerType === 'mouse') return;
+  joy.active = true; joy.id = e.pointerId; joy.ox = e.clientX; joy.oy = e.clientY; joy.dx = 0; joy.dy = 0;
+  joyEl.style.display = 'block';
+  joyEl.style.left = (e.clientX - 54) + 'px'; joyEl.style.top = (e.clientY - 54) + 'px';
+  joyKnob.style.left = '31px'; joyKnob.style.top = '31px';
+});
+window.addEventListener('pointermove', (e) => {
+  if (!joy.active || e.pointerId !== joy.id) return;
+  let dx = e.clientX - joy.ox, dy = e.clientY - joy.oy;
+  const d = Math.hypot(dx, dy), max = 44;
+  if (d > max) { dx = dx / d * max; dy = dy / d * max; }
+  joy.dx = dx / max; joy.dy = dy / max;
+  joyKnob.style.left = (31 + dx) + 'px'; joyKnob.style.top = (31 + dy) + 'px';
+});
+function joyEnd(e) {
+  if (e.pointerId !== joy.id) return;
+  joy.active = false; joy.dx = 0; joy.dy = 0;
+  joyEl.style.display = 'none';
+}
+window.addEventListener('pointerup', joyEnd);
+window.addEventListener('pointercancel', joyEnd);
+
+function currentInput() {
+  const inp = {
+    left: !!(keys['a'] || keys['arrowleft']),
+    right: !!(keys['d'] || keys['arrowright']),
+    up: !!(keys['w'] || keys['arrowup']),
+    down: !!(keys['s'] || keys['arrowdown']),
+    moveX: 0, moveY: 0,
+  };
+  if (joy.active) { inp.moveX = joy.dx; inp.moveY = joy.dy; }
+  return inp;
+}
+
+// =================================================================== flow
+function newShift() {
+  seed = (Date.now() % 90000) + 1 + Math.floor(Math.random() * 97);
+  game = createGame(seed, new Date());
+  floaters = []; splats = []; bubbles.clear(); lastNearId = null;
+  fillBriefing();
+}
+function fillBriefing() {
+  const day = game.day;
+  const dateStr = new Date(day.year, day.month, day.day)
+    .toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
+  const bits = [`<span class="hl">${dateStr}</span>`];
+  if (day.holiday) bits.push(`🎉 <span class="hl">${day.holiday.name}</span>`);
+  if (day.freeParking) bits.push(`🅿️ <span class="hl">FREE PARKING</span> — courtesy notes only, the ticket book stays shut`);
+  if (day.blackFriday) bits.push(`🛍️ <span class="hl">BLACK FRIDAY</span> — the town has lost its mind`);
+  const specials = {
+    'parade': '🥁 <span class="hl">PARADE DAY</span> — the middle street is closed',
+    'street-fair': '🎪 <span class="hl">STREET FAIR</span> — stalls took the south curb of the far street',
+    'farmers-market': '🥕 <span class="hl">FARMERS MARKET</span> — the square smells like peaches',
+    'game-day': '🏟️ <span class="hl">GAME DAY</span> — everybody drove, nobody planned',
+  };
+  if (specials[day.special]) bits.push(specials[day.special]);
+  if (day.quiet) bits.push('🌅 <span class="hl">Sunday quiet</span> — a sleepy town');
+  bits.push(`Forecast: <span class="hl">${game.weatherDef.label}</span> — ${weatherFlavor(game.weather)}`);
+  $('briefing').innerHTML = 'TODAY IN TOWN<br>' + bits.join('<br>');
+  const best = JSON.parse(localStorage.getItem('pmp-best') || 'null');
+  $('bestLine').innerHTML = best
+    ? `Best shift so far: <b>${best.score} pts · grade ${best.grade}</b> (${best.date})`
+    : '';
+  $('dateline').textContent = '';
+}
+function weatherFlavor(w) {
+  return {
+    sun: 'good walking, fast sprinters',
+    overcast: 'grey and businesslike',
+    rain: 'cars hunker down, sidewalks empty out',
+    snow: 'a trudge — everything slows, tempers included',
+  }[w] || '';
+}
+function startShift() {
+  ac();
+  screen = 'play'; paused = false;
+  titleScreen.classList.remove('on');
+  reportScreen.classList.remove('on');
+  pauseScreen.classList.remove('on');
+  hud.classList.add('on');
+  setPaused(game, false);
+  toast(`Shift started — ${game.weatherDef.label}`, '#ffd23f');
+}
+function togglePause(force) {
+  if (screen !== 'play' && screen !== 'pause') return;
+  paused = force === true ? true : !paused;
+  setPaused(game, paused);
+  screen = paused ? 'pause' : 'play';
+  pauseScreen.classList.toggle('on', paused);
+}
+function endShift(report) {
+  screen = 'report';
+  hud.classList.remove('on');
+  actionBar.classList.remove('on');
+  sfx.end();
+  $('gradeStamp').textContent = report.grade;
+  $('gradeStamp').style.color = report.grade === 'S' || report.grade === 'A' ? '#57cc6a'
+    : report.grade === 'B' ? '#ffd23f' : '#ff5d5d';
+  $('gradeStamp').style.borderColor = $('gradeStamp').style.color;
+  $('reportHeadline').innerHTML =
+    `<b>${report.score} points</b> — and the town will remember this shift as the work of <b>${report.tier.label}</b>.` +
+    (report.quotaMet ? ' Quota handled. The desk sergeant almost smiled.' : ` Quota wanted ${report.quota} handled; you got ${report.handled}. The desk sergeant sighed audibly.`);
+  const rows = [
+    ['Tickets written', report.tickets],
+    ['Warnings / courtesy notes', report.warnings],
+    ['Meters fed out of your own pouch', report.feeds],
+    ['Violations that got away', report.gotAway],
+    ['Violations missed entirely', report.missed - report.gotAway],
+    ['Total violations on the beat', report.violations],
+    ['Reputation', `${report.rep > 0 ? '+' : ''}${report.rep} (${report.tier.label})`],
+    ['Weather', report.weather],
+  ];
+  if (report.holiday) rows.push(['On the calendar', report.holiday]);
+  if (report.freeParking) rows.push(['Parking', 'FREE all day']);
+  $('reportStats').innerHTML = rows.map(([k, v]) => `<tr><td>${k}</td><td>${v}</td></tr>`).join('');
+  const prev = JSON.parse(localStorage.getItem('pmp-best') || 'null');
+  if (!prev || report.score > prev.score) {
+    localStorage.setItem('pmp-best', JSON.stringify({
+      score: report.score, grade: report.grade,
+      date: new Date().toLocaleDateString(undefined, { month: 'short', day: 'numeric' }),
+    }));
+    $('reportBest').innerHTML = '🏆 <b>A personal best.</b> The fridge at the station gets a new report card.';
+  } else {
+    $('reportBest').innerHTML = `Best shift stands at <b>${prev.score} pts · grade ${prev.grade}</b>.`;
+  }
+  reportScreen.classList.add('on');
+}
+function toast(msg, color = '#eef2f5', ms = 2200) {
+  toastEl.textContent = msg;
+  toastEl.style.color = color;
+  toastEl.style.opacity = '1';
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { toastEl.style.opacity = '0'; }, ms);
+}
+function toggleMute() {
+  muted = !muted;
+  localStorage.setItem('pmp-muted', muted ? '1' : '0');
+  $('btnMute').textContent = muted ? '🔇' : '🔊';
+}
+$('btnMute').textContent = muted ? '🔇' : '🔊';
+$('btnStart').addEventListener('click', startShift);
+$('btnResume').addEventListener('click', () => togglePause(false));
+$('btnPause').addEventListener('click', () => { if (screen === 'play') togglePause(); });
+$('btnMute').addEventListener('click', toggleMute);
+$('btnQuit').addEventListener('click', () => {
+  paused = false; setPaused(game, false);
+  pauseScreen.classList.remove('on');
+  hud.classList.remove('on');
+  newShift();
+  screen = 'title';
+  titleScreen.classList.add('on');
+});
+$('btnAgain').addEventListener('click', () => {
+  reportScreen.classList.remove('on');
+  newShift();
+  screen = 'title';
+  titleScreen.classList.add('on');
+});
+btnTicket.addEventListener('click', () => doAction('ticket'));
+btnWarn.addEventListener('click', () => doAction('warn'));
+btnFeed.addEventListener('click', () => doAction('feed'));
+
+function doAction(action) {
+  if (screen !== 'play' || paused || !game) return;
+  const near = nearestMeter(game);
+  if (!near) return;
+  const events = actOnMeter(game, near.id, action);
+  handleEvents(events);
+}
+
+// =================================================================== events
+function floater(x, y, text, color) {
+  floaters.push({ x, y, text, color, t: 0 });
+}
+function handleEvents(events) {
+  for (const e of events) {
+    const spot = e.spot !== undefined ? game.spots[e.spot] : null;
+    if (e.type === 'ticket' && spot) {
+      floater(spot.x, spot.y - 30, `+${e.points} TICKET${e.pleaded ? '?!' : ''}`, '#ff5d5d');
+      sfx.ticket();
+    } else if (e.type === 'warn' && spot) {
+      floater(spot.x, spot.y - 30, `+${e.points} ${e.courtesy ? 'COURTESY NOTE' : 'WARNING'}`, '#57cc6a');
+      sfx.warn();
+    } else if (e.type === 'feed' && spot) {
+      floater(spot.x, spot.y - 30, `+${e.points} FED THE METER`, '#ffd23f');
+      sfx.feed();
+    } else if (e.type === 'expire' && spot && onScreen(spot.x, spot.y)) {
+      floater(spot.x, spot.y - 26, 'EXPIRED', '#ffb35c');
+      sfx.expire();
+    } else if (e.type === 'sprint' && spot) {
+      floater(spot.x, spot.y - 44, '🏃 THE OWNER!', '#ffd23f');
+    } else if (e.type === 'gotAway' && spot) {
+      floater(spot.x, spot.y - 30, 'GOT AWAY!', '#ff5d5d');
+      sfx.gotAway();
+    } else if (e.type === 'missed' && spot) {
+      floater(spot.x, spot.y - 30, 'TOO LATE', '#9fb2c1');
+      sfx.missed();
+    } else if (e.type === 'invalid') {
+      sfx.invalid();
+    } else if (e.type === 'shiftEnd') {
+      endShift(e.report);
+    }
+  }
+}
+
+// =================================================================== camera
+let camX = 0, camY = 0, SCALE = 1;
+function computeCamera() {
+  SCALE = Math.max(0.5, Math.min(1.05, Math.min(VW, VH) / 720));
+  const vw = VW / SCALE, vh = VH / SCALE;
+  camX = Math.max(0, Math.min(WORLD.W - vw, game.player.x - vw / 2));
+  camY = Math.max(0, Math.min(WORLD.H - vh, game.player.y - vh / 2));
+  if (vw >= WORLD.W) camX = (WORLD.W - vw) / 2;
+  if (vh >= WORLD.H) camY = (WORLD.H - vh) / 2;
+}
+function onScreen(x, y) {
+  return x > camX - 60 && y > camY - 60 && x < camX + VW / SCALE + 60 && y < camY + VH / SCALE + 60;
+}
+
+// =================================================================== drawing
+const CAR_COLORS = ['#c94f4f', '#4f79c9', '#53a06b', '#d9a441', '#8d6cc9', '#c9c9c9', '#4fb8c9', '#94572f'];
+const PED_COLORS = ['#e0ac69', '#8d5524', '#ffdbac', '#6b4423', '#c68642', '#5b7fa6', '#a65b5b', '#5ba672'];
+const MONTH_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const DOW_SHORT = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+
+function drawTown(now) {
+  const day = game.day;
+  // base: sidewalk grey, then block insets as ground
+  ctx.fillStyle = '#77808a';
+  ctx.fillRect(0, 0, WORLD.W, WORLD.H);
+  // roads
+  ctx.fillStyle = '#3c4249';
+  for (const x of AVENUES_X) ctx.fillRect(x - ROAD_HALF, 0, ROAD_HALF * 2, WORLD.H);
+  for (const y of STREETS_Y) ctx.fillRect(0, y - ROAD_HALF, WORLD.W, ROAD_HALF * 2);
+  // centre dashes
+  ctx.fillStyle = '#c9b458';
+  for (const x of AVENUES_X) for (let y = 8; y < WORLD.H; y += 34) ctx.fillRect(x - 2, y, 4, 18);
+  for (const y of STREETS_Y) for (let x = 8; x < WORLD.W; x += 34) ctx.fillRect(x, y - 2, 18, 4);
+  // blocks: grass + buildings
+  for (const b of BUILDINGS) {
+    ctx.fillStyle = '#5d7d4a';
+    ctx.fillRect(b.x - 30, b.y - 30, b.w + 60, b.h + 60);
+    drawBuilding(b, day, now);
+  }
+  // the square: a park
+  const sq = SQUARE_RECT;
+  ctx.fillStyle = '#679c52';
+  ctx.fillRect(sq.x, sq.y, sq.w, sq.h);
+  ctx.strokeStyle = '#cbb98a'; ctx.lineWidth = 7;
+  ctx.strokeRect(sq.x + 26, sq.y + 26, sq.w - 52, sq.h - 52);
+  ctx.beginPath(); ctx.moveTo(sq.x + 26, sq.y + sq.h / 2); ctx.lineTo(sq.x + sq.w - 26, sq.y + sq.h / 2); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(sq.x + sq.w / 2, sq.y + 26); ctx.lineTo(sq.x + sq.w / 2, sq.y + sq.h - 26); ctx.stroke();
+  drawTree(sq.x + sq.w / 2, sq.y + sq.h / 2, day, now);
+  if (day.special === 'farmers-market') drawStalls(sq.x + 60, sq.y + 52, 3);
+  // holiday street dressing
+  if (day.decor.bunting) drawBunting(day.decor.bunting === 'green' ? '#3fa34d' : '#d94f4f', day.decor.bunting === 'green' ? '#e8e8e8' : '#3f66d9');
+  if (day.special === 'parade') {
+    ctx.fillStyle = 'rgba(217,79,79,0.85)';
+    for (let x = 20; x < WORLD.W; x += 90) {
+      ctx.fillRect(x, STREETS_Y[1] - ROAD_HALF - 6, 46, 8);
+      ctx.fillRect(x, STREETS_Y[1] + ROAD_HALF - 2, 46, 8);
+    }
+  }
+}
+
+function drawBuilding(b, day, now) {
+  const hueSeed = (b.col * 7 + b.row * 13) % 5;
+  const roofs = ['#7a4a3a', '#5d6b7a', '#6e5a44', '#54655a', '#71525e'];
+  ctx.fillStyle = roofs[hueSeed];
+  ctx.fillRect(b.x, b.y, b.w, b.h);
+  ctx.fillStyle = 'rgba(0,0,0,0.18)';
+  ctx.fillRect(b.x, b.y + b.h - 8, b.w, 8);
+  // windows
+  ctx.fillStyle = game.weather === 'snow' ? '#aebfd0' : '#2c3540';
+  for (let wx = b.x + 14; wx < b.x + b.w - 12; wx += 26) {
+    for (let wy = b.y + 12; wy < b.y + b.h - 14; wy += 30) ctx.fillRect(wx, wy, 13, 9);
+  }
+  if (day.decor.lights) {
+    // strings of lights along the roofline, twinkling in threes
+    const cols = ['#ff5d5d', '#ffd23f', '#57cc6a', '#57a8ff'];
+    for (let lx = b.x + 4; lx < b.x + b.w - 2; lx += 13) {
+      const tw = Math.floor(now / 400 + lx) % 4;
+      ctx.fillStyle = cols[tw];
+      ctx.beginPath(); ctx.arc(lx, b.y + 3 + Math.sin(lx * 0.7) * 1.5, 2.4, 0, 7); ctx.fill();
+    }
+  }
+  if (day.decor.pumpkins) {
+    ctx.fillStyle = '#e07b28';
+    ctx.beginPath(); ctx.arc(b.x + 12, b.y + b.h - 6, 4.5, 0, 7); ctx.fill();
+    ctx.beginPath(); ctx.arc(b.x + b.w - 12, b.y + b.h - 6, 4.5, 0, 7); ctx.fill();
+  }
+  if (day.decor.hearts) {
+    ctx.fillStyle = '#e75480';
+    ctx.font = '11px system-ui'; ctx.textAlign = 'center';
+    ctx.fillText('♥', b.x + b.w / 2, b.y + 16);
+  }
+}
+
+function drawTree(x, y, day, now) {
+  ctx.fillStyle = '#5d422c';
+  ctx.fillRect(x - 4, y + 6, 8, 14);
+  ctx.fillStyle = '#3e6b34';
+  ctx.beginPath(); ctx.arc(x, y - 4, 26, 0, 7); ctx.fill();
+  ctx.beginPath(); ctx.arc(x - 16, y + 6, 17, 0, 7); ctx.fill();
+  ctx.beginPath(); ctx.arc(x + 16, y + 6, 17, 0, 7); ctx.fill();
+  if (day.decor.tree) {
+    const cols = ['#ff5d5d', '#ffd23f', '#57a8ff', '#ff9ff3'];
+    for (let i = 0; i < 9; i++) {
+      const a = i * 2.4, r = 8 + (i % 3) * 7;
+      ctx.fillStyle = cols[(i + Math.floor(now / 500)) % 4];
+      ctx.beginPath(); ctx.arc(x + Math.cos(a) * r, y - 4 + Math.sin(a) * r * 0.8, 2.6, 0, 7); ctx.fill();
+    }
+    ctx.fillStyle = '#ffd23f';
+    ctx.font = '13px system-ui'; ctx.textAlign = 'center';
+    ctx.fillText('★', x, y - 30);
+  }
+}
+
+function drawStalls(x, y, n) {
+  for (let i = 0; i < n; i++) {
+    const sx = x + i * 64;
+    ctx.fillStyle = '#8a5a33'; ctx.fillRect(sx, y, 44, 26);
+    ctx.fillStyle = i % 2 ? '#d94f4f' : '#e8e3d5';
+    ctx.beginPath();
+    ctx.moveTo(sx - 4, y); ctx.lineTo(sx + 22, y - 13); ctx.lineTo(sx + 48, y); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#e07b28';
+    ctx.beginPath(); ctx.arc(sx + 12, y + 16, 4, 0, 7); ctx.arc(sx + 24, y + 18, 4, 0, 7); ctx.arc(sx + 34, y + 15, 4, 0, 7); ctx.fill();
+  }
+}
+
+function drawBunting(c1, c2) {
+  ctx.lineWidth = 2;
+  for (const y of STREETS_Y) {
+    for (let x = 30; x < WORLD.W - 60; x += 120) {
+      ctx.strokeStyle = 'rgba(0,0,0,0.4)';
+      ctx.beginPath(); ctx.moveTo(x, y - ROAD_HALF - 24); ctx.quadraticCurveTo(x + 60, y - ROAD_HALF - 6, x + 120, y - ROAD_HALF - 24); ctx.stroke();
+      for (let i = 1; i < 6; i++) {
+        const t = i / 6, bx = x + 120 * t, by = y - ROAD_HALF - 24 + Math.sin(t * Math.PI) * 15;
+        ctx.fillStyle = i % 2 ? c1 : c2;
+        ctx.beginPath(); ctx.moveTo(bx - 5, by); ctx.lineTo(bx + 5, by); ctx.lineTo(bx, by + 10); ctx.closePath(); ctx.fill();
+      }
+    }
+  }
+}
+
+function drawSpot(spot, now) {
+  const mp = meterPos(spot);
+  if (spot.blocked) {
+    if (spot.blocked === 'barrier') {
+      ctx.fillStyle = '#d94f4f';
+      ctx.fillRect(spot.x - 20, spot.y - 8, 40, 16);
+      ctx.fillStyle = '#fff';
+      ctx.fillRect(spot.x - 20, spot.y - 2, 40, 4);
+    } else {
+      drawStalls(spot.x - 22, spot.y - 8, 1);
+    }
+    return;
+  }
+  // meter post + head
+  ctx.fillStyle = '#22282e';
+  ctx.fillRect(mp.x - 2, Math.min(mp.y, spot.y), 4, Math.abs(spot.y - mp.y));
+  let head = '#57cc6a';
+  if (game.day.freeParking) head = '#57a8ff';
+  else if (spot.state === 'expired') head = (now % 700 < 350 || spot.resolution) ? '#ff5d5d' : '#a02c2c';
+  else if (spot.state === 'parked' && spot.paidLeft <= 25) head = (now % 500 < 250) ? '#ffd23f' : '#a8832a';
+  else if (spot.state === 'empty') head = '#5a6672';
+  ctx.fillStyle = head;
+  ctx.beginPath(); ctx.arc(mp.x, mp.y, 6, 0, 7); ctx.fill();
+  ctx.fillStyle = 'rgba(255,255,255,0.85)';
+  ctx.font = 'bold 7px system-ui'; ctx.textAlign = 'center';
+  ctx.fillText(game.day.freeParking ? 'F' : spot.state === 'expired' ? '!' : '$', mp.x, mp.y + 2.5);
+
+  if (spot.state === 'parked' || spot.state === 'expired') {
+    // the car
+    ctx.save();
+    ctx.translate(spot.x, spot.y);
+    if (spot.repeat) ctx.rotate(0.05);
+    ctx.fillStyle = CAR_COLORS[spot.colorIdx % CAR_COLORS.length];
+    roundRect(-20, -10, 40, 20, 5); ctx.fill();
+    ctx.fillStyle = 'rgba(20,26,34,0.75)';
+    roundRect(-11, -7.5, 9, 15, 3); ctx.fill();
+    roundRect(4, -7.5, 7, 15, 3); ctx.fill();
+    if (spot.repeat) { // the windshield note of a known regular
+      ctx.fillStyle = '#fff';
+      ctx.fillRect(6, -6, 5, 6);
+    }
+    if (spot.resolution === 'ticket') { // the ticket, tucked under the wiper
+      ctx.fillStyle = '#ffe9a8';
+      ctx.fillRect(-9, -8, 6, 8);
+    }
+    ctx.restore();
+    // time bar
+    const frac = spot.state === 'parked'
+      ? Math.max(0, Math.min(1, spot.paidLeft / 190))
+      : Math.max(0, 1 - spot.expiredFor / 100);
+    ctx.fillStyle = 'rgba(0,0,0,0.45)';
+    ctx.fillRect(spot.x - 16, spot.y - 19, 32, 4);
+    ctx.fillStyle = spot.state === 'parked' ? '#57cc6a' : '#ff5d5d';
+    ctx.fillRect(spot.x - 16, spot.y - 19, 32 * frac, 4);
+  }
+  // owner, mid-sprint
+  if (spot.runner) drawPerson(spot.runner.x, spot.runner.y, '#e75480', now, true);
+}
+
+function roundRect(x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+
+function drawPerson(x, y, color, now, running = false) {
+  const bob = running ? Math.sin(now / 60) * 2 : Math.sin(now / 300 + x) * 0.8;
+  ctx.fillStyle = color;
+  ctx.beginPath(); ctx.arc(x, y + bob, 7, 0, 7); ctx.fill();          // head
+  ctx.fillRect(x - 5, y + 5 + bob * 0.4, 10, 10);                       // body
+  ctx.fillStyle = 'rgba(0,0,0,0.35)';
+  ctx.fillRect(x - 5, y + 13 + bob * 0.4, 10, 3);                      // legs-ish
+}
+
+function drawPlayer(now) {
+  const p = game.player;
+  const bob = (keys['w'] || keys['a'] || keys['s'] || keys['d'] || joy.active) ? Math.sin(now / 70) * 1.4 : 0;
+  ctx.fillStyle = 'rgba(0,0,0,0.3)';
+  ctx.beginPath(); ctx.ellipse(p.x, p.y + 13, 11, 4, 0, 0, 7); ctx.fill();
+  ctx.fillStyle = '#274b8f';
+  ctx.beginPath(); ctx.arc(p.x, p.y + bob, 10, 0, 7); ctx.fill();      // uniform
+  ctx.fillStyle = '#e0ac69';
+  ctx.beginPath(); ctx.arc(p.x, p.y - 6 + bob, 6, 0, 7); ctx.fill();   // head
+  ctx.fillStyle = '#1d3560';                                            // cap
+  ctx.beginPath(); ctx.arc(p.x, p.y - 8 + bob, 6.4, Math.PI, 0); ctx.fill();
+  ctx.fillRect(p.x + (p.face > 0 ? 2 : -9), p.y - 9 + bob, 7, 2.4);      // brim
+  ctx.fillStyle = '#ffd23f';                                            // the book
+  ctx.fillRect(p.x + p.face * 9 - 2, p.y + 2 + bob, 5, 7);
+}
+
+function drawBubble(x, y, text) {
+  ctx.font = '11px system-ui';
+  const w = ctx.measureText(text).width + 14;
+  ctx.fillStyle = 'rgba(255,255,255,0.94)';
+  roundRect(x - w / 2, y - 34, w, 19, 6); ctx.fill();
+  ctx.beginPath();
+  ctx.moveTo(x - 4, y - 15); ctx.lineTo(x + 4, y - 15); ctx.lineTo(x, y - 9); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#141a21'; ctx.textAlign = 'center';
+  ctx.fillText(text, x, y - 20.5);
+}
+
+const TIER_LINES = {
+  beloved: ['Morning, officer!', 'You fed my meter — a saint!', 'Best officer in town!', 'We ♥ our officer!'],
+  liked: ['Hey, officer.', 'Fair cop, that one.', 'Morning!'],
+  fair: ['Morning.', "'Morning, officer.", 'Lovely day for it.'],
+  book: ['Morning.', 'Right on time, eh?', 'Lovely day for it.'],
+  strict: ['Hmph.', "Careful — he's writing again.", "Not a minute's grace with that one."],
+  feared: ["Don't make eye contact…", 'He ticketed a stroller once. A STROLLER.', 'Walk faster. WALK FASTER.'],
+  menace: ['Oh no. It\'s HIM.', 'Hide the car!', 'EGG HIM!', 'My grandmother got a ticket. At her funeral.'],
+};
+const PLEAS = ["WAIT! I'M RIGHT HERE!", 'MY METER — PLEASE!', 'I WAS ONLY GONE A MINUTE!', 'OFFICER! OFFICER!!'];
+
+function draw(now) {
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  ctx.fillStyle = '#10161d';
+  ctx.fillRect(0, 0, VW, VH);
+  if (!game) return;
+  computeCamera();
+  ctx.save();
+  ctx.scale(SCALE, SCALE);
+  ctx.translate(-camX, -camY);
+
+  drawTown(now);
+  for (const spot of game.spots) drawSpot(spot, now);
+
+  // townsfolk
+  const tier = repTier(game.rep);
+  game.peds.forEach((ped, i) => {
+    const x = ped.horiz ? ped.pos : ped.line;
+    const y = ped.horiz ? ped.line : ped.pos;
+    if (!onScreen(x, y)) return;
+    let color = PED_COLORS[ped.colorIdx % PED_COLORS.length];
+    if (game.day.decor.pumpkins) color = i % 2 ? '#e07b28' : '#2c2c34'; // Halloween costumes
+    drawPerson(x, y, color, now + i * 40);
+    const b = bubbles.get(i);
+    if (b && b.until > now) drawBubble(x, y - 12, b.text);
+  });
+
+  // runners plead
+  for (const spot of game.spots) {
+    if (spot.runner && onScreen(spot.runner.x, spot.runner.y)) {
+      drawBubble(spot.runner.x, spot.runner.y - 12, PLEAS[spot.id % PLEAS.length]);
+    }
+  }
+
+  drawPlayer(now);
+
+  // floaters
+  for (const f of floaters) {
+    ctx.globalAlpha = Math.max(0, 1 - f.t / 1.5);
+    ctx.font = 'bold 13px system-ui'; ctx.textAlign = 'center';
+    ctx.fillStyle = f.color;
+    ctx.fillText(f.text, f.x, f.y - f.t * 26);
+  }
+  ctx.globalAlpha = 1;
+
+  // weather
+  if (game.weather === 'rain') {
+    ctx.strokeStyle = 'rgba(160,190,230,0.5)'; ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    for (let i = 0; i < 90; i++) {
+      const rx = camX + ((i * 173 + now * 0.9) % (VW / SCALE + 80)) - 40;
+      const ry = camY + ((i * 269 + now * 1.7) % (VH / SCALE + 60)) - 30;
+      ctx.moveTo(rx, ry); ctx.lineTo(rx - 4, ry + 13);
+    }
+    ctx.stroke();
+    ctx.fillStyle = 'rgba(30,50,80,0.13)';
+    ctx.fillRect(camX, camY, VW / SCALE, VH / SCALE);
+  } else if (game.weather === 'snow') {
+    ctx.fillStyle = 'rgba(255,255,255,0.85)';
+    for (let i = 0; i < 70; i++) {
+      const sx = camX + ((i * 211 + Math.sin(now / 900 + i) * 22 + now * 0.02) % (VW / SCALE + 40));
+      const sy = camY + ((i * 157 + now * (0.05 + (i % 5) * 0.012)) % (VH / SCALE + 30));
+      ctx.beginPath(); ctx.arc(sx, sy, 1.6 + (i % 3) * 0.7, 0, 7); ctx.fill();
+    }
+  } else if (game.weather === 'overcast') {
+    ctx.fillStyle = 'rgba(40,50,66,0.15)';
+    ctx.fillRect(camX, camY, VW / SCALE, VH / SCALE);
+  }
+  ctx.restore();
+
+  // egg splats (screen space — the fourth wall is not safe either)
+  for (const s of splats) {
+    ctx.globalAlpha = Math.max(0, 0.9 - s.t / 5);
+    ctx.fillStyle = '#f5f0dc';
+    ctx.beginPath(); ctx.arc(s.x, s.y, 13 + s.t * 2, 0, 7); ctx.fill();
+    ctx.fillStyle = '#ffd23f';
+    ctx.beginPath(); ctx.arc(s.x, s.y, 6, 0, 7); ctx.fill();
+    ctx.fillStyle = '#f5f0dc';
+    ctx.beginPath(); ctx.arc(s.x + 12, s.y + 9, 4, 0, 7); ctx.arc(s.x - 11, s.y + 6, 3, 0, 7); ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+}
+
+// =================================================================== HUD
+const hudCache = {};
+function setText(id, val) {
+  if (hudCache[id] !== val) { hudCache[id] = val; $(id).textContent = val; }
+}
+function updateHUD(now) {
+  const t = Math.ceil(game.timeLeft);
+  setText('clock', `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`);
+  const day = game.day;
+  setText('dateline',
+    `${DOW_SHORT[day.weekday]} ${MONTH_SHORT[day.month]} ${day.day}` +
+    (day.holiday ? ` · ${day.holiday.name}` : '') +
+    (day.freeParking ? ' · FREE PARKING' : ''));
+  setText('score', String(game.score));
+  setText('quota', `${Math.min(game.tickets + game.warnings, QUOTA)}/${QUOTA}`);
+  setText('coins', String(game.coins));
+  setText('weatherLine', `${game.weatherDef.label} · ${game.weather === 'sun' ? '☀️' : game.weather === 'rain' ? '🌧️' : game.weather === 'snow' ? '❄️' : '☁️'}`);
+  const tier = repTier(game.rep);
+  setText('repTier', tier.label);
+  $('repMark').style.left = `${(game.rep + 100) / 2}%`;
+  const banner = $('dayBanner');
+  if (day.freeParking) {
+    banner.style.display = 'block';
+    banner.textContent = '🅿️ FREE PARKING DAY — courtesy notes only';
+  } else if (day.blackFriday) {
+    banner.style.display = 'block';
+    banner.textContent = '🛍️ BLACK FRIDAY — good luck out there';
+  } else banner.style.display = 'none';
+
+  // contextual actions
+  const near = nearestMeter(game);
+  if (near && near.id !== lastNearId) lastNearId = near.id;
+  const acts = near ? actionsFor(game, near) : [];
+  if (near && (near.state === 'expired' || acts.length)) {
+    actionBar.classList.add('on');
+    let info = '';
+    if (near.state === 'expired') {
+      const over = Math.floor(near.expiredFor);
+      info = near.runner
+        ? `<span class="plead">🏃 THE OWNER IS SPRINTING BACK — ${over}s over!</span>`
+        : `<span class="over">EXPIRED ${over}s ago</span>${near.repeat ? ' · known regular' : ''}${near.expiredFor < 15 ? ' · barely over…' : ''}`;
+    } else {
+      info = `Meter dies in ${Math.ceil(near.paidLeft)}s — feed it?`;
+    }
+    if (meterInfo.innerHTML !== info) meterInfo.innerHTML = info;
+    btnTicket.style.display = acts.includes('ticket') ? '' : 'none';
+    btnWarn.style.display = acts.includes('warn') ? '' : 'none';
+    btnFeed.style.display = acts.includes('feed') ? '' : 'none';
+    const pleading = !!near.runner;
+    btnTicket.classList.toggle('pleading', pleading);
+    btnWarn.classList.toggle('pleading', pleading);
+    btnTicket.querySelector('small').textContent = pleading ? 'they are RIGHT THERE' : 'key 1';
+    btnWarn.querySelector('small').textContent = pleading ? 'show mercy' : 'key 2';
+  } else {
+    actionBar.classList.remove('on');
+  }
+}
+
+// =================================================================== loop
+let lastTs = 0;
+function frame(ts) {
+  requestAnimationFrame(frame);
+  const now = ts;
+  let dt = Math.min(0.05, (ts - lastTs) / 1000 || 0);
+  lastTs = ts;
+  if (screen === 'play' && !paused && game) {
+    const events = stepSim(game, currentInput(), dt);
+    handleEvents(events);
+    // townsfolk react to the reputation, out loud
+    const tier = repTier(game.rep);
+    game.peds.forEach((ped, i) => {
+      const x = ped.horiz ? ped.pos : ped.line;
+      const y = ped.horiz ? ped.line : ped.pos;
+      const near = Math.hypot(x - game.player.x, y - game.player.y) < 110;
+      const b = bubbles.get(i);
+      if (near && (!b || b.until <= now) && Math.random() < dt * 0.22) {
+        const lines = TIER_LINES[tier.id] || TIER_LINES.book;
+        bubbles.set(i, { text: lines[Math.floor(Math.random() * lines.length)], until: now + 2600 });
+        if (tier.id === 'menace' && Math.random() < 0.3 && eggCooldown <= 0) {
+          splats.push({ x: 60 + Math.random() * (VW - 120), y: 60 + Math.random() * (VH - 160), t: 0 });
+          sfx.splat();
+          eggCooldown = 7;
+        }
+      }
+    });
+    eggCooldown = Math.max(0, eggCooldown - dt);
+    updateHUD(now);
+  }
+  for (const f of floaters) f.t += dt;
+  floaters = floaters.filter((f) => f.t < 1.5);
+  for (const s of splats) s.t += dt;
+  splats = splats.filter((s) => s.t < 5);
+  draw(now);
+}
+newShift();
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

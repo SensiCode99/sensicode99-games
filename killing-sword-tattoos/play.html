@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Killing Sword Tattoos — Shop Simulator</title>
+<style>
+  :root{
+    --ink:#14100d;
+    --paper:#f3e9d2;
+    --paper-dim:#d8c9a3;
+    --red:#b3271e;
+    --red-dark:#7e1a13;
+    --gold:#d9a441;
+    --teal:#1f6f6b;
+    --green:#3f7d3a;
+    --card:#fff8e7;
+    --shadow:0 6px 0 rgba(0,0,0,.45);
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:
+      radial-gradient(circle at 20% 10%, #2a2019 0, transparent 55%),
+      radial-gradient(circle at 85% 90%, #241a12 0, transparent 50%),
+      var(--ink);
+    color:var(--paper);
+    font-family:Georgia,'Times New Roman',serif;
+    min-height:100vh;
+    display:flex; flex-direction:column; align-items:center;
+    padding:10px 10px 28px;
+  }
+  /* ---------- shop sign ---------- */
+  .sign{
+    text-align:center; margin:6px 0 4px; user-select:none;
+  }
+  .sign .swords{font-size:26px; letter-spacing:6px;}
+  .sign h1{
+    margin:2px 0 0;
+    font-family:Impact,'Arial Black',sans-serif;
+    font-size:clamp(30px,8.5vw,52px);
+    letter-spacing:2px;
+    color:var(--paper);
+    text-transform:uppercase;
+    text-shadow:3px 3px 0 var(--red), 6px 6px 0 rgba(0,0,0,.55);
+    line-height:1.02;
+  }
+  .sign .sub{
+    margin-top:4px;
+    font-family:Impact,'Arial Black',sans-serif;
+    letter-spacing:4px; font-size:clamp(11px,3.4vw,15px);
+    color:var(--gold); text-transform:uppercase;
+  }
+  .sign .rule{
+    height:4px; margin:8px auto 0; width:min(420px,86vw);
+    background:repeating-linear-gradient(90deg,var(--red) 0 22px,var(--gold) 22px 44px);
+    border-radius:2px;
+  }
+  /* ---------- layout ---------- */
+  .wrap{width:100%; max-width:560px; margin:0 auto;}
+  .screen{display:none;}
+  .screen.active{display:block;}
+  .panel{
+    background:var(--card); color:var(--ink);
+    border:3px solid #000; border-radius:10px;
+    box-shadow:var(--shadow);
+    padding:16px 16px 18px; margin-top:12px;
+  }
+  .panel h2{
+    font-family:Impact,'Arial Black',sans-serif;
+    letter-spacing:1px; text-transform:uppercase;
+    margin:0 0 8px; font-size:clamp(20px,6vw,27px); color:var(--red-dark);
+  }
+  .panel p{margin:8px 0; line-height:1.45; font-size:16px;}
+  .howto{font-size:15px; line-height:1.5;}
+  .howto b{color:var(--red-dark);}
+  /* ---------- meters ---------- */
+  .meters{
+    display:flex; gap:8px; margin-top:12px;
+  }
+  .meter{
+    flex:1; background:#1d1712; border:2px solid var(--gold);
+    border-radius:8px; padding:7px 8px 8px; text-align:center;
+    min-width:0;
+  }
+  .meter .lab{
+    font-family:Impact,'Arial Black',sans-serif; letter-spacing:1px;
+    font-size:11px; color:var(--gold); text-transform:uppercase;
+  }
+  .meter .val{font-size:clamp(17px,5.4vw,22px); font-weight:bold; color:var(--paper); white-space:nowrap;}
+  .meter .val.bad{color:#ff7a6e;}
+  .meter .val.good{color:#9fe08a;}
+  .stressbar{
+    height:9px; background:#000; border-radius:5px; margin-top:5px; overflow:hidden;
+    border:1px solid #55483a;
+  }
+  .stressfill{height:100%; width:20%; background:linear-gradient(90deg,var(--teal),var(--gold) 55%,var(--red)); transition:width .35s ease;}
+  .dayline{
+    text-align:center; margin-top:10px;
+    font-family:Impact,'Arial Black',sans-serif; letter-spacing:2px;
+    color:var(--paper-dim); font-size:14px; text-transform:uppercase;
+  }
+  /* ---------- client card ---------- */
+  .client-head{display:flex; gap:12px; align-items:center;}
+  .portrait{
+    font-size:52px; line-height:1; flex:0 0 auto;
+    background:var(--paper); border:3px solid #000; border-radius:50%;
+    width:78px; height:78px; display:flex; align-items:center; justify-content:center;
+    box-shadow:3px 3px 0 rgba(0,0,0,.35);
+  }
+  .client-name{
+    font-family:Impact,'Arial Black',sans-serif; text-transform:uppercase;
+    letter-spacing:1px; font-size:clamp(17px,5.4vw,22px); color:var(--ink);
+  }
+  .client-tag{font-size:13px; font-style:italic; color:#5c4c33; margin-top:2px;}
+  .says{
+    margin-top:12px; background:#fdf3d8; border-left:6px solid var(--red);
+    padding:10px 12px; font-size:clamp(16px,4.8vw,18px); line-height:1.45; font-style:italic;
+  }
+  .situation{margin-top:10px; font-size:15px; line-height:1.45; color:#3a2f22;}
+  /* ---------- buttons ---------- */
+  .choices{margin-top:14px; display:flex; flex-direction:column; gap:10px;}
+  button{
+    font-family:inherit; cursor:pointer; border:3px solid #000; border-radius:8px;
+    box-shadow:0 4px 0 rgba(0,0,0,.5);
+  }
+  button:active{transform:translateY(3px); box-shadow:0 1px 0 rgba(0,0,0,.5);}
+  .choice{
+    background:var(--paper); color:var(--ink); text-align:left;
+    padding:13px 14px; font-size:clamp(15px,4.6vw,17px); line-height:1.35; width:100%;
+  }
+  .choice:hover{background:#fff;}
+  .big-btn{
+    display:block; width:100%; margin-top:14px;
+    background:var(--red); color:#fff;
+    font-family:Impact,'Arial Black',sans-serif; letter-spacing:2px; text-transform:uppercase;
+    font-size:clamp(18px,5.6vw,22px); padding:15px 12px;
+  }
+  .big-btn:hover{background:#c93329;}
+  .ghost-btn{
+    background:transparent; color:var(--paper-dim); border:2px solid #55483a;
+    box-shadow:none; padding:9px 12px; font-size:14px; letter-spacing:1px;
+  }
+  /* ---------- outcome ---------- */
+  .outcome{display:none; margin-top:14px; background:#efe3c2; border:2px dashed #000; border-radius:8px; padding:12px 14px;}
+  .outcome.show{display:block;}
+  .outcome .txt{font-size:16px; line-height:1.45;}
+  .fxline{margin-top:8px; font-family:Impact,'Arial Black',sans-serif; letter-spacing:1px; font-size:15px;}
+  .fx-up{color:var(--green);} .fx-dn{color:var(--red);}
+  /* ---------- summary / game over ---------- */
+  .stat-row{display:flex; justify-content:space-between; padding:7px 2px; border-bottom:1px dashed #a08c5f; font-size:16px;}
+  .stat-row b{font-family:Impact,'Arial Black',sans-serif; letter-spacing:1px;}
+  .best-line{text-align:center; color:var(--paper-dim); margin-top:10px; font-size:14px; letter-spacing:1px;}
+  .over-reason{font-size:17px; line-height:1.5; font-style:italic;}
+  .topbar{display:flex; justify-content:space-between; align-items:center; width:100%; max-width:560px;}
+  .mute-btn{
+    background:#1d1712; color:var(--paper); border:2px solid var(--gold);
+    border-radius:8px; padding:6px 12px; font-size:16px; box-shadow:none;
+  }
+  .alpha-tag{
+    font-family:Impact,'Arial Black',sans-serif; color:var(--ink); background:var(--gold);
+    border:2px solid #000; border-radius:6px; padding:3px 10px; letter-spacing:2px; font-size:12px;
+  }
+  .flashrow{text-align:center; font-size:22px; letter-spacing:10px; margin-top:10px; user-select:none;}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <span class="alpha-tag">WALK-INS WELCOME</span>
+  <button class="mute-btn" id="muteBtn" onclick="toggleMute()" aria-label="Toggle sound">🔊 Sound</button>
+</div>
+
+<div class="sign">
+  <div class="swords">⚔️ 🗡️ ⚔️</div>
+  <h1>Killing Sword<br>Tattoos</h1>
+  <div class="sub">Walk-ins • Cover-ups • Regerts Avoided</div>
+  <div class="rule"></div>
+</div>
+
+<div class="wrap">
+
+  <!-- ======= TITLE ======= -->
+  <div class="screen active" id="screen-title">
+    <div class="panel">
+      <h2>Run the shop. Survive the shift.</h2>
+      <p class="howto">
+        Every client who walks in is a <b>dilemma</b>: late artists, fainting first-timers,
+        cousins who "do it cheaper," and at least one person eating a burger in the chair.
+        Each card, pick your move. Every choice moves three meters:
+      </p>
+      <p class="howto">
+        💰 <b>THE TILL</b> — hit $0 and you're broke.<br>
+        ⭐ <b>THE REP</b> — hit 0 stars and the internet cancels you.<br>
+        🤯 <b>STRESS</b> — hit 100% and you walk out mid-shift.
+      </p>
+      <p class="howto">
+        A day is <b>6 clients</b>. Survive the day, pay rent, sleep it off, do it again —
+        each new day lets worse chaos through the door. How many days can the shop stay open?
+      </p>
+      <p class="howto">🖱️ <b>Desktop:</b> click a choice. &nbsp;📱 <b>Phone:</b> tap a choice. That's the whole control scheme — the hard part is the judgment.</p>
+      <button class="big-btn" onclick="startGame()">Open the Shop</button>
+      <div class="best-line" id="bestLine"></div>
+    </div>
+    <div class="flashrow">🌹 🐍 💀 🦅 ⚓ 🔥</div>
+  </div>
+
+  <!-- ======= GAME ======= -->
+  <div class="screen" id="screen-game">
+    <div class="meters">
+      <div class="meter">
+        <div class="lab">💰 The Till</div>
+        <div class="val" id="mTill">$0</div>
+      </div>
+      <div class="meter">
+        <div class="lab">⭐ The Rep</div>
+        <div class="val" id="mRep">★★★☆☆</div>
+      </div>
+      <div class="meter">
+        <div class="lab">🤯 Stress</div>
+        <div class="val" id="mStress">20%</div>
+        <div class="stressbar"><div class="stressfill" id="stressFill"></div></div>
+      </div>
+    </div>
+    <div class="dayline" id="dayLine">Day 1 — Client 1 of 6</div>
+
+    <div class="panel">
+      <div class="client-head">
+        <div class="portrait" id="cIcon">🧍</div>
+        <div>
+          <div class="client-name" id="cName">A Client</div>
+          <div class="client-tag" id="cTag"></div>
+        </div>
+      </div>
+      <div class="says" id="cSays"></div>
+      <div class="situation" id="cSit"></div>
+      <div class="choices" id="choices"></div>
+      <div class="outcome" id="outcome">
+        <div class="txt" id="oTxt"></div>
+        <div class="fxline" id="oFx"></div>
+        <button class="big-btn" id="nextBtn" onclick="nextClient()">Next Client ➜</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======= DAY SUMMARY ======= -->
+  <div class="screen" id="screen-summary">
+    <div class="panel">
+      <h2 id="sumTitle">Day 1 — Closed</h2>
+      <p id="sumTxt"></p>
+      <div class="stat-row"><span>Rent &amp; restock</span><b id="sumRent">-$35</b></div>
+      <div class="stat-row"><span>Till</span><b id="sumTill">$0</b></div>
+      <div class="stat-row"><span>Rep</span><b id="sumRep">★★★</b></div>
+      <div class="stat-row"><span>Stress after sleep</span><b id="sumStress">0%</b></div>
+      <button class="big-btn" onclick="nextDay()">Open Day <span id="sumNextDay">2</span> ➜</button>
+    </div>
+  </div>
+
+  <!-- ======= GAME OVER ======= -->
+  <div class="screen" id="screen-over">
+    <div class="panel">
+      <h2 id="overTitle">Shop Closed</h2>
+      <p class="over-reason" id="overReason"></p>
+      <div class="stat-row"><span>Days survived</span><b id="overDays">0</b></div>
+      <div class="stat-row"><span>Final till</span><b id="overTill">$0</b></div>
+      <div class="stat-row"><span>Clients handled</span><b id="overClients">0</b></div>
+      <div class="stat-row"><span>Best day (saved)</span><b id="overBest">—</b></div>
+      <button class="big-btn" onclick="startGame()">Reopen the Shop</button>
+      <button class="big-btn" style="background:#1d1712;" onclick="showScreen('title')">Back to Title</button>
+    </div>
+    <div class="flashrow">💀 🌹 💀 🌹 💀</div>
+  </div>
+
+</div>
+
+<script>
+"use strict";
+/* ================= Killing Sword Tattoos — v1 =================
+   Turn-based tattoo shop dilemma game. State lives in G.
+   Meters: till ($) / rep (0–5 stars) / stress (0–100).
+   Day = 6 clients. Survive days; rent + chaos escalate. */
+
+var CLIENTS_PER_DAY = 6;
+var START_TILL = 120, START_REP = 3, START_STRESS = 20;
+
+var G = null;         // active run state
+var muted = false;
+var audioCtx = null;
+
+/* ---------- tiny storage helpers (never crash without localStorage) ---------- */
+function lsGet(k){ try { return window.localStorage.getItem(k); } catch(e){ return null; } }
+function lsSet(k,v){ try { window.localStorage.setItem(k,v); } catch(e){} }
+
+/* ---------- tiny WebAudio blips (subtle, mutable) ---------- */
+function blip(freq, dur, type, gain){
+  if (muted) return;
+  try {
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    if (!audioCtx) audioCtx = new AC();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    var o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = type || 'square'; o.frequency.value = freq;
+    g.gain.value = gain || 0.04;
+    o.connect(g); g.connect(audioCtx.destination);
+    var t = audioCtx.currentTime;
+    g.gain.setValueAtTime(g.gain.value, t);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + (dur || 0.09));
+    o.start(t); o.stop(t + (dur || 0.09));
+  } catch(e){ /* silence is fine */ }
+}
+function sndPick(){ blip(520, 0.07, 'square', 0.035); }
+function sndGood(){ blip(660, 0.08, 'triangle', 0.05); setTimeout(function(){ blip(880, 0.1, 'triangle', 0.05); }, 70); }
+function sndBad(){ blip(140, 0.16, 'sawtooth', 0.05); }
+function toggleMute(){
+  muted = !muted;
+  document.getElementById('muteBtn').textContent = muted ? '🔇 Muted' : '🔊 Sound';
+  if (!muted) sndPick();
+}
+</script>
+
+<script>
+/* ================= THE DILEMMA CARDS =================
+   fx: till in $, rep in stars (0.5 steps), stress in %.
+   minDay: the first day this card can walk through the door. */
+var CARDS = [
+{ id:"late-artist", icon:"⏰", name:"Marcus, Your Other Artist", tag:"employee problem • day ruiner", minDay:1,
+  says:"“omw bro 👍” — text received 20 minutes ago. His 2 o'clock is already in the chair, stencil on, smiling at you.",
+  sit:"Marcus is “five minutes away.” Marcus lives forty minutes away and owns a car with no gas gauge.",
+  choices:[
+    { label:"Stall with flash books & free coffee", fx:{till:0, rep:0.5, stress:8},
+      out:"“Take your time choosing!” He picks the single hardest design on the wall. Of course he does." },
+    { label:"Start the piece yourself", fx:{till:70, rep:0.5, stress:16},
+      out:"You knock out the outline yourself. Marcus strolls in as you finish: “See? It all worked out.”" },
+    { label:"Tell the client the honest truth", fx:{till:0, rep:-0.5, stress:-6},
+      out:"He respects the honesty and rebooks for Saturday. Marcus owes you one. Marcus will never pay up." }
+  ]},
+{ id:"latte-late", icon:"☕", name:"Kayla, 25 Minutes Late", tag:"walk-in energy • big coffee", minDay:1,
+  says:"“Sorryyyy, traffic was INSANE.” She is holding a fresh iced latte and a shopping bag. Her appointment started 25 minutes ago.",
+  sit:"Her piece needs 90 minutes. Your next client walks in in 40.",
+  choices:[
+    { label:"Do a smaller version that fits the slot", fx:{till:55, rep:0.5, stress:10},
+      out:"She loves it, tips in cash, and posts it before she's even off the table. The latte survives." },
+    { label:"Squeeze the full piece in anyway", fx:{till:90, rep:0, stress:24},
+      out:"You finish with 30 seconds to spare and ink on your own shirt. Your next client watched the whole thing through the window." },
+    { label:"Rebook her — deposit policy is policy", fx:{till:0, rep:-0.5, stress:-4},
+      out:"She sighs the sigh of a woman who has been rebooked by every shop in the county. The policy holds." }
+  ]},
+{ id:"entourage", icon:"👯", name:"Dre & His Six Friends", tag:"first tattoo • audience included", minDay:1,
+  says:"“Can my boys watch? They'll be quiet, I swear.” Six full-grown men are already inside the shop. None of them are quiet.",
+  sit:"Fire code says no. The vibe says maybe. Dre's boys are filming everything vertically.",
+  choices:[
+    { label:"One friend stays, the rest hit the waiting room", fx:{till:65, rep:0.5, stress:8},
+      out:"Compromise accepted. The chosen one holds Dre's hand like it's a wedding. Beautiful, honestly." },
+    { label:"Let them all stay — what's the worst that happens", fx:{till:65, rep:-0.5, stress:26},
+      out:"Every line gets a live reaction. Someone yells “YOOO” at a dot. A DOT." },
+    { label:"Hard no — shop rules, posted on the wall", fx:{till:0, rep:-0.5, stress:2},
+      out:"Dre rebooks “when it's less strict in here.” The shop breathes again. The rules stay undefeated." }
+  ]},
+{ id:"numbing-cream", icon:"🧴", name:"Priya & The Numbing Cream", tag:"internet advice • cling wrap", minDay:1,
+  says:"“I put the numbing cream on at 6am and wrapped it like the video said!” Her forearm is pale, pruney, and sweating under three layers of cling wrap.",
+  sit:"The skin is waterlogged and weird. Stencil won't sit right and the cream wears off mid-piece — right when it gets spicy.",
+  choices:[
+    { label:"Wash it, dry it, wait 30 and do it right", fx:{till:60, rep:0.5, stress:10},
+      out:"Skin calms down, tattoo goes in clean. She leaves a review that says “they actually care about skin??” Yes. It's the job." },
+    { label:"Send it — tattoo over the prune skin", fx:{till:60, rep:-1, stress:14},
+      out:"Lines blow out like a dropped calligraphy pen. She'll be back for a touch-up and a story she tells wrong at parties." },
+    { label:"Rebook for a cream-free day", fx:{till:0, rep:0, stress:-2},
+      out:"She agrees and unwraps the rest of herself in the parking lot. There was more wrap. So much wrap." }
+  ]},
+{ id:"cousin-wizard", icon:"🧙", name:"Big Tone, Bargain Hunter", tag:"chest piece • kitchen comparison", minDay:1,
+  says:"“My cousin does these out his kitchen for forty bucks. Forty. Match that and we got a deal.” His cousin's portfolio is one blurry photo of a clock that might be a lion.",
+  sit:"He wants a full chest piece. Today. For kitchen money.",
+  choices:[
+    { label:"Show him the shop's healed-work wall", fx:{till:110, rep:0.5, stress:8},
+      out:"He stares at crisp healed lines for a full minute. “…aight, your price.” The cousin clock-lion loses again." },
+    { label:"Match the cousin. How bad can it be", fx:{till:40, rep:-0.5, stress:20},
+      out:"Four hours of chest piece for forty dollars. Your rent is now a rumor. Your back has filed a complaint." },
+    { label:"“Then your cousin's got you, king” — let him walk", fx:{till:0, rep:0, stress:-6},
+      out:"He leaves. He will be back in three months asking about cover-ups. They always come back for the cover-up." }
+  ]},
+{ id:"name-check", icon:"🔤", name:"The Memorial Name", tag:"stencil check • near disaster", minDay:1,
+  says:"The stencil is ON. The needle is BUZZING. You glance down: the memorial banner reads “BRAIN.” Her brother's name is Brian.",
+  sit:"Nobody has noticed yet. The first line is five seconds away.",
+  choices:[
+    { label:"STOP. Fix the stencil, show her why", fx:{till:75, rep:1, stress:10},
+      out:"She cries happy tears. “You just saved every family photo forever.” This is the whole job, right here." },
+    { label:"Quietly fix it and never tell a soul", fx:{till:75, rep:0, stress:16},
+      out:"Fixed, perfect, and you will think about “BRAIN” at 3am for the rest of your life." },
+    { label:"It's what's on the reference photo she approved…", fx:{till:75, rep:-1.5, stress:22},
+      out:"She notices at the reveal. The silence in the shop achieves a physical weight. BRAIN, forever." }
+  ]},
+{ id:"fainter", icon:"😵", name:"Sam, First Tattoo", tag:"tiny wrist piece • big nap", minDay:1,
+  says:"“I'm totally fine with needles, I watch the videos all the—” First line goes in. Sam's eyes roll back like a slot machine and he is OUT.",
+  sit:"He's fine — breathing, pale, dreaming. His girlfriend is filming. The shop record for fastest faint is not his, somehow.",
+  choices:[
+    { label:"Legs up, juice box, cold towel — the ritual", fx:{till:45, rep:0.5, stress:8},
+      out:"Sam returns from the shadow realm, sips his juice like a toddler prince, and finishes the tattoo sitting up. Hero's journey." },
+    { label:"Power through while he's under", fx:{till:45, rep:-1, stress:12},
+      out:"Legally and morally a nightmare sentence you just read. He wakes up mid-line and so does your conscience." },
+    { label:"Stop the piece, rebook with breakfast instructions", fx:{till:15, rep:0.5, stress:-2},
+      out:"He leaves with a granola bar, a half-finished line, and a new respect for blood sugar." }
+  ]},
+{ id:"one-hour-sleeve", icon:"✈️", name:"Chad, Flight at 6", tag:"walk-in • full sleeve • one hour", minDay:1,
+  says:"“Full sleeve. Traditional. Wolf, moon, forest, my grandma's house, the lake—” He has a flight at 6. It is 4:45. The shop closes at 8.",
+  sit:"A sleeve is 20+ hours of work. Chad has 75 minutes and unlimited confidence.",
+  choices:[
+    { label:"Sell him the first session, done right", fx:{till:85, rep:0.5, stress:8},
+      out:"He gets a killer wolf outline and a booking for session two. Chad respects the process now. Growth." },
+    { label:"One “speed sleeve” coming right up", fx:{till:85, rep:-1.5, stress:28},
+      out:"It looks like a sleeve that was described over the phone during an earthquake. He misses his flight looking at it." },
+    { label:"Explain sleeves like he's five, kindly", fx:{till:0, rep:0, stress:2},
+      out:"“Oh. Oh wow.” Chad books a consultation and buys a sticker. The lake house will wait." }
+  ]},
+{ id:"fourth-reschedule", icon:"📅", name:"Mel, Fourth Reschedule", tag:"deposit drama • moving target", minDay:1,
+  says:"“Heyyy so Saturday's actually not gonna work either 😅 can we do next month? Also can the deposit just… roll again?” This is the fourth time. The deposit is tired.",
+  sit:"Your Saturday has been held hostage by this appointment since spring.",
+  choices:[
+    { label:"Deposit's spent — new one to rebook", fx:{till:30, rep:0, stress:6},
+      out:"She pays a fresh deposit without blinking. Some people just need the boundary to exist." },
+    { label:"Roll it one more time. You're soft", fx:{till:0, rep:0, stress:12},
+      out:"She books it. You can already see the “heyyy so…” text forming in the future like weather." },
+    { label:"Release the spot, keep it friendly", fx:{till:0, rep:0.5, stress:-6},
+      out:"Saturday opens up and immediately fills with a paying client. The universe provides." }
+  ]},
+{ id:"burger-chair", icon:"🍔", name:"Ronnie, Mid-Piece Snack", tag:"sternum tattoo • gas station burger", minDay:1,
+  says:"Halfway through his sternum piece, Ronnie unwraps a gas station burger. Over the fresh tattoo. “What? I skipped lunch.” A pickle is escaping.",
+  sit:"The pickle's trajectory is a hygiene incident waiting for a timestamp.",
+  choices:[
+    { label:"Pause. Burger goes to the lobby, hands get washed", fx:{till:70, rep:0.5, stress:8},
+      out:"Ronnie respects it, eats the burger standing outside like a raccoon in a nice shirt, and the piece finishes clean." },
+    { label:"Let him eat — you're almost done", fx:{till:70, rep:-0.5, stress:14},
+      out:"The pickle lands. The shop is silent. You will bill the pickle's family for emotional damages." },
+    { label:"Charge the “food in the chair” cleanup fee (invent it)", fx:{till:95, rep:-0.5, stress:12},
+      out:"He pays it without question, which tells you the fee should have existed years ago and been double." }
+  ]},
+{ id:"does-it-hurt", icon:"❓", name:"The Consultation Loop", tag:"walk-in questions • hour four", minDay:1,
+  says:"“But does it hurt?” “Like, how much?” “More than a bee sting?” “What's a bee sting on the scale?” “Is the scale—” This has been going on for 40 minutes. There is no tattoo booked. There is only the question.",
+  sit:"Your next actual appointment is in 10 minutes. The question is immortal.",
+  choices:[
+    { label:"“It feels like a cat scratch on a sunburn. Book or bounce?”", fx:{till:50, rep:0.5, stress:8},
+      out:"The perfect answer lands. He books a small piece on the spot. The question dies a natural death." },
+    { label:"Answer every sub-question until closing", fx:{till:0, rep:0, stress:22},
+      out:"He leaves enlightened, unbooked, and will return with a notebook. Your paying client left 20 minutes ago." },
+    { label:"Offer the practice-skin demo on yourself", fx:{till:35, rep:0.5, stress:12},
+      out:"He watches one line go into fake skin and goes quiet with respect. “Okay. Okay yeah. Book me.”" }
+  ]},
+{ id:"dropped-ink", icon:"🫗", name:"The Apprentice & The Ink Cap", tag:"shop chaos • black everywhere", minDay:1,
+  says:"CRASH. Your apprentice has knocked a full cap of black ink across the station, the floor, and — defying physics — UP onto the client's brand-new white sneakers.",
+  sit:"The client is mid-tattoo, watching a black tide approach her shoes like a tiny oil spill documentary.",
+  choices:[
+    { label:"You clean it, apprentice replaces the shoes", fx:{till:40, rep:0.5, stress:12},
+      out:"The shop eats the cost, the client laughs it off, and the apprentice learns the ancient law: ink always finds white." },
+    { label:"“Adds character,” you say, about the shoes", fx:{till:65, rep:-1, stress:8},
+      out:"She does not agree that her shoes have been “customized.” The review will use the word “splash zone.”" },
+    { label:"Apprentice cleans while you finish, double-time", fx:{till:65, rep:0, stress:16},
+      out:"Finished clean, station spotless, apprentice humbled. He now sets ink caps like they're unexploded ordnance. Correct." }
+  ]},
+{ id:"ex-coverup", icon:"💔", name:"The Cover-Up, Featuring The Ex", tag:"name cover-up • he's right there", minDay:2,
+  says:"“I need ‘JASON’ covered up.” Standing beside her, holding her hand, is a man. The man is wearing a shirt that says JASON across the chest. They got the tattoo three weeks ago.",
+  sit:"Jason is smiling. Jason does not know what a cover-up consultation is for. Jason is about to learn.",
+  choices:[
+    { label:"Take her aside, gently, like a professional", fx:{till:95, rep:0.5, stress:14},
+      out:"She books the cover-up for a day Jason works. Jason buys a gift card “for her next one.” Jason. JASON." },
+    { label:"Do the consult with both of them, full eye contact", fx:{till:95, rep:-0.5, stress:26},
+      out:"You explain cover-up sizing while Jason slowly understands everything. The shop has never been quieter. The tattoo got bigger." },
+    { label:"“Come back when it's fully healed” (it is healed)", fx:{till:0, rep:0, stress:4},
+      out:"A tactical retreat for everyone. She mouths “thank you” on the way out. Some cover-ups start with scheduling." }
+  ]},
+{ id:"inspector", icon:"🧐", name:"The Health Inspector", tag:"surprise visit • mid-chaos", minDay:2,
+  says:"“County health. Routine inspection.” It is the busiest hour of the week. There are two unlabeled spray bottles, a logbook with a “gap,” and the apprentice is eating chips near a station.",
+  sit:"Everything is actually clean. It just doesn't LOOK like a shop that has ever heard of paper.",
+  choices:[
+    { label:"Full tour, full honesty, fix the labels on the spot", fx:{till:-20, rep:1, stress:16},
+      out:"The inspector watches you label bottles and update the log in real time. Verdict: “Sloppy paper, clean shop.” You pass. The chips are confiscated by you." },
+    { label:"Stall her at the counter with paperwork talk", fx:{till:0, rep:-0.5, stress:22},
+      out:"She inspects counters for a living. She can smell a stall through drywall. The gap in the logbook becomes The Gap." },
+    { label:"Blame everything on the apprentice", fx:{till:0, rep:-1, stress:10},
+      out:"The inspector has raised apprentices. She knows. The apprentice knows you know she knows. Nobody wins." }
+  ]},
+{ id:"pinterest-novel", icon:"📌", name:"47 Reference Photos", tag:"design consult • all the styles", minDay:2,
+  says:"“So I saved a few ideas.” The album has 47 photos: fine line, blackwork, watercolor, traditional, a photo of an actual wolf, and one screenshot of a screensaver from 2009. “A mix of all of them. But original.”",
+  sit:"Design time is unpaid. The clock is a suggestion. Her appointment for the actual tattoo is today.",
+  choices:[
+    { label:"Pick the strongest 3, build ONE design from them", fx:{till:80, rep:0.5, stress:12},
+      out:"You find the thread — wolf, moon, linework — and she lights up. “That's exactly it.” It was in there the whole time." },
+    { label:"Attempt the full 47-photo fusion piece", fx:{till:80, rep:-1, stress:26},
+      out:"The stencil looks like a ransom note written by five different kidnappers. She asks for “a few changes.”" },
+    { label:"Book a paid design consult for next week", fx:{till:25, rep:0.5, stress:-2},
+      out:"She pays the consult fee and leaves happy with homework. Half of all tattooing is just art direction with boundaries." }
+  ]},
+{ id:"sunburn", icon:"🦞", name:"Beach Day Back Piece", tag:"full back • fresh sunburn", minDay:2,
+  says:"“Back piece today, let's GO.” He turns around. His back is a peeling, bubbling, lobster-red war zone from the beach THIS MORNING. It is still warm.",
+  sit:"Tattooing sunburned skin is a war crime against dermis. He has been “looking forward to this for months.”",
+  choices:[
+    { label:"Refuse kindly, rebook in 3 weeks, sell aftercare", fx:{till:20, rep:1, stress:6},
+      out:"He's crushed, then grateful. Leaves with aloe and a new date. His review: “they wouldn't even take my money. legends.”" },
+    { label:"Tattoo the unburned shoulder corner only", fx:{till:40, rep:0, stress:12},
+      out:"A tiny island of tattoo in a sea of sunburn. It heals… patchily. He tells people it's “phase one.”" },
+    { label:"Send it. He signed the waiver", fx:{till:120, rep:-1.5, stress:20},
+      out:"The skin rejects ink like it's returning it to the store. He peels. The tattoo peels WITH him. A core memory, for your nightmares." }
+  ]},
+{ id:"liquid-courage", icon:"🍺", name:"“Just A Couple Beers”", tag:"policy moment • wobbly client", minDay:2,
+  says:"“Had a couple beers first. For the pain.” He is swaying like a dock in a storm. A “couple” is doing Olympic-level lifting in that sentence.",
+  sit:"Shop policy, state law, and basic physics all say the same thing: not today.",
+  choices:[
+    { label:"No tattoo today — deposit honored, rebook sober", fx:{till:0, rep:0.5, stress:8},
+      out:"He argues for exactly 90 seconds, then thanks you like you stopped him texting his ex. Same energy, honestly." },
+    { label:"“He seems fine to me” — start the piece", fx:{till:70, rep:-1.5, stress:24},
+      out:"He bleeds like a hemophiliac fountain (alcohol thins blood — science!) and the lines swim. A disaster with a receipt." },
+    { label:"Let him sleep it off in the waiting room", fx:{till:55, rep:0, stress:16},
+      out:"Two hours later, sober-ish and mortified, he does the piece perfectly and tips double for “babysitting services.”" }
+  ]},
+{ id:"mid-tattoo-haggle", icon:"💸", name:"The Mid-Tattoo Haggle", tag:"lines are DONE • price is not", minDay:2,
+  says:"The linework is finished. The piece is objectively clean. He looks at it and goes: “That's a lot though… for just lines. My boy said lines are the easy part.”",
+  sit:"His boy has never held a machine. The price was agreed, signed, and deposited before a single line existed.",
+  choices:[
+    { label:"Walk him through what “just lines” actually took", fx:{till:100, rep:0.5, stress:10},
+      out:"Four years of apprenticeship, a steady hand, and one breath per line. He pays in full and apologizes to the linework personally." },
+    { label:"Knock $20 off to end the conversation", fx:{till:80, rep:-0.5, stress:14},
+      out:"He pays, pleased, and will now haggle every shop in America forever. You have released him upon the world." },
+    { label:"“Shading's extra. Leaving it as lines is free.”", fx:{till:100, rep:0.5, stress:12},
+      out:"He stares at his unfinished tattoo in the mirror and discovers, in real time, that he loves the full price. Pays it." }
+  ]},
+{ id:"screamer", icon:"📢", name:"The Finger Tattoo Screamer", tag:"smallest tattoo • biggest sound", minDay:2,
+  says:"It's a one-inch finger tattoo. The first line lands and she produces a sound that has been measured by science exactly zero times because the instruments keep breaking. The whole shop is awake. A baby two stores down is awake.",
+  sit:"Three lines to go. The waiting room is reconsidering everything.",
+  choices:[
+    { label:"Breaks between lines, breathing coach mode", fx:{till:40, rep:0.5, stress:12},
+      out:"Line. Breathe. Line. Breathe. Done. She apologizes to the shop, the street, and the baby. Five-star review: “worth the scream.”" },
+    { label:"Push through all three lines fast", fx:{till:40, rep:-0.5, stress:20},
+      out:"The sound achieves a harmony. A passerby calls the police “just in case.” The police are shown the finger. Everyone goes home." },
+    { label:"Stop at one line — call it minimalist", fx:{till:20, rep:0, stress:4},
+      out:"She looks at her single line and decides it “means something.” It does now. It means she has one line." }
+  ]},
+{ id:"exposure-payment", icon:"📱", name:"The Exposure Economy", tag:"payment time • 900 followers", minDay:3,
+  says:"Piece is done. He loves it. Payment time: “So… I could tag you instead? I got like 900 followers. That's basically advertising.” He is serious. The card reader is right there.",
+  sit:"Your landlord does not accept tags. The electric company has never once taken a shoutout.",
+  choices:[
+    { label:"“Cash, card, or the tattoo stays a stencil in spirit”", fx:{till:95, rep:0, stress:10},
+      out:"He pays by card, laughing like it was a bit. It was not a bit. He will tell this story as a bit forever." },
+    { label:"Take the tag. Times are tough", fx:{till:0, rep:-0.5, stress:14},
+      out:"His post gets 14 likes. One is his mom. The shop's rent is due in exposure-denominated tears." },
+    { label:"Offer the real trade: he films a proper promo video", fx:{till:60, rep:0.5, stress:8},
+      out:"Turns out he's an actual videographer — the video he makes books you three clients. The exposure economy pays out exactly once." }
+  ]},
+{ id:"mom-veto", icon:"📞", name:"Speakerphone Mom", tag:"design veto • neck placement", minDay:3,
+  says:"Mid-consult, his phone buzzes. It's Mom. On SPEAKER. “—and tell him NOT the neck, Tyler. I don't care if it's ‘his body,’ I made that body. Is that the artist? Sir, talk to me about the neck.”",
+  sit:"Tyler is 26. Tyler is looking at the floor like it owes him money. Mom is now your client too, apparently.",
+  choices:[
+    { label:"Suggest the forearm — great piece, Mom-approved", fx:{till:80, rep:0.5, stress:10},
+      out:"Mom declares you “a sensible young person.” Tyler gets a forearm piece he'll never have to explain at holidays. Peace in the valley." },
+    { label:"Do the neck. Tyler's an adult. Tyler pays", fx:{till:80, rep:-0.5, stress:18},
+      out:"The neck piece is clean. Mom's review is one star and eleven paragraphs. It is, technically, a family heirloom now." },
+    { label:"Let Tyler decide — in the parking lot, off speaker", fx:{till:80, rep:0, stress:6},
+      out:"He returns alone, chooses the forearm, and whispers “she scares me too.” Brotherhood forged in the shop." }
+  ]},
+{ id:"blurry-dog-portrait", icon:"🐶", name:"The Blurry Dog Portrait", tag:"photorealism • today • $80 budget", minDay:3,
+  says:"“I want a photorealistic portrait of Biscuit.” The reference photo is a brown smudge that might be a dog, a couch, or a meatball. “Today. I got like eighty bucks.” Biscuit deserves better. Biscuit deserves pixels.",
+  sit:"Photorealism portraits book out months in advance at real prices. The smudge believes in you, though.",
+  choices:[
+    { label:"Stylized portrait from the smudge — traditional, bold", fx:{till:80, rep:0.5, stress:10},
+      out:"Bold lines turn the smudge into a noble hound. She cries. “That's EXACTLY Biscuit.” Nobody has ever seen Biscuit. It IS Biscuit now." },
+    { label:"Attempt photorealism from the smudge", fx:{till:80, rep:-1, stress:24},
+      out:"It heals into a handsome meatball. She loves it anyway, which raises questions the shop will never answer." },
+    { label:"Ask for better photos, book the real portrait slot", fx:{till:30, rep:0.5, stress:2},
+      out:"She sends 200 photos that night. Biscuit is, in fact, magnificent. The real portrait gets booked at the real price." }
+  ]},
+{ id:"viral-kid", icon:"🎥", name:"The Livestreamer", tag:"surprise stream • consent is a thing", minDay:3,
+  says:"Mid-piece, you notice the red dot. His phone is propped on the supply tray, streaming your shop to 4,000 people. “Yo chat, say hi to my artist!” Chat is saying many things. None were consented to.",
+  sit:"Your other client is visible in frame. The shop has a no-filming policy for exactly this reason.",
+  choices:[
+    { label:"Stream ends or the tattoo does — his call", fx:{till:75, rep:0.5, stress:12},
+      out:"He kills the stream, apologizes to the room, and the clip of YOU enforcing it goes viral instead. Bookings spike. Plot twist." },
+    { label:"Let it ride — free marketing, right?", fx:{till:75, rep:-1, stress:18},
+      out:"Chat clips the one moment you sneeze mid-line. You are now a meme in three group chats and a forum you've never heard of." },
+    { label:"Finish fast and charge a “broadcast fee”", fx:{till:110, rep:-0.5, stress:16},
+      out:"He pays it and clips THAT too. The fee becomes shop legend. The other client becomes an unwilling recurring character." }
+  ]}
+];
+</script>
+
+<script>
+/* ================= GAME FLOW ================= */
+function $(id){ return document.getElementById(id); }
+function clamp(v, lo, hi){ return Math.max(lo, Math.min(hi, v)); }
+
+function starStr(rep){
+  var s = "", full = Math.floor(rep), half = (rep - full) >= 0.5;
+  for (var i = 0; i < 5; i++){
+    if (i < full) s += "★";
+    else if (i === full && half) s += "✦";
+    else s += "☆";
+  }
+  return s;
+}
+function money(n){ return (n < 0 ? "-$" : "$") + Math.abs(Math.round(n)); }
+
+function showScreen(name){
+  var screens = ["title","game","summary","over"];
+  for (var i = 0; i < screens.length; i++){
+    $("screen-" + screens[i]).className = "screen" + (screens[i] === name ? " active" : "");
+  }
+  if (name === "title") renderBest();
+}
+function renderBest(){
+  var bd = lsGet("kst_best_day"), bt = lsGet("kst_best_till");
+  $("bestLine").textContent = bd
+    ? "🏆 Best run: " + bd + " day" + (bd === "1" ? "" : "s") + " survived • best till " + money(parseInt(bt || "0", 10))
+    : "🏆 No shifts survived yet. The shop awaits its legend.";
+}
+
+function startGame(){
+  G = {
+    day: 1, till: START_TILL, peakTill: START_TILL, rep: START_REP, stress: START_STRESS,
+    clientIdx: 0, clientsHandled: 0, deck: [], lastDeck: null, current: null,
+    phase: "choice", over: false, daysSurvived: 0
+  };
+  sndGood();
+  startDay();
+}
+function startDay(){
+  var pool = CARDS.filter(function(c){ return c.minDay <= G.day; });
+  // Yesterday's clients don't walk back in today — when the eligible pool
+  // is big enough to fill the day without them, sit them out for a day.
+  if (G.lastDeck && pool.length - G.lastDeck.length >= CLIENTS_PER_DAY){
+    pool = pool.filter(function(c){ return G.lastDeck.indexOf(c.id) === -1; });
+  }
+  // shuffle
+  for (var i = pool.length - 1; i > 0; i--){
+    var j = Math.floor(Math.random() * (i + 1)), t = pool[i]; pool[i] = pool[j]; pool[j] = t;
+  }
+  G.deck = pool.slice(0, CLIENTS_PER_DAY);
+  G.lastDeck = G.deck.map(function(c){ return c.id; });
+  G.clientIdx = 0;
+  showScreen("game");
+  dealClient();
+}
+function dealClient(){
+  G.current = G.deck[G.clientIdx];
+  G.phase = "choice";
+  renderCard();
+  renderMeters();
+}
+function renderCard(){
+  var c = G.current;
+  $("cIcon").textContent = c.icon;
+  $("cName").textContent = c.name;
+  $("cTag").textContent = c.tag;
+  $("cSays").textContent = c.says;
+  $("cSit").textContent = c.sit;
+  $("dayLine").textContent = "Day " + G.day + " — Client " + (G.clientIdx + 1) + " of " + CLIENTS_PER_DAY;
+  var html = "";
+  for (var i = 0; i < c.choices.length; i++){
+    html += '<button class="choice" onclick="choose(' + i + ')">' + c.choices[i].label + "</button>";
+  }
+  $("choices").innerHTML = html;
+  $("outcome").className = "outcome";
+}
+function renderMeters(){
+  var t = $("mTill");
+  t.textContent = money(G.till);
+  t.className = "val" + (G.till <= 30 ? " bad" : "");
+  var r = $("mRep");
+  r.textContent = starStr(G.rep);
+  r.className = "val" + (G.rep <= 1 ? " bad" : "");
+  var s = $("mStress");
+  s.textContent = Math.round(G.stress) + "%";
+  s.className = "val" + (G.stress >= 75 ? " bad" : "");
+  $("stressFill").style.width = clamp(G.stress, 0, 100) + "%";
+}
+function fxText(fx){
+  var parts = [];
+  if (fx.till) parts.push('<span class="' + (fx.till > 0 ? "fx-up" : "fx-dn") + '">' + (fx.till > 0 ? "+" : "") + money(fx.till).replace("-", "−") + " TILL</span>");
+  if (fx.rep) parts.push('<span class="' + (fx.rep > 0 ? "fx-up" : "fx-dn") + '">' + (fx.rep > 0 ? "+" : "−") + Math.abs(fx.rep) + " REP</span>");
+  if (fx.stress) parts.push('<span class="' + (fx.stress < 0 ? "fx-up" : "fx-dn") + '">' + (fx.stress > 0 ? "+" : "−") + Math.abs(fx.stress) + "% STRESS</span>");
+  return parts.length ? parts.join(" &nbsp;•&nbsp; ") : "No change. A miracle.";
+}
+function applyFx(fx){
+  if (fx.till) { G.till += fx.till; if (G.till > G.peakTill) G.peakTill = G.till; }
+  if (fx.rep) G.rep = clamp(G.rep + fx.rep, 0, 5);
+  if (fx.stress) G.stress = clamp(G.stress + fx.stress, 0, 100);
+}
+function checkGameOver(){
+  if (G.till <= 0) return "broke";
+  if (G.rep <= 0) return "cancelled";
+  if (G.stress >= 100) return "burnout";
+  return null;
+}
+function choose(i){
+  if (!G || G.phase !== "choice" || G.over) return;
+  var ch = G.current.choices[i];
+  applyFx(ch.fx);
+  G.clientsHandled++;
+  G.phase = "outcome";
+  sndPick();
+  if (ch.fx.till >= 50 || ch.fx.rep >= 1) sndGood();
+  if (ch.fx.rep <= -1 || ch.fx.stress >= 20) sndBad();
+  $("oTxt").textContent = ch.out;
+  $("oFx").innerHTML = fxText(ch.fx);
+  $("choices").innerHTML = "";
+  $("nextBtn").textContent = (G.clientIdx + 1 >= CLIENTS_PER_DAY) ? "Close Up Shop ➜" : "Next Client ➜";
+  $("outcome").className = "outcome show";
+  renderMeters();
+  var over = checkGameOver();
+  if (over) { G.pendingOver = over; }
+}
+function nextClient(){
+  if (!G || G.over) return;
+  if (G.pendingOver){ gameOver(G.pendingOver); return; }
+  if (G.clientIdx + 1 >= CLIENTS_PER_DAY){ endDay(); return; }
+  G.clientIdx++;
+  dealClient();
+}
+function rentFor(day){ return 35 + (day - 1) * 5; }
+function endDay(){
+  G.daysSurvived = G.day;
+  var rent = rentFor(G.day);
+  G.till -= rent;
+  var stressBefore = G.stress;
+  G.stress = Math.max(0, G.stress - 30);
+  if (G.till <= 0){ gameOver("rent"); return; }
+  $("sumTitle").textContent = "Day " + G.day + " — Closed";
+  $("sumTxt").textContent =
+    "Six clients, one shop, zero lawsuits. You mop the ink, count the till, and sleep like the dead. " +
+    "Stress melts from " + Math.round(stressBefore) + "% to " + Math.round(G.stress) + "% — but tomorrow the door opens to worse.";
+  $("sumRent").textContent = "-$" + rent;
+  $("sumTill").textContent = money(G.till);
+  $("sumRep").textContent = starStr(G.rep) + " (" + G.rep.toFixed(1) + ")";
+  $("sumStress").textContent = Math.round(G.stress) + "%";
+  $("sumNextDay").textContent = G.day + 1;
+  showScreen("summary");
+  sndGood();
+}
+function nextDay(){
+  G.day++;
+  G.pendingOver = null;
+  startDay();
+}
+var OVER_TEXT = {
+  broke:     { t:"💸 BROKE — SHOP CLOSED", r:"The till hit zero. Turns out “exposure” doesn't pay rent, ink, or the apprentice's shoe fund. The shop goes dark, but the flash sheets live on in another artist's portfolio." },
+  cancelled: { t:"📉 CANCELLED — SHOP CLOSED", r:"The reviews turned. Then the comments turned. Then a local news segment titled “Local Tattoo Shop: Yikes?” turned. Zero stars is a hard floor to bounce off of." },
+  burnout:   { t:"🤯 BURNED OUT — YOU WALKED OUT", r:"Mid-shift, mid-sentence, you set the machine down, hung up your apron, and walked out into the sunlight like a man leaving a casino in a movie. The shop respects it. The shop also closes." },
+  rent:      { t:"🧾 RENT DUE — SHOP CLOSED", r:"You survived the clients but not the landlord. The till came up short at close, and the shop's story ends the way most shop stories do: quietly, over a spreadsheet." }
+};
+function gameOver(reason){
+  G.over = true; G.phase = "over";
+  var info = OVER_TEXT[reason] || OVER_TEXT.broke;
+  $("overTitle").textContent = info.t;
+  $("overReason").textContent = info.r;
+  $("overDays").textContent = G.daysSurvived;
+  $("overTill").textContent = money(G.till);
+  $("overClients").textContent = G.clientsHandled;
+  // save bests (peak till, so even a day-1 disaster leaves a mark)
+  var bd = parseInt(lsGet("kst_best_day") || "0", 10);
+  var bt = parseInt(lsGet("kst_best_till") || "0", 10);
+  lsSet("kst_best_day", String(Math.max(bd, G.daysSurvived)));
+  lsSet("kst_best_till", String(Math.max(bt, G.peakTill)));
+  var nbd = parseInt(lsGet("kst_best_day") || "0", 10);
+  var nbt = parseInt(lsGet("kst_best_till") || "0", 10);
+  $("overBest").textContent = nbd + " days • " + money(nbt);
+  showScreen("over");
+  sndBad();
+}
+renderBest();
+</script>
+</body>
+</html>

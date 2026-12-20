@@ -9,6 +9,11 @@
   display: flex; flex-direction: column; align-items: flex-end; gap: 8px;
   font-family: "Avenir Next", "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif; }
 
+/* While an in-page game is open the corner hides outright: the
+   game shell layers below this bar, so anything left visible
+   would sit on top of the game's own controls. */
+.sdm-root.sdm-game-on { display: none; }
+
 /* ---- the bar ---- */
 .sdm-bar { display: flex; align-items: center; gap: 6px;
   max-width: min(436px, calc(100vw - 28px));

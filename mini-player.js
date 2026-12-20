@@ -30,6 +30,14 @@
    clicking the offer brings the bar back (with sound — it was a
    click), clicking anywhere else leaves the panda as he is.
 
+   On pages with an in-page game player (the #player shell), the
+   bar stays out of the game: while the shell is open the whole
+   corner — bar and panda alike — is hidden, because the shell
+   sits below this bar in z-order and phones cannot fullscreen it
+   away, so the bar would otherwise cover the game's start
+   control and its end-of-game overlay. The music keeps playing
+   underneath; closing the game brings the corner back.
+
    Data: the page supplies the rotation before this script loads —
      window.SENSIDOSE_MINI_ROTATION = [{ videoId, title, artist }]
    Entries keyed with youtubeId instead of videoId are accepted too,
@@ -558,6 +566,53 @@
   document.addEventListener('fullscreenchange', function () {
     root.style.display = document.fullscreenElement ? 'none' : '';
   });
+
+  /* Keep clear of the in-page game player. Every game page runs
+     its game in the same shell — a fixed layer (#player, z-index
+     50) holding an iframe — while this corner sits at z-index
+     99990, above the shell and everything in it. The fullscreen
+     handler above only helps where the browser grants element
+     fullscreen; on phones that cannot (iPhone Safari has no
+     element fullscreen) the bar stays on top of the game and
+     swallows taps meant for the controls underneath — on
+     Wetlands the start button renders in the bottom strip the
+     bar occupies, so the game cannot be started at all. So while
+     the shell is open the corner hides outright, bar and panda
+     alike (the end-of-game overlay lives inside the game frame,
+     under the same shell, and gets the same clear view). The
+     music itself keeps playing — hiding the corner has never
+     stopped it, as the fullscreen path already relied on. */
+  var gameShell = null;
+  function syncGameYield() {
+    if (!gameShell) return;
+    var open = !!(gameShell.classList && gameShell.classList.contains('open'));
+    if (open) root.classList.add('sdm-game-on');
+    else root.classList.remove('sdm-game-on');
+  }
+  function watchGameShell() {
+    if (gameShell) { syncGameYield(); return; }
+    var shell = null;
+    try { shell = document.getElementById ? document.getElementById('player') : null; } catch (e) {}
+    if (!shell) return;
+    gameShell = shell;
+    syncGameYield();
+    if (typeof window.MutationObserver === 'function') {
+      try {
+        new window.MutationObserver(syncGameYield)
+          .observe(shell, { attributes: true, attributeFilter: ['class'] });
+      } catch (e) {}
+    }
+  }
+  watchGameShell();
+  if (!gameShell && typeof window.MutationObserver === 'function' && document.body) {
+    try {
+      var shellFinder = new window.MutationObserver(function () {
+        watchGameShell();
+        if (gameShell && shellFinder) shellFinder.disconnect();
+      });
+      shellFinder.observe(document.body, { childList: true, subtree: true });
+    } catch (e) {}
+  }
 
   /* ---------------- go ---------------- */
   if (storeGet() === 'off') {

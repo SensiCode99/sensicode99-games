@@ -30,6 +30,21 @@
    clicking the offer brings the bar back (with sound — it was a
    click), clicking anywhere else leaves the panda as he is.
 
+   Playback is continuous across the visit: the current track, its
+   position, the upcoming order, and whether it was playing or
+   paused by hand are kept in session storage, and a fresh page
+   restores all four — navigation never restarts or replaces the
+   song that is on. The track changes only when it ends or the
+   listener presses next.
+
+   On pages with an in-page game player (the #player shell), the
+   bar stays out of the game: while the shell is open the whole
+   corner — bar and panda alike — is hidden, because the shell
+   sits below this bar in z-order and phones cannot fullscreen it
+   away, so the bar would otherwise cover the game's start
+   control and its end-of-game overlay. The music keeps playing
+   underneath; closing the game brings the corner back.
+
    Data: the page supplies the rotation before this script loads —
      window.SENSIDOSE_MINI_ROTATION = [{ videoId, title, artist }]
    Entries keyed with youtubeId instead of videoId are accepted too,
@@ -126,11 +141,80 @@
   var mountId = 'sdm-yt-' + Math.floor(Math.random() * 1e9);
   var pandaWrap = null, pandaFace = null, bubble = null;
 
-  function deal(exclude) {
-    if (TRACKS.length === 1) return 0;
-    var i;
-    do { i = Math.floor(Math.random() * TRACKS.length); } while (i === exclude);
-    return i;
+  /* ---------------- the rotation order ----------------
+     The rotation plays through a shuffled order rather than a
+     fresh dice roll per track, so the order itself can be kept
+     in session storage and a new page picks the queue up exactly
+     where the last one left it. When the order runs out it is
+     reshuffled, taking care not to repeat the track that just
+     played as the first of the new order. */
+  var order = [], orderPos = 0;
+  function buildOrder() {
+    order = TRACKS.map(function (_, i) { return i; });
+    for (var i = order.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = order[i]; order[i] = order[j]; order[j] = t;
+    }
+    orderPos = 0;
+  }
+  function nextIndex() {
+    var last = order[orderPos];
+    orderPos++;
+    if (orderPos >= order.length) {
+      buildOrder();
+      if (TRACKS.length > 1 && order[0] === last) {
+        var t = order[0]; order[0] = order[1]; order[1] = t;
+      }
+    }
+    return order[orderPos];
+  }
+  function trackIndexOf(id) {
+    for (var i = 0; i < TRACKS.length; i++) if (TRACKS[i].videoId === id) return i;
+    return -1;
+  }
+
+  /* ---------------- playback continuity ----------------
+     Kept alongside the volume: the playing track, the position
+     reached, the upcoming order, and the paused state. Saved on
+     every track or state change, every few seconds while a track
+     plays, and whenever the page is left or hidden — so the next
+     page restores the song instead of starting over. */
+  var PLAY_KEY = 'sensidose-mini-player-playback';
+  var resumePos = 0, resumePaused = false, resumeLive = false;
+  function currentPos() {
+    if (ready && player) { try { return player.getCurrentTime() || 0; } catch (e) {} }
+    return resumePos;
+  }
+  function playStore() {
+    if (current < 0 || !order.length) return;
+    try {
+      window.sessionStorage.setItem(PLAY_KEY, JSON.stringify({
+        v: 1,
+        order: order.map(function (i) { return TRACKS[i].videoId; }),
+        pos: orderPos,
+        position: Math.max(0, Math.floor(currentPos())),
+        paused: !playing
+      }));
+    } catch (e) {}
+  }
+  function playClear() { try { window.sessionStorage.removeItem(PLAY_KEY); } catch (e) {} }
+  function playLoad() {
+    try {
+      var d = JSON.parse(window.sessionStorage.getItem(PLAY_KEY) || 'null');
+      if (!d || d.v !== 1 || !d.order || !d.order.length) return false;
+      var idx = [];
+      for (var i = 0; i < d.order.length; i++) {
+        var j = trackIndexOf(d.order[i]);
+        if (j >= 0 && idx.indexOf(j) < 0) idx.push(j);
+      }
+      if (!idx.length || !(d.pos >= 0 && d.pos < idx.length)) return false;
+      order = idx;
+      orderPos = d.pos;
+      resumePos = isFinite(d.position) ? Math.max(0, d.position) : 0;
+      resumePaused = !!d.paused;
+      resumeLive = true;
+      return true;
+    } catch (e) { return false; }
   }
   function syncPlayBtn() { if (playBtn) { playBtn.textContent = playing ? '⏸' : '▶'; playBtn.setAttribute('aria-label', playing ? 'Pause' : 'Play'); } }
   function showTrack() {
@@ -324,31 +408,43 @@
 
   function loadTrack(i) {
     current = i;
+    resumePos = 0; resumeLive = false; resumePaused = false;
     showTrack();
     if (ready && player) { try { player.loadVideoById(TRACKS[i].videoId); } catch (e) {} }
+    playStore();
   }
-  function nextTrack() { loadTrack(deal(current)); }
+  function nextTrack() { loadTrack(nextIndex()); }
 
   function createPlayer() {
     if (playerRequested || state !== 'bar' || !bar || current < 0) return;
     playerRequested = true;
+    var playerVars = { playsinline: 1, rel: 0, controls: 0, modestbranding: 1, disablekb: 1 };
+    /* a restored track starts where the last page left it */
+    if (resumeLive && resumePos > 0) playerVars.start = Math.floor(resumePos);
     player = new YT.Player(mountId, {
       videoId: TRACKS[current].videoId,
       width: '200', height: '113',
-      playerVars: { playsinline: 1, rel: 0, controls: 0, modestbranding: 1, disablekb: 1 },
+      playerVars: playerVars,
       events: {
         onReady: function () {
           ready = true;
           try { player.mute(); } catch (e) {}
           try { player.setVolume(volume); } catch (e) {}
-          if (!RM || wantSound) { try { player.playVideo(); } catch (e) {} }
+          if (resumeLive && resumePaused) {
+            /* the last page left this track paused by hand: hold
+               it at the saved position until the listener resumes */
+            userStopped = true;
+            try { player.pauseVideo(); } catch (e) {}
+          } else if (!RM || wantSound) { try { player.playVideo(); } catch (e) {} }
           if (wantSound) { soundUp(); wantSound = false; }
+          resumeLive = false; resumePaused = false; resumePos = 0;
           syncPlayBtn();
         },
         onStateChange: function (e) {
           if (e.data === 1) { playing = true; errorStreak = 0; }
           if (e.data === 2) playing = false;
           if (e.data === 0) { playing = false; nextTrack(); return; }
+          playStore();
           syncPlayBtn();
         },
         onError: function () {
@@ -537,6 +633,7 @@
     volBtn = null; volSlider = null; vizBtn = null;
     vizOpen = false; stopViz();
     if (vizPanel) { vizPanel.remove(); vizPanel = null; vizCanvas = null; vizCtx = null; vizCap = null; }
+    playClear();
     storeSet('off');
     if (!pandaWrap) buildPanda();
     pandaSad();
@@ -547,8 +644,10 @@
     state = 'bar';
     soundOn = false; userStopped = false; playing = false;
     wantSound = true; /* a click asked for the music — sound is allowed */
-    current = deal(current);
+    current = nextIndex();
+    resumePos = 0; resumeLive = false; resumePaused = false;
     buildBar();
+    playStore();
     if (window.YT && window.YT.Player) apiReady();
     /* if the API is still loading, its ready callback builds the
        player and wantSound is honored there */
@@ -559,12 +658,69 @@
     root.style.display = document.fullscreenElement ? 'none' : '';
   });
 
+  /* Keep clear of the in-page game player. Every game page runs
+     its game in the same shell — a fixed layer (#player, z-index
+     50) holding an iframe — while this corner sits at z-index
+     99990, above the shell and everything in it. The fullscreen
+     handler above only helps where the browser grants element
+     fullscreen; on phones that cannot (iPhone Safari has no
+     element fullscreen) the bar stays on top of the game and
+     swallows taps meant for the controls underneath — on
+     Wetlands the start button renders in the bottom strip the
+     bar occupies, so the game cannot be started at all. So while
+     the shell is open the corner hides outright, bar and panda
+     alike (the end-of-game overlay lives inside the game frame,
+     under the same shell, and gets the same clear view). The
+     music itself keeps playing — hiding the corner has never
+     stopped it, as the fullscreen path already relied on. */
+  var gameShell = null;
+  function syncGameYield() {
+    if (!gameShell) return;
+    var open = !!(gameShell.classList && gameShell.classList.contains('open'));
+    if (open) root.classList.add('sdm-game-on');
+    else root.classList.remove('sdm-game-on');
+  }
+  function watchGameShell() {
+    if (gameShell) { syncGameYield(); return; }
+    var shell = null;
+    try { shell = document.getElementById ? document.getElementById('player') : null; } catch (e) {}
+    if (!shell) return;
+    gameShell = shell;
+    syncGameYield();
+    if (typeof window.MutationObserver === 'function') {
+      try {
+        new window.MutationObserver(syncGameYield)
+          .observe(shell, { attributes: true, attributeFilter: ['class'] });
+      } catch (e) {}
+    }
+  }
+  watchGameShell();
+  if (!gameShell && typeof window.MutationObserver === 'function' && document.body) {
+    try {
+      var shellFinder = new window.MutationObserver(function () {
+        watchGameShell();
+        if (gameShell && shellFinder) shellFinder.disconnect();
+      });
+      shellFinder.observe(document.body, { childList: true, subtree: true });
+    } catch (e) {}
+  }
+
+  /* ---------------- continuity save hooks ---------------- */
+  if (typeof window.setInterval === 'function') {
+    window.setInterval(function () { if (state === 'bar' && playing) playStore(); }, 5000);
+  }
+  window.addEventListener('pagehide', playStore);
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) playStore();
+  });
+
   /* ---------------- go ---------------- */
   if (storeGet() === 'off') {
     buildPanda();
     pandaSad();
   } else {
-    current = deal(-1);
+    if (!playLoad()) buildOrder();
+    current = order[orderPos];
     buildBar();
   }
 

@@ -377,6 +377,7 @@
   .privacy{ color:#5f7089; font-size:.82rem; }
   .music-banner { display:none; }
 </style>
+  <link rel="stylesheet" href="mini-player.css">
 </head>
 <body>
   <header class="site-head">
@@ -2022,8 +2023,19 @@
     if(!ready || !player || soundOn) return;
     try{ player.unMute(); player.setVolume(80); }catch(e){ return; }
     soundOn = true; syncSoundBtn();
+    /* one audible player per page: the mini player in the corner
+       shares the page with this entry player, so claim the audio
+       and let the bar yield — and yield in turn when it claims. */
+    window.__sensidoseAudioOwner = 'primary';
+    try{ window.dispatchEvent(new CustomEvent('sensidose:primary-sound')); }catch(e){}
   }
+  window.addEventListener('sensidose:mini-sound', function(){
+    if(!ready || !player || !playing) return;
+    userStopped = true;
+    try{ player.pauseVideo(); }catch(e){}
+  });
   function firstTouch(){
+    if(window.__sensidoseAudioOwner && window.__sensidoseAudioOwner !== 'primary') return;
     if(userStopped || soundOn || !ready || !player) return;
     var st = -1;
     try{ st = player.getPlayerState(); }catch(e){}
@@ -2072,5 +2084,7 @@
   else if(document.head) document.head.appendChild(tag);
 })();
 </script>
+<script src="mini-player-rotation.js"></script>
+<script src="mini-player.js"></script>
 </body>
 </html>

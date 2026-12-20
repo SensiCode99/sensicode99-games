@@ -266,14 +266,14 @@
   header.site-head h1 .wm-games{ color:#fff; }
   header.site-head h1 .grad{ background:linear-gradient(92deg,#35e0ff,#b79dff 55%,#7c5cff); -webkit-background-clip:text; background-clip:text; color:transparent; }
   .tagline{ color:var(--muted); margin:8px auto 0; max-width:640px; font-size:clamp(.95rem,2.6vw,1.08rem); }
-  /* ---------- SensiDose flagship hero ---------- */
+  /* ---------- SensiDose entry card ---------- */
   .dose-hero{
-    width:100%; max-width:1100px; border-radius:22px; overflow:hidden; position:relative;
+    width:100%; max-width:720px; border-radius:22px; overflow:hidden; position:relative;
     border:1px solid rgba(124,92,255,.55); text-align:center;
-    padding:clamp(30px,6vw,58px) clamp(18px,5vw,54px) clamp(28px,5vw,46px);
+    padding:26px clamp(16px,4vw,30px) 24px;
     background:linear-gradient(160deg, rgba(20,12,48,.92), rgba(7,20,26,.94) 55%, rgba(26,6,32,.92));
     box-shadow:0 24px 70px rgba(0,0,0,.55), inset 0 0 80px rgba(124,92,255,.10);
-    margin:0 0 34px;
+    margin:0 auto 34px;
   }
   .dose-hero .dose-glow{
     position:absolute; inset:-40%; pointer-events:none; opacity:.5;
@@ -285,26 +285,33 @@
   }
   @keyframes doseShift{ from{transform:rotate(0deg) scale(1)} to{transform:rotate(7deg) scale(1.14)} }
   .dose-hero > *{ position:relative; }
-  .dose-eyebrow{ letter-spacing:.34em; font-size:.72rem; font-weight:800; color:#c9b8ff; text-transform:uppercase; margin:0 0 10px; }
+  .dose-eyebrow{ letter-spacing:.34em; font-size:.72rem; font-weight:800; color:#c9b8ff; text-transform:uppercase; margin:0 0 6px; }
   .dose-name{
-    margin:0; font-size:clamp(2.9rem,10.5vw,5.4rem); line-height:.98; font-weight:900; letter-spacing:.01em;
+    margin:0; font-size:clamp(2.2rem,8vw,3.4rem); line-height:.98; font-weight:900; letter-spacing:.01em;
     background:linear-gradient(94deg,#a8ffbe 0%,#35e0ff 30%,#b79dff 58%,#ff8ae8 82%,#ffd94d 100%);
     -webkit-background-clip:text; background-clip:text; color:transparent;
     text-shadow:0 0 42px rgba(124,92,255,.25);
   }
-  .dose-line{ margin:14px auto 4px; max-width:640px; overflow-wrap:break-word; font-size:clamp(1.02rem,3vw,1.28rem); color:#eef3ff; font-weight:600; }
-  .dose-rooms{ display:flex; flex-wrap:wrap; gap:7px; justify-content:center; margin:20px auto 4px; max-width:760px; }
-  .dose-rooms span{
-    font-size:.78rem; font-weight:700; letter-spacing:.05em; color:#dfe8ff;
-    border:1px solid rgba(255,255,255,.22); border-radius:999px; padding:5px 11px;
-    background:rgba(255,255,255,.06); backdrop-filter:blur(3px);
+  .dose-line{ margin:8px auto 0; font-size:clamp(.98rem,2.6vw,1.12rem); color:#eef3ff; font-weight:600; }
+  .dose-kick{ margin:20px 0 10px; font-size:.7rem; font-weight:700; letter-spacing:.28em; color:var(--muted); text-transform:uppercase; }
+  .dose-frame{ position:relative; width:100%; max-width:560px; margin:0 auto; aspect-ratio:16/9; border-radius:12px; overflow:hidden; background:#000; }
+  .dose-frame iframe{ position:absolute; inset:0; width:100%; height:100%; border:0; }
+  .dose-meta{ display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between; max-width:560px; margin:12px auto 0; text-align:left; }
+  .dose-track{ margin:0; font-weight:800; font-size:1.02rem; }
+  .dose-artist{ margin:2px 0 0; color:var(--muted); font-size:.9rem; }
+  .dose-btns{ display:flex; gap:8px; flex-wrap:wrap; }
+  .dose-btn{
+    cursor:pointer; font:inherit; font-size:.88rem; font-weight:700; color:var(--ink);
+    background:rgba(255,255,255,.07); border:1px solid rgba(255,255,255,.22); border-radius:999px; padding:8px 14px;
   }
-  .dose-rooms span.mystery{ border-style:dashed; color:#ffd94d; border-color:rgba(255,217,77,.5); }
+  .dose-btn:disabled{ opacity:.55; cursor:default; }
+  .dose-note{ max-width:560px; margin:10px auto 0; color:var(--muted); font-size:.84rem; line-height:1.45; }
+  .dose-note a{ color:var(--muted); }
   .dose-cta{
-    display:inline-block; margin-top:18px; text-decoration:none; font-weight:900; letter-spacing:.03em;
-    font-size:clamp(1.05rem,3vw,1.3rem); color:#08130c;
+    display:inline-block; margin-top:16px; text-decoration:none; font-weight:900; letter-spacing:.03em;
+    font-size:clamp(1.02rem,2.8vw,1.22rem); color:#08130c;
     background:linear-gradient(92deg,#7ee787,#35e0ff);
-    padding:15px 34px; border-radius:999px;
+    padding:13px 30px; border-radius:999px;
     box-shadow:0 10px 34px rgba(53,224,255,.35), 0 4px 14px rgba(126,231,135,.35);
     transition:transform .15s ease, box-shadow .15s ease;
   }
@@ -381,9 +388,19 @@
     <p class="dose-eyebrow">★ The Flagship ★</p>
     <h2 class="dose-name">SensiDose</h2>
     <p class="dose-line">Pick your mood. Choose your poison.</p>
-    <div class="dose-rooms" aria-hidden="true">
-      <span>mellow</span><span>energetic</span><span>upbeat</span><span>downbeat</span><span>🌿 chill</span><span>🌿 groovin</span><span>🌿 thug-life</span><span>💊 dance</span><span>💊 floored</span><span>💊 rolling-balls</span><span>🍄 matrix</span><span>🍄 shaman</span><span>🍄 space</span><span>👅 calm</span><span>👅 trippy</span><span>👅 rockstar</span><span class="mystery">✦ one room you have to find</span>
+    <p class="dose-kick">Heavy Rotation — a random favorite, every visit</p>
+    <div class="dose-frame"><div id="dosePlayer"></div></div>
+    <div class="dose-meta">
+      <div>
+        <p class="dose-track" id="doseTrack"></p>
+        <p class="dose-artist" id="doseArtist"></p>
+      </div>
+      <div class="dose-btns">
+        <button class="dose-btn" id="doseSoundBtn" type="button">🔊 Sound on</button>
+        <button class="dose-btn" id="doseStopBtn" type="button">⏸ Pause</button>
+      </div>
     </div>
+    <p class="dose-note"><span id="doseNoteText">It starts on mute — browsers won't allow sound until you touch the page. The first tap or click anywhere turns it up.</span> <a id="doseWatch" href="https://sensidose.sensicode99.com" target="_blank" rel="noopener">Watch on YouTube</a></p>
     <a class="dose-cta" href="https://sensidose.sensicode99.com">🎧 Enter SensiDose →</a>
   </section>
   <div class="games-head">
@@ -1968,6 +1985,92 @@
         .catch(function () { /* the name count is a bonus; skip silently */ });
     }
   })();
+</script>
+<script src="heavy-rotation.js"></script>
+<script>
+/* ================= SENSIDOSE ENTRY CARD =================
+   A compact front door to SensiDose: one random track from the
+   Heavy Rotation shelf (heavy-rotation.js, synced from the
+   SensiDose repo) per page load. Same playback contract as the
+   SensiDose lobby's opening track: browsers block autoplay with
+   sound, so the player starts MUTED on arrival and the first touch
+   anywhere on the page (or the Sound on button) turns the sound
+   up. A pause control is always visible; pausing by hand also
+   disarms the first-touch swell so the page never talks over a
+   choice. Reduced-motion devices get no autoplay at all. */
+(function(){
+  var list = window.SENSIDOSE_HEAVY_ROTATION;
+  var holder = document.getElementById('dosePlayer');
+  if(!list || !list.length || !holder) return;
+  var pick = list[Math.floor(Math.random() * list.length)];
+  if(!pick || !pick.youtubeId) return;
+  var trackEl = document.getElementById('doseTrack');
+  var artistEl = document.getElementById('doseArtist');
+  var watchEl = document.getElementById('doseWatch');
+  if(trackEl) trackEl.textContent = pick.title || '';
+  if(artistEl) artistEl.textContent = pick.artist || '';
+  if(watchEl) watchEl.href = 'https://www.youtube.com/watch?v=' + pick.youtubeId;
+  var RM = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  var player = null, ready = false, soundOn = false, userStopped = false, playing = false;
+  var soundBtn = document.getElementById('doseSoundBtn');
+  var stopBtn = document.getElementById('doseStopBtn');
+  var noteText = document.getElementById('doseNoteText');
+  if(RM && noteText) noteText.textContent = 'Press play when you are ready — on this device nothing here plays on its own.';
+  function syncStopBtn(){ if(stopBtn) stopBtn.textContent = playing ? '⏸ Pause' : '▶ Play'; }
+  function syncSoundBtn(){ if(soundBtn){ soundBtn.textContent = soundOn ? '🔊 Sound is on' : '🔊 Sound on'; soundBtn.disabled = !!soundOn; } }
+  function soundUp(){
+    if(!ready || !player || soundOn) return;
+    try{ player.unMute(); player.setVolume(80); }catch(e){ return; }
+    soundOn = true; syncSoundBtn();
+  }
+  function firstTouch(){
+    if(userStopped || soundOn || !ready || !player) return;
+    var st = -1;
+    try{ st = player.getPlayerState(); }catch(e){}
+    if(st !== 1) return; /* swell in only if it is actually playing */
+    soundUp();
+  }
+  ['pointerdown','keydown','touchstart'].forEach(function(ev){
+    window.addEventListener(ev, firstTouch, { passive:true });
+  });
+  if(soundBtn) soundBtn.addEventListener('click', function(){
+    if(!ready || !player) return;
+    if(userStopped){ userStopped = false; try{ player.playVideo(); }catch(e){} }
+    soundUp();
+  });
+  if(stopBtn) stopBtn.addEventListener('click', function(){
+    if(!ready || !player) return;
+    if(playing){ userStopped = true; try{ player.pauseVideo(); }catch(e){} }
+    else { userStopped = false; try{ player.playVideo(); }catch(e){} }
+  });
+  var prevReady = window.onYouTubeIframeAPIReady;
+  window.onYouTubeIframeAPIReady = function(){
+    if(typeof prevReady === 'function') prevReady();
+    player = new YT.Player('dosePlayer', {
+      videoId: pick.youtubeId,
+      width: '100%', height: '100%',
+      playerVars: { playsinline: 1, rel: 0, controls: 1, modestbranding: 1 },
+      events: {
+        onReady: function(){
+          ready = true;
+          try{ player.mute(); }catch(e){}
+          if(!RM){ try{ player.playVideo(); }catch(e){} }
+          syncStopBtn(); syncSoundBtn();
+        },
+        onStateChange: function(e){
+          if(e.data === 1) playing = true;
+          if(e.data === 2 || e.data === 0) playing = false;
+          syncStopBtn();
+        }
+      }
+    });
+  };
+  var tag = document.createElement('script');
+  tag.src = 'https://www.youtube.com/iframe_api';
+  var first = document.getElementsByTagName('script')[0];
+  if(first && first.parentNode) first.parentNode.insertBefore(tag, first);
+  else if(document.head) document.head.appendChild(tag);
+})();
 </script>
 </body>
 </html>

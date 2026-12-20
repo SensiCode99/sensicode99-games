@@ -26,6 +26,6 @@ window.SENSIDOSE_MINI_ROTATION = [
   { videoId: "nHAtfUVqQ5g", title: "Verbosa", artist: "Overmono" },
   { videoId: "oDJB3H_EAOU", title: "The Memoirs of Gregory Otterman", artist: "Culprate" },
   { videoId: "G69MZQwYTm8", title: "Stillness of Dawn (Original Mix)", artist: "E-Mantra" },
-  { videoId: "HgTaeQUffMQ", title: "Intriguing Possibilities", artist: "Trent Reznor & Atticus Ross" },
+  { videoId: "2vvs4__2XRI", title: "Intriguing Possibilities", artist: "Trent Reznor & Atticus Ross" },
   { videoId: "x5faT66jmG4", title: "In Motion", artist: "Trent Reznor & Atticus Ross" }
 ];

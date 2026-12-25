@@ -66,6 +66,12 @@
   .mg-strip{ display:flex; gap:12px; overflow-x:auto; scroll-snap-type:x mandatory; padding:6px 2px 12px;
     -webkit-overflow-scrolling:touch; scrollbar-width:none; -ms-overflow-style:none; }
   .mg-strip::-webkit-scrollbar{ display:none; }
+  .mg-wrap{ position:relative; }
+  .mg-strip{ cursor:grab;
+    -webkit-mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 64px),transparent 100%);
+    mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 64px),transparent 100%); }
+  .mg-strip.dragging{ cursor:grabbing; scroll-snap-type:none; user-select:none; -webkit-user-select:none; }
+  .mg-strip:focus-visible{ outline:2px solid #35e0ff; outline-offset:3px; border-radius:10px; }
   .mg-card{ flex:0 0 208px; scroll-snap-align:start; text-decoration:none; color:var(--ink);
     background:linear-gradient(180deg,var(--card),#0a1020); border:1px solid var(--line); border-radius:14px;
     overflow:hidden; transition:transform .15s ease, border-color .15s ease; }
@@ -189,7 +195,8 @@
     <div class="mg-head">
       <h2>🎡 More games</h2>
     </div>
-    <div class="mg-strip" id="mgStrip">
+    <div class="mg-wrap">
+    <div class="mg-strip" id="mgStrip" tabindex="0">
         <a class="mg-card" href="../wooly-the-bull/">
           <span class="mg-art"><svg class="card-svg" viewBox="0 0 340 230" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
               <defs>
@@ -1484,6 +1491,7 @@
           <span class="mg-body"><span class="mg-title">Killing Sword Tattoos</span><span class="mg-hook">Run a tattoo shop one dilemma at a time. Every walk-in is a card — the client 25 minutes late holding…</span></span>
         </a>
     </div>
+    </div>
     <p class="play-note">Scroll the wheel — tap any game to open its page and play it right there.</p>
   </section>
   <footer>Built by <a href="https://github.com/SensiCode99">SensiCode99</a> · <a href="https://games.sensicode99.com/">SENSICODE99 Games</a> · <a href="https://sensidose.sensicode99.com">🎧 SensiDose</a></footer>
@@ -1514,6 +1522,56 @@
   document.getElementById('closeBtn').addEventListener('click', closeGame);
   document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && player.classList.contains('open')) closeGame(); });
   if (/[?&]play=1/.test(location.search)) launch();
+  var mgStrip = document.getElementById('mgStrip');
+  if (mgStrip) {
+    var mgTouched = false;   // any direct interaction cancels the welcome nudge
+    var mgDown = false, mgMoved = false, mgStartX = 0, mgStartLeft = 0;
+    mgStrip.addEventListener('pointerdown', function(e){
+      mgTouched = true;
+      if (e.pointerType !== 'mouse') return;   // touch swipe is native
+      mgDown = true; mgMoved = false;
+      mgStartX = e.clientX; mgStartLeft = mgStrip.scrollLeft;
+      mgStrip.classList.add('dragging');
+    });
+    window.addEventListener('pointermove', function(e){
+      if (!mgDown) return;
+      var dx = e.clientX - mgStartX;
+      if (Math.abs(dx) > 4) mgMoved = true;
+      mgStrip.scrollLeft = mgStartLeft - dx;
+    });
+    window.addEventListener('pointerup', function(){
+      mgDown = false;
+      mgStrip.classList.remove('dragging');
+    });
+    mgStrip.addEventListener('dragstart', function(e){ e.preventDefault(); });
+    // a drag that travelled must not open the card it started on
+    mgStrip.addEventListener('click', function(e){
+      if (mgMoved) { e.preventDefault(); e.stopPropagation(); mgMoved = false; }
+    }, true);
+    // a vertical wheel over the rail rolls it sideways until it runs out,
+    // then the page takes over again
+    mgStrip.addEventListener('wheel', function(e){
+      mgTouched = true;
+      if (Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
+      var max = mgStrip.scrollWidth - mgStrip.clientWidth;
+      var next = Math.max(0, Math.min(max, mgStrip.scrollLeft + e.deltaY));
+      if (next !== mgStrip.scrollLeft) {
+        e.preventDefault();
+        mgStrip.scrollLeft = next;
+      }
+    }, { passive:false });
+    mgStrip.addEventListener('touchstart', function(){ mgTouched = true; }, { passive:true });
+    // one gentle nudge on arrival, so the rail itself hints there is more
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setTimeout(function(){
+        if (mgTouched || mgStrip.scrollLeft > 0) return;
+        mgStrip.scrollTo({ left:56, behavior:'smooth' });
+        setTimeout(function(){
+          if (!mgTouched) mgStrip.scrollTo({ left:0, behavior:'smooth' });
+        }, 700);
+      }, 900);
+    }
+  }
 </script>
 <script src="../mini-player-rotation.js"></script>
 <script src="../mini-player.js"></script>

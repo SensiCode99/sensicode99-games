@@ -57,18 +57,31 @@
   @media (max-width:640px){ .cols{ grid-template-columns:1fr; } }
   .cols h3{ margin:0 0 8px; font-size:.95rem; color:#7ee787; }
   .cols ul{ margin:0 0 14px; padding-left:18px; color:#c6d4ea; line-height:1.55; font-size:.95rem; }
-  footer{ margin-top:30px; text-align:center; color:var(--muted); font-size:.88rem; line-height:1.6; }
-  footer a{ color:#8fd0ff; }
+  footer{ margin-top:34px; }
+  .foot-card{ position:relative; overflow:hidden; text-align:center; color:var(--muted);
+    font-size:.88rem; line-height:1.6; background:linear-gradient(180deg,var(--card),#0a1020);
+    border:1px solid var(--line); border-radius:16px; padding:20px 18px 18px; }
+  .foot-card::before{ content:""; position:absolute; top:0; left:0; right:0; height:3px;
+    background:linear-gradient(92deg,#7ee787,#35e0ff,#7c5cff); }
+  .foot-wheel{ display:block; font-size:1.5rem; line-height:1; margin-bottom:8px; }
+  .foot-credit{ margin:0; }
+  footer a{ color:#cfe0ff; text-decoration:none; font-weight:700; white-space:nowrap;
+    background:rgba(124,92,255,.14); border:1px solid rgba(124,92,255,.38);
+    padding:2px 10px; border-radius:999px; transition:background .15s ease; }
+  footer a:hover{ background:rgba(124,92,255,.28); }
   /* more-games carousel ("scroll wheel") */
   .more-games{ margin-top:28px; }
   .mg-head{ display:flex; align-items:center; gap:12px; margin:0 0 12px; }
   .mg-head h2{ margin:0; font-size:1.15rem; letter-spacing:.02em; }
-  .mg-nav{ margin-left:auto; display:flex; gap:8px; }
-  .mg-arrow{ width:38px; height:38px; border-radius:50%; border:1px solid var(--line); cursor:pointer;
-    background:#1a2742; color:var(--ink); font-size:1.25rem; font-weight:900; line-height:1; font-family:inherit; }
-  .mg-arrow:hover{ background:#24365e; }
-  .mg-strip{ display:flex; gap:12px; overflow-x:auto; scroll-snap-type:x mandatory; padding:4px 2px 14px;
-    -webkit-overflow-scrolling:touch; scrollbar-width:thin; }
+  .mg-strip{ display:flex; gap:12px; overflow-x:auto; scroll-snap-type:x mandatory; padding:6px 2px 12px;
+    -webkit-overflow-scrolling:touch; scrollbar-width:none; -ms-overflow-style:none; }
+  .mg-strip::-webkit-scrollbar{ display:none; }
+  .mg-wrap{ position:relative; }
+  .mg-strip{ cursor:grab;
+    -webkit-mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 64px),transparent 100%);
+    mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 64px),transparent 100%); }
+  .mg-strip.dragging{ cursor:grabbing; scroll-snap-type:none; user-select:none; -webkit-user-select:none; }
+  .mg-strip:focus-visible{ outline:2px solid #35e0ff; outline-offset:3px; border-radius:10px; }
   .mg-card{ flex:0 0 208px; scroll-snap-align:start; text-decoration:none; color:var(--ink);
     background:linear-gradient(180deg,var(--card),#0a1020); border:1px solid var(--line); border-radius:14px;
     overflow:hidden; transition:transform .15s ease, border-color .15s ease; }
@@ -120,12 +133,9 @@
   <section class="more-games" aria-label="More games">
     <div class="mg-head">
       <h2>🎡 More games</h2>
-      <div class="mg-nav">
-        <button class="mg-arrow" id="mgPrev" type="button" aria-label="Scroll games back">‹</button>
-        <button class="mg-arrow" id="mgNext" type="button" aria-label="Scroll games forward">›</button>
-      </div>
     </div>
-    <div class="mg-strip" id="mgStrip">
+    <div class="mg-wrap">
+    <div class="mg-strip" id="mgStrip" tabindex="0">
         <a class="mg-card" href="../wooly-the-bull/">
           <span class="mg-art"><svg class="card-svg" viewBox="0 0 340 230" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
               <defs>
@@ -1493,9 +1503,15 @@
           <span class="mg-body"><span class="mg-title">Killing Sword Tattoos</span><span class="mg-hook">Run a tattoo shop one dilemma at a time. Every walk-in is a card — the client 25 minutes late holding…</span></span>
         </a>
     </div>
+    </div>
     <p class="play-note">Scroll the wheel — tap any game to open its page and play it right there.</p>
   </section>
-  <footer>Built by <a href="https://github.com/SensiCode99">SensiCode99</a> · <a href="https://games.sensicode99.com/">SENSICODE99 Games</a> · <a href="https://sensidose.sensicode99.com">🎧 SensiDose</a></footer>
+  <footer>
+    <div class="foot-card">
+      <span class="foot-wheel" aria-hidden="true">🎡</span>
+      <p class="foot-credit">Built by <a href="https://github.com/SensiCode99">SensiCode99</a> · <a href="https://games.sensicode99.com/">SENSICODE99 Games</a> · <a href="https://sensidose.sensicode99.com">🎧 SensiDose</a></p>
+    </div>
+  </footer>
 </div>
 <div id="player" role="dialog" aria-label="Skating in Wildwood — game player">
   <div class="bar"><span class="t">▶ Skating in Wildwood</span><button id="closeBtn" type="button">✕ Close game</button></div>
@@ -1524,11 +1540,55 @@
   document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && player.classList.contains('open')) closeGame(); });
   if (/[?&]play=1/.test(location.search)) launch();
   var mgStrip = document.getElementById('mgStrip');
-  function mgScroll(dir){
-    if (mgStrip) mgStrip.scrollBy({ left: dir * Math.max(220, mgStrip.clientWidth * 0.8), behavior: 'smooth' });
+  if (mgStrip) {
+    var mgTouched = false;   // any direct interaction cancels the welcome nudge
+    var mgDown = false, mgMoved = false, mgStartX = 0, mgStartLeft = 0;
+    mgStrip.addEventListener('pointerdown', function(e){
+      mgTouched = true;
+      if (e.pointerType !== 'mouse') return;   // touch swipe is native
+      mgDown = true; mgMoved = false;
+      mgStartX = e.clientX; mgStartLeft = mgStrip.scrollLeft;
+      mgStrip.classList.add('dragging');
+    });
+    window.addEventListener('pointermove', function(e){
+      if (!mgDown) return;
+      var dx = e.clientX - mgStartX;
+      if (Math.abs(dx) > 4) mgMoved = true;
+      mgStrip.scrollLeft = mgStartLeft - dx;
+    });
+    window.addEventListener('pointerup', function(){
+      mgDown = false;
+      mgStrip.classList.remove('dragging');
+    });
+    mgStrip.addEventListener('dragstart', function(e){ e.preventDefault(); });
+    // a drag that travelled must not open the card it started on
+    mgStrip.addEventListener('click', function(e){
+      if (mgMoved) { e.preventDefault(); e.stopPropagation(); mgMoved = false; }
+    }, true);
+    // a vertical wheel over the rail rolls it sideways until it runs out,
+    // then the page takes over again
+    mgStrip.addEventListener('wheel', function(e){
+      mgTouched = true;
+      if (Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
+      var max = mgStrip.scrollWidth - mgStrip.clientWidth;
+      var next = Math.max(0, Math.min(max, mgStrip.scrollLeft + e.deltaY));
+      if (next !== mgStrip.scrollLeft) {
+        e.preventDefault();
+        mgStrip.scrollLeft = next;
+      }
+    }, { passive:false });
+    mgStrip.addEventListener('touchstart', function(){ mgTouched = true; }, { passive:true });
+    // one gentle nudge on arrival, so the rail itself hints there is more
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setTimeout(function(){
+        if (mgTouched || mgStrip.scrollLeft > 0) return;
+        mgStrip.scrollTo({ left:56, behavior:'smooth' });
+        setTimeout(function(){
+          if (!mgTouched) mgStrip.scrollTo({ left:0, behavior:'smooth' });
+        }, 700);
+      }, 900);
+    }
   }
-  document.getElementById('mgPrev').addEventListener('click', function(){ mgScroll(-1); });
-  document.getElementById('mgNext').addEventListener('click', function(){ mgScroll(1); });
 </script>
 <script src="../mini-player-rotation.js"></script>
 <script src="../mini-player.js"></script>

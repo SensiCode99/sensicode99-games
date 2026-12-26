@@ -20,7 +20,7 @@
 <meta name="twitter:description" content="Eric&#x27;s Florida Jobs #4: the night off. Eric leaves the plate at home and points his sportbike north up the Azura Freeway at 2 a.m. — Port Azura to the Coral County line, first-person all the way. Thread the traffic, chain near misses into combos, and when the troopers light you up, manage the heat: in Eric&#x27;s world, a clean rider always gets away.">
 <meta name="twitter:image" content="https://games.sensicode99.com/og.png">
 <style>
-  :root{ --bg:#070a16; --ink:#e9eefb; --muted:#9fb0c7; --line:#26334d; --card:#0d1424; }
+  :root{ --bg:#070a16; --ink:#e9eefb; --muted:#9fb0c7; --line:#26334d; --card:#0d1424; --accent:#274069; }
   *{box-sizing:border-box}
   body{ margin:0; color:var(--ink); background:var(--bg);
     font-family:"Avenir Next","Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
@@ -32,8 +32,21 @@
   body::after{ bottom:-26vmax; right:-18vmax;
     background:radial-gradient(circle at 60% 40%, #0e7a4d, transparent 60%), radial-gradient(circle at 30% 70%, #8f2a7a, transparent 62%); }
   .wrap{ position:relative; z-index:1; max-width:920px; margin:0 auto; padding:20px 16px 46px; }
-  .back{ color:#8fd0ff; text-decoration:none; font-weight:700; font-size:.95rem; }
-  .back:hover{ text-decoration:underline; }
+  .site-head{ display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px 18px; margin:2px 0 18px; }
+  .brand{ color:var(--ink); text-decoration:none; font-weight:900; font-size:1.3rem; letter-spacing:.02em; }
+  .brand .grad{ background:linear-gradient(92deg,var(--accent),#b79dff 55%,#7c5cff);
+    -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .brand .wm-games{ color:#fff; }
+  .site-nav{ display:flex; gap:8px; }
+  .site-nav a{ color:#cfe0ff; text-decoration:none; font-weight:700; font-size:.92rem;
+    background:rgba(124,92,255,.14); border:1px solid rgba(124,92,255,.38); padding:5px 14px; border-radius:999px;
+    transition:background .15s ease; }
+  .site-nav a:hover{ background:rgba(124,92,255,.28); }
+  .foot-nav{ display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin:0 0 10px; }
+  .mg-head .mg-lib{ margin-left:auto; color:#8fd0ff; font-weight:700; font-size:.92rem; text-decoration:none; white-space:nowrap; }
+  .mg-head .mg-lib:hover{ text-decoration:underline; }
+  .mg-all{ border-style:dashed; }
+  .mg-all .mg-body{ padding:14px 12px; }
   .hero-art{ margin-top:14px; border:1px solid var(--line); border-radius:18px; overflow:hidden; line-height:0;
     box-shadow:0 22px 60px rgba(0,0,0,.5); }
   .hero-art svg{ width:100%; height:auto; display:block; }
@@ -102,9 +115,15 @@
   #player iframe{ flex:1; width:100%; border:0; background:#000; }
 </style>
 </head>
-<body>
+<body data-game="crotch-rocket">
 <div class="wrap" id="page">
-  <a class="back" href="../">← All games</a>
+  <header class="site-head">
+    <a class="brand" href="../">🎮 <span class="grad">SensiCode99</span> <span class="wm-games">Games</span></a>
+    <nav class="site-nav" aria-label="Site">
+      <a href="../">Home</a>
+      <a href="../library.html">Library</a>
+    </nav>
+  </header>
   <div class="hero-art"><svg class="card-svg" viewBox="0 0 340 230" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
 <defs>
 <linearGradient id="cr-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#04060f"/><stop offset=".62" stop-color="#101d42"/><stop offset="1" stop-color="#274069"/></linearGradient>
@@ -173,9 +192,125 @@
   <section class="more-games" aria-label="More games">
     <div class="mg-head">
       <h2>🎡 More games</h2>
+      <a class="mg-lib" href="../library.html">Full library →</a>
     </div>
     <div class="mg-wrap">
     <div class="mg-strip" id="mgStrip" tabindex="0">
+        <a class="mg-card" href="../wooly-the-bull/">
+          <span class="mg-art"><svg class="card-svg" viewBox="0 0 340 230" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+              <defs>
+                <linearGradient id="woolySky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2e1a47"/><stop offset=".42" stop-color="#a63d63"/><stop offset=".74" stop-color="#f2a65a"/><stop offset="1" stop-color="#ffd166"/></linearGradient>
+                <linearGradient id="woolyHill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3f7d4e"/><stop offset="1" stop-color="#173d28"/></linearGradient>
+              </defs>
+              <rect width="340" height="230" fill="url(#woolySky)"/>
+              <circle cx="170" cy="142" r="58" fill="#ffd166" opacity=".92"/>
+              <g fill="#fff1d6" opacity=".28"><ellipse cx="58" cy="54" rx="42" ry="9"/><ellipse cx="286" cy="72" rx="48" ry="10"/><ellipse cx="248" cy="34" rx="30" ry="7"/></g>
+              <g stroke="#2a173d" stroke-width="2.5" fill="none"><path d="M-4 8 Q82 42 170 18"/><path d="M170 18 Q258 42 344 8"/></g>
+              <g stroke="#2a173d" stroke-width="1.4" stroke-linejoin="round">
+                <path d="M22 16h20l-10 18z" fill="#159a9c"/><path d="M56 24h20l-10 18z" fill="#ffd166"/><path d="M92 27h20l-10 18z" fill="#ef476f"/><path d="M128 24h20l-10 18z" fill="#fff1d6"/>
+                <path d="M192 24h20l-10 18z" fill="#159a9c"/><path d="M228 27h20l-10 18z" fill="#ffd166"/><path d="M264 24h20l-10 18z" fill="#ef476f"/><path d="M298 16h20l-10 18z" fill="#fff1d6"/>
+              </g>
+              <path d="M0 164 Q70 132 142 160 Q218 188 340 148 L340 230 L0 230Z" fill="#5b3a63" opacity=".72"/>
+              <path d="M0 190 Q76 158 170 184 Q262 208 340 178 L340 230 L0 230Z" fill="url(#woolyHill)"/>
+              <g stroke="#3a2417" stroke-width="5" stroke-linecap="round"><path d="M0 198h104M236 198h104M0 214h92M248 214h92"/><path d="M18 184v42M58 188v40M282 188v40M322 184v42"/></g>
+              <g>
+                <path d="M116 84C80 82 56 62 48 28c24 20 46 29 72 34z" fill="#f4e3c1" stroke="#3a2417" stroke-width="4" stroke-linejoin="round"/>
+                <path d="M224 84c36-2 60-22 68-56-24 20-46 29-72 34z" fill="#f4e3c1" stroke="#3a2417" stroke-width="4" stroke-linejoin="round"/>
+                <ellipse cx="101" cy="107" rx="30" ry="15" fill="#5d301c" stroke="#3a2417" stroke-width="4" transform="rotate(-24 101 107)"/>
+                <ellipse cx="239" cy="107" rx="30" ry="15" fill="#5d301c" stroke="#3a2417" stroke-width="4" transform="rotate(24 239 107)"/>
+                <ellipse cx="104" cy="108" rx="17" ry="7" fill="#d98c7a" transform="rotate(-24 104 108)"/>
+                <ellipse cx="236" cy="108" rx="17" ry="7" fill="#d98c7a" transform="rotate(24 236 108)"/>
+                <path d="M112 80c0-22 26-36 58-36s58 14 58 36c0 34-9 54-19 72-10 25-19 40-39 40s-29-15-39-40c-10-18-19-38-19-72z" fill="#7a3f22" stroke="#3a2417" stroke-width="5"/>
+                <path d="M170 44c32 0 58 14 58 36 0 34-9 54-19 72-8 20-15 34-28 38 18-30 24-88 12-146z" fill="#65331d" opacity=".55"/>
+                <g fill="#f4e3c1" stroke="#3a2417" stroke-width="3.5">
+                  <circle cx="126" cy="70" r="17"/><circle cx="145" cy="55" r="20"/><circle cx="170" cy="49" r="23"/><circle cx="196" cy="55" r="20"/><circle cx="215" cy="70" r="17"/>
+                  <circle cx="139" cy="78" r="16"/><circle cx="170" cy="72" r="19"/><circle cx="202" cy="78" r="16"/>
+                </g>
+                <path d="M170 34c3-12 18-14 24-6-10 1-15 6-17 13z" fill="#f4e3c1" stroke="#3a2417" stroke-width="3" stroke-linejoin="round"/>
+                <path d="M128 99q14-8 28-2M184 97q14-6 28 2" fill="none" stroke="#3a2417" stroke-width="5" stroke-linecap="round"/>
+                <ellipse cx="143" cy="116" rx="13" ry="16" fill="#fff8ea"/><ellipse cx="197" cy="116" rx="13" ry="16" fill="#fff8ea"/>
+                <circle cx="145" cy="118" r="7.5" fill="#24130c"/><circle cx="195" cy="118" r="7.5" fill="#24130c"/>
+                <circle cx="148" cy="114" r="2.6" fill="#fff"/><circle cx="198" cy="114" r="2.6" fill="#fff"/>
+                <ellipse cx="170" cy="164" rx="43" ry="31" fill="#d9a066" stroke="#3a2417" stroke-width="4"/>
+                <ellipse cx="151" cy="160" rx="7" ry="10" fill="#5d301c" transform="rotate(-14 151 160)"/>
+                <ellipse cx="189" cy="160" rx="7" ry="10" fill="#5d301c" transform="rotate(14 189 160)"/>
+                <path d="M150 178q20 13 40 0" fill="none" stroke="#3a2417" stroke-width="4" stroke-linecap="round"/>
+                <circle cx="170" cy="187" r="15" fill="none" stroke="#ffd166" stroke-width="5.5"/>
+                <path d="M118 190q52 20 104 0l-13 40H131z" fill="#159a9c" stroke="#0b3d42" stroke-width="4" stroke-linejoin="round"/>
+                <path d="M154 198h32l-16 28z" fill="#117d82" stroke="#0b3d42" stroke-width="3" stroke-linejoin="round"/>
+                <g fill="#e8fffb"><circle cx="140" cy="207" r="3.5"/><circle cx="200" cy="207" r="3.5"/><circle cx="170" cy="216" r="3.5"/><circle cx="126" cy="198" r="2.8"/><circle cx="214" cy="198" r="2.8"/></g>
+              </g>
+              <g transform="translate(294 158)">
+                <circle r="25" fill="#ffd166" opacity=".24"/>
+                <path d="M-15 14c3-5 4-10 4-17 0-9 5-15 11-15s11 6 11 15c0 7 1 12 4 17z" fill="#ffd166" stroke="#7a4a08" stroke-width="3.5" stroke-linejoin="round"/>
+                <path d="M-17 14h34" stroke="#7a4a08" stroke-width="4" stroke-linecap="round"/><circle cy="20" r="5" fill="#f2a65a" stroke="#7a4a08" stroke-width="2.5"/>
+                <circle cy="-22" r="4" fill="#fff1d6" stroke="#7a4a08" stroke-width="2.5"/>
+                <path d="M-28-22l3 7 7 3-7 3-3 7-3-7-7-3 7-3zM27-28l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#fff1d6"/>
+              </g>
+              <g stroke="#7fc46a" stroke-width="3" stroke-linecap="round"><path d="M22 230l5-16M34 230l-3-13M306 230l5-16M320 230l-3-13M78 230l4-12M262 230l4-12"/></g>
+            </svg></span>
+          <span class="mg-body"><span class="mg-title">Wooly the Bull</span><span class="mg-hook">Everyone assumes Wooly is mean because he&#x27;s a bull.</span></span>
+        </a>
+        <a class="mg-card" href="../survivor-valley/">
+          <span class="mg-art"><svg class="card-svg" viewBox="0 0 340 230" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="sv-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f2a65a"/><stop offset=".55" stop-color="#c96f4a"/><stop offset="1" stop-color="#5d4037"/></linearGradient>
+    <radialGradient id="sv-gas" cx=".5" cy=".5" r=".5"><stop offset=".72" stop-color="#39ff6a" stop-opacity="0"/><stop offset=".92" stop-color="#39ff6a" stop-opacity=".35"/><stop offset="1" stop-color="#39ff6a" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect width="340" height="230" fill="url(#sv-sky)"/>
+  <circle cx="66" cy="52" r="24" fill="#ffe3a3"/>
+  <path d="M0 150 Q80 108 170 138 T340 128 V230 H0 Z" fill="#3d5a3a"/>
+  <path d="M0 178 Q110 146 220 168 T340 160 V230 H0 Z" fill="#2c4630"/>
+  <g fill="#22331f"><path d="M28 168l10-34 10 34z"/><path d="M44 174l8-26 8 26z"/><path d="M286 158l10-32 10 32z"/><path d="M306 166l8-24 8 24z"/></g>
+  <g><rect x="120" y="150" width="52" height="34" fill="#6b4a2f"/><path d="M114 152l32-20 32 20z" fill="#402a18"/><rect x="140" y="164" width="12" height="20" fill="#2c1c10"/><rect x="126" y="158" width="10" height="9" fill="#ffd94d"/></g>
+  <g><rect x="222" y="168" width="40" height="15" rx="6" fill="#7d8a93"/><rect x="230" y="158" width="22" height="11" rx="4" fill="#93a5b1"/><circle cx="232" cy="184" r="6" fill="#14181d"/><circle cx="254" cy="184" r="6" fill="#14181d"/></g>
+  <path d="M96 230 L150 190 H196 L262 230 Z" fill="#57504a"/>
+  <circle cx="170" cy="122" r="118" fill="url(#sv-gas)"/>
+</svg></span>
+          <span class="mg-body"><span class="mg-title">Survivor Valley</span><span class="mg-hook">You and 23 bot survivors drop into a rural valley town — houses, wrecked cars and one lonely gas station.</span></span>
+        </a>
+        <a class="mg-card" href="../sea-snake/">
+          <span class="mg-art"><svg class="card-svg" viewBox="0 0 340 230" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="ss-sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0e3a5c"/><stop offset=".5" stop-color="#082642"/><stop offset="1" stop-color="#04101f"/></linearGradient>
+    <radialGradient id="ss-glow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#c9a7ff" stop-opacity=".95"/><stop offset=".55" stop-color="#9146ff" stop-opacity=".45"/><stop offset="1" stop-color="#9146ff" stop-opacity="0"/></radialGradient>
+    <radialGradient id="ss-orb" cx=".42" cy=".38" r=".7"><stop offset="0" stop-color="#fffbe0"/><stop offset=".6" stop-color="#ffd166"/><stop offset="1" stop-color="#e09b1f"/></radialGradient>
+    <linearGradient id="ss-body" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7b2ff7"/><stop offset=".55" stop-color="#9146ff"/><stop offset="1" stop-color="#b18cff"/></linearGradient>
+  </defs>
+  <rect width="340" height="230" fill="url(#ss-sea)"/>
+  <g fill="#bfe3ff" opacity=".07"><path d="M40 0l34 0-14 150-30 0z"/><path d="M150 0l26 0-8 120-24 0z"/><path d="M268 0l30 0-12 140-26 0z"/></g>
+  <g fill="#e8fbff"><circle cx="30" cy="26" r="1.8"/><circle cx="88" cy="14" r="1.4"/><circle cx="196" cy="22" r="1.8"/><circle cx="262" cy="40" r="1.4"/><circle cx="318" cy="18" r="1.8"/><circle cx="140" cy="44" r="1.3"/></g>
+  <g fill="#dff4ff" opacity=".5"><circle cx="52" cy="150" r="3"/><circle cx="66" cy="128" r="2.2"/><circle cx="298" cy="120" r="2.6"/><circle cx="286" cy="96" r="1.9"/><circle cx="238" cy="176" r="2.2"/></g>
+  <!-- the Jersey Devil, deep below -->
+  <g opacity=".85">
+    <path d="M252 226q6-26-4-40 10 2 16 10 10-8 20-4-6 8-4 16 12 4 16 18z" fill="#2a0a12"/>
+    <path d="M258 196q14-10 30-2" fill="none" stroke="#2a0a12" stroke-width="5" stroke-linecap="round"/>
+    <circle cx="266" cy="203" r="2.4" fill="#ff3b30"/><circle cx="282" cy="201" r="2.4" fill="#ff3b30"/>
+    <path d="M254 188l-6-10M292 190l7-9" stroke="#2a0a12" stroke-width="4" stroke-linecap="round"/>
+  </g>
+  <!-- reef floor silhouettes -->
+  <path d="M0 214q40-14 84-6 50-12 96-2 60-10 100 0 34-6 60 2v22H0z" fill="#03101d"/>
+  <g stroke="#0d2f47" stroke-width="5" stroke-linecap="round" fill="none"><path d="M18 218q2-18-4-28M20 200q-12-6-16-16M22 202q10-10 10-20M322 218q-2-16 4-26M320 202q12-6 15-15"/></g>
+  <g fill="#123f57"><ellipse cx="58" cy="216" rx="16" ry="7"/><ellipse cx="238" cy="220" rx="20" ry="8"/></g>
+  <!-- scattered orbs -->
+  <g><circle cx="70" cy="86" r="17" fill="url(#ss-glow)"/><circle cx="70" cy="86" r="6" fill="url(#ss-orb)"/><circle cx="128" cy="52" r="13" fill="url(#ss-glow)"/><circle cx="128" cy="52" r="4.6" fill="url(#ss-orb)"/><circle cx="238" cy="66" r="15" fill="url(#ss-glow)"/><circle cx="238" cy="66" r="5.4" fill="url(#ss-orb)"/><circle cx="300" cy="150" r="12" fill="url(#ss-glow)"/><circle cx="300" cy="150" r="4.2" fill="url(#ss-orb)"/><circle cx="42" cy="196" r="11" fill="url(#ss-glow)"/><circle cx="42" cy="196" r="4" fill="url(#ss-orb)"/></g>
+  <!-- the sensi snake: purple-gold, bold S-curve -->
+  <path d="M-8 178 C60 178 62 108 128 106 C196 104 190 44 262 40" fill="none" stroke="#2a0a4a" stroke-width="37" stroke-linecap="round" opacity=".55"/>
+  <path d="M-8 174 C60 174 62 104 128 102 C196 100 190 40 262 36" fill="none" stroke="url(#ss-body)" stroke-width="30" stroke-linecap="round"/>
+  <path d="M-8 174 C60 174 62 104 128 102 C196 100 190 40 262 36" fill="none" stroke="#ffd166" stroke-width="8" stroke-linecap="round" stroke-dasharray="0.1 25" opacity=".9"/>
+  <g>
+    <circle cx="276" cy="35" r="34" fill="url(#ss-glow)"/>
+    <circle cx="276" cy="35" r="21" fill="#9146ff" stroke="#ffd166" stroke-width="4"/>
+    <path d="M262 22q14-12 28 0" fill="none" stroke="#ffd166" stroke-width="4" stroke-linecap="round"/>
+    <ellipse cx="269" cy="33" rx="5.4" ry="6.6" fill="#fff8ea"/><ellipse cx="284" cy="33" rx="5.4" ry="6.6" fill="#fff8ea"/>
+    <circle cx="270" cy="35" r="3.2" fill="#160a2e"/><circle cx="285" cy="35" r="3.2" fill="#160a2e"/>
+    <circle cx="271" cy="33" r="1.2" fill="#fff"/><circle cx="286" cy="33" r="1.2" fill="#fff"/>
+    <path d="M296 30l14-6M296 38l14 3" stroke="#ff5d8f" stroke-width="3" stroke-linecap="round"/>
+  </g>
+  <g fill="#fff3a6"><path d="M104 158l2 6 6 2-6 2-2 6-2-6-6-2 6-2zM206 148l1.6 5 5 1.6-5 1.6-1.6 5-1.6-5-5-1.6 5-1.6z"/></g>
+</svg></span>
+          <span class="mg-body"><span class="mg-title">Sea Snake</span><span class="mg-hook">Pilot a glowing sea snake through a live reef — eat, grow enormous, and coil-trap your rivals as you…</span></span>
+        </a>
         <a class="mg-card" href="../dyno-theft-auto/">
           <span class="mg-art"><svg class="card-svg" viewBox="0 0 340 230" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
 <defs>
@@ -273,103 +408,6 @@
 <g fill="#fff3a6"><path d="M196 132l2 7 7 2-7 2-2 7-2-7-7-2 7-2zM48 42l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/></g>
 </svg></span>
           <span class="mg-body"><span class="mg-title">Dyno Theft Auto</span><span class="mg-hook">Everyone in Dyno City is a dinosaur. Roam the city on foot or steal a car, chomp your neighbors, rack…</span></span>
-        </a>
-        <a class="mg-card" href="../wooly-the-bull/">
-          <span class="mg-art"><svg class="card-svg" viewBox="0 0 340 230" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
-              <defs>
-                <linearGradient id="woolySky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2e1a47"/><stop offset=".42" stop-color="#a63d63"/><stop offset=".74" stop-color="#f2a65a"/><stop offset="1" stop-color="#ffd166"/></linearGradient>
-                <linearGradient id="woolyHill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3f7d4e"/><stop offset="1" stop-color="#173d28"/></linearGradient>
-              </defs>
-              <rect width="340" height="230" fill="url(#woolySky)"/>
-              <circle cx="170" cy="142" r="58" fill="#ffd166" opacity=".92"/>
-              <g fill="#fff1d6" opacity=".28"><ellipse cx="58" cy="54" rx="42" ry="9"/><ellipse cx="286" cy="72" rx="48" ry="10"/><ellipse cx="248" cy="34" rx="30" ry="7"/></g>
-              <g stroke="#2a173d" stroke-width="2.5" fill="none"><path d="M-4 8 Q82 42 170 18"/><path d="M170 18 Q258 42 344 8"/></g>
-              <g stroke="#2a173d" stroke-width="1.4" stroke-linejoin="round">
-                <path d="M22 16h20l-10 18z" fill="#159a9c"/><path d="M56 24h20l-10 18z" fill="#ffd166"/><path d="M92 27h20l-10 18z" fill="#ef476f"/><path d="M128 24h20l-10 18z" fill="#fff1d6"/>
-                <path d="M192 24h20l-10 18z" fill="#159a9c"/><path d="M228 27h20l-10 18z" fill="#ffd166"/><path d="M264 24h20l-10 18z" fill="#ef476f"/><path d="M298 16h20l-10 18z" fill="#fff1d6"/>
-              </g>
-              <path d="M0 164 Q70 132 142 160 Q218 188 340 148 L340 230 L0 230Z" fill="#5b3a63" opacity=".72"/>
-              <path d="M0 190 Q76 158 170 184 Q262 208 340 178 L340 230 L0 230Z" fill="url(#woolyHill)"/>
-              <g stroke="#3a2417" stroke-width="5" stroke-linecap="round"><path d="M0 198h104M236 198h104M0 214h92M248 214h92"/><path d="M18 184v42M58 188v40M282 188v40M322 184v42"/></g>
-              <g>
-                <path d="M116 84C80 82 56 62 48 28c24 20 46 29 72 34z" fill="#f4e3c1" stroke="#3a2417" stroke-width="4" stroke-linejoin="round"/>
-                <path d="M224 84c36-2 60-22 68-56-24 20-46 29-72 34z" fill="#f4e3c1" stroke="#3a2417" stroke-width="4" stroke-linejoin="round"/>
-                <ellipse cx="101" cy="107" rx="30" ry="15" fill="#5d301c" stroke="#3a2417" stroke-width="4" transform="rotate(-24 101 107)"/>
-                <ellipse cx="239" cy="107" rx="30" ry="15" fill="#5d301c" stroke="#3a2417" stroke-width="4" transform="rotate(24 239 107)"/>
-                <ellipse cx="104" cy="108" rx="17" ry="7" fill="#d98c7a" transform="rotate(-24 104 108)"/>
-                <ellipse cx="236" cy="108" rx="17" ry="7" fill="#d98c7a" transform="rotate(24 236 108)"/>
-                <path d="M112 80c0-22 26-36 58-36s58 14 58 36c0 34-9 54-19 72-10 25-19 40-39 40s-29-15-39-40c-10-18-19-38-19-72z" fill="#7a3f22" stroke="#3a2417" stroke-width="5"/>
-                <path d="M170 44c32 0 58 14 58 36 0 34-9 54-19 72-8 20-15 34-28 38 18-30 24-88 12-146z" fill="#65331d" opacity=".55"/>
-                <g fill="#f4e3c1" stroke="#3a2417" stroke-width="3.5">
-                  <circle cx="126" cy="70" r="17"/><circle cx="145" cy="55" r="20"/><circle cx="170" cy="49" r="23"/><circle cx="196" cy="55" r="20"/><circle cx="215" cy="70" r="17"/>
-                  <circle cx="139" cy="78" r="16"/><circle cx="170" cy="72" r="19"/><circle cx="202" cy="78" r="16"/>
-                </g>
-                <path d="M170 34c3-12 18-14 24-6-10 1-15 6-17 13z" fill="#f4e3c1" stroke="#3a2417" stroke-width="3" stroke-linejoin="round"/>
-                <path d="M128 99q14-8 28-2M184 97q14-6 28 2" fill="none" stroke="#3a2417" stroke-width="5" stroke-linecap="round"/>
-                <ellipse cx="143" cy="116" rx="13" ry="16" fill="#fff8ea"/><ellipse cx="197" cy="116" rx="13" ry="16" fill="#fff8ea"/>
-                <circle cx="145" cy="118" r="7.5" fill="#24130c"/><circle cx="195" cy="118" r="7.5" fill="#24130c"/>
-                <circle cx="148" cy="114" r="2.6" fill="#fff"/><circle cx="198" cy="114" r="2.6" fill="#fff"/>
-                <ellipse cx="170" cy="164" rx="43" ry="31" fill="#d9a066" stroke="#3a2417" stroke-width="4"/>
-                <ellipse cx="151" cy="160" rx="7" ry="10" fill="#5d301c" transform="rotate(-14 151 160)"/>
-                <ellipse cx="189" cy="160" rx="7" ry="10" fill="#5d301c" transform="rotate(14 189 160)"/>
-                <path d="M150 178q20 13 40 0" fill="none" stroke="#3a2417" stroke-width="4" stroke-linecap="round"/>
-                <circle cx="170" cy="187" r="15" fill="none" stroke="#ffd166" stroke-width="5.5"/>
-                <path d="M118 190q52 20 104 0l-13 40H131z" fill="#159a9c" stroke="#0b3d42" stroke-width="4" stroke-linejoin="round"/>
-                <path d="M154 198h32l-16 28z" fill="#117d82" stroke="#0b3d42" stroke-width="3" stroke-linejoin="round"/>
-                <g fill="#e8fffb"><circle cx="140" cy="207" r="3.5"/><circle cx="200" cy="207" r="3.5"/><circle cx="170" cy="216" r="3.5"/><circle cx="126" cy="198" r="2.8"/><circle cx="214" cy="198" r="2.8"/></g>
-              </g>
-              <g transform="translate(294 158)">
-                <circle r="25" fill="#ffd166" opacity=".24"/>
-                <path d="M-15 14c3-5 4-10 4-17 0-9 5-15 11-15s11 6 11 15c0 7 1 12 4 17z" fill="#ffd166" stroke="#7a4a08" stroke-width="3.5" stroke-linejoin="round"/>
-                <path d="M-17 14h34" stroke="#7a4a08" stroke-width="4" stroke-linecap="round"/><circle cy="20" r="5" fill="#f2a65a" stroke="#7a4a08" stroke-width="2.5"/>
-                <circle cy="-22" r="4" fill="#fff1d6" stroke="#7a4a08" stroke-width="2.5"/>
-                <path d="M-28-22l3 7 7 3-7 3-3 7-3-7-7-3 7-3zM27-28l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#fff1d6"/>
-              </g>
-              <g stroke="#7fc46a" stroke-width="3" stroke-linecap="round"><path d="M22 230l5-16M34 230l-3-13M306 230l5-16M320 230l-3-13M78 230l4-12M262 230l4-12"/></g>
-            </svg></span>
-          <span class="mg-body"><span class="mg-title">Wooly the Bull</span><span class="mg-hook">Everyone assumes Wooly is mean because he&#x27;s a bull. He&#x27;s not.</span></span>
-        </a>
-        <a class="mg-card" href="../sea-snake/">
-          <span class="mg-art"><svg class="card-svg" viewBox="0 0 340 230" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
-  <defs>
-    <linearGradient id="ss-sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0e3a5c"/><stop offset=".5" stop-color="#082642"/><stop offset="1" stop-color="#04101f"/></linearGradient>
-    <radialGradient id="ss-glow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#c9a7ff" stop-opacity=".95"/><stop offset=".55" stop-color="#9146ff" stop-opacity=".45"/><stop offset="1" stop-color="#9146ff" stop-opacity="0"/></radialGradient>
-    <radialGradient id="ss-orb" cx=".42" cy=".38" r=".7"><stop offset="0" stop-color="#fffbe0"/><stop offset=".6" stop-color="#ffd166"/><stop offset="1" stop-color="#e09b1f"/></radialGradient>
-    <linearGradient id="ss-body" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7b2ff7"/><stop offset=".55" stop-color="#9146ff"/><stop offset="1" stop-color="#b18cff"/></linearGradient>
-  </defs>
-  <rect width="340" height="230" fill="url(#ss-sea)"/>
-  <g fill="#bfe3ff" opacity=".07"><path d="M40 0l34 0-14 150-30 0z"/><path d="M150 0l26 0-8 120-24 0z"/><path d="M268 0l30 0-12 140-26 0z"/></g>
-  <g fill="#e8fbff"><circle cx="30" cy="26" r="1.8"/><circle cx="88" cy="14" r="1.4"/><circle cx="196" cy="22" r="1.8"/><circle cx="262" cy="40" r="1.4"/><circle cx="318" cy="18" r="1.8"/><circle cx="140" cy="44" r="1.3"/></g>
-  <g fill="#dff4ff" opacity=".5"><circle cx="52" cy="150" r="3"/><circle cx="66" cy="128" r="2.2"/><circle cx="298" cy="120" r="2.6"/><circle cx="286" cy="96" r="1.9"/><circle cx="238" cy="176" r="2.2"/></g>
-  <!-- the Jersey Devil, deep below -->
-  <g opacity=".85">
-    <path d="M252 226q6-26-4-40 10 2 16 10 10-8 20-4-6 8-4 16 12 4 16 18z" fill="#2a0a12"/>
-    <path d="M258 196q14-10 30-2" fill="none" stroke="#2a0a12" stroke-width="5" stroke-linecap="round"/>
-    <circle cx="266" cy="203" r="2.4" fill="#ff3b30"/><circle cx="282" cy="201" r="2.4" fill="#ff3b30"/>
-    <path d="M254 188l-6-10M292 190l7-9" stroke="#2a0a12" stroke-width="4" stroke-linecap="round"/>
-  </g>
-  <!-- reef floor silhouettes -->
-  <path d="M0 214q40-14 84-6 50-12 96-2 60-10 100 0 34-6 60 2v22H0z" fill="#03101d"/>
-  <g stroke="#0d2f47" stroke-width="5" stroke-linecap="round" fill="none"><path d="M18 218q2-18-4-28M20 200q-12-6-16-16M22 202q10-10 10-20M322 218q-2-16 4-26M320 202q12-6 15-15"/></g>
-  <g fill="#123f57"><ellipse cx="58" cy="216" rx="16" ry="7"/><ellipse cx="238" cy="220" rx="20" ry="8"/></g>
-  <!-- scattered orbs -->
-  <g><circle cx="70" cy="86" r="17" fill="url(#ss-glow)"/><circle cx="70" cy="86" r="6" fill="url(#ss-orb)"/><circle cx="128" cy="52" r="13" fill="url(#ss-glow)"/><circle cx="128" cy="52" r="4.6" fill="url(#ss-orb)"/><circle cx="238" cy="66" r="15" fill="url(#ss-glow)"/><circle cx="238" cy="66" r="5.4" fill="url(#ss-orb)"/><circle cx="300" cy="150" r="12" fill="url(#ss-glow)"/><circle cx="300" cy="150" r="4.2" fill="url(#ss-orb)"/><circle cx="42" cy="196" r="11" fill="url(#ss-glow)"/><circle cx="42" cy="196" r="4" fill="url(#ss-orb)"/></g>
-  <!-- the sensi snake: purple-gold, bold S-curve -->
-  <path d="M-8 178 C60 178 62 108 128 106 C196 104 190 44 262 40" fill="none" stroke="#2a0a4a" stroke-width="37" stroke-linecap="round" opacity=".55"/>
-  <path d="M-8 174 C60 174 62 104 128 102 C196 100 190 40 262 36" fill="none" stroke="url(#ss-body)" stroke-width="30" stroke-linecap="round"/>
-  <path d="M-8 174 C60 174 62 104 128 102 C196 100 190 40 262 36" fill="none" stroke="#ffd166" stroke-width="8" stroke-linecap="round" stroke-dasharray="0.1 25" opacity=".9"/>
-  <g>
-    <circle cx="276" cy="35" r="34" fill="url(#ss-glow)"/>
-    <circle cx="276" cy="35" r="21" fill="#9146ff" stroke="#ffd166" stroke-width="4"/>
-    <path d="M262 22q14-12 28 0" fill="none" stroke="#ffd166" stroke-width="4" stroke-linecap="round"/>
-    <ellipse cx="269" cy="33" rx="5.4" ry="6.6" fill="#fff8ea"/><ellipse cx="284" cy="33" rx="5.4" ry="6.6" fill="#fff8ea"/>
-    <circle cx="270" cy="35" r="3.2" fill="#160a2e"/><circle cx="285" cy="35" r="3.2" fill="#160a2e"/>
-    <circle cx="271" cy="33" r="1.2" fill="#fff"/><circle cx="286" cy="33" r="1.2" fill="#fff"/>
-    <path d="M296 30l14-6M296 38l14 3" stroke="#ff5d8f" stroke-width="3" stroke-linecap="round"/>
-  </g>
-  <g fill="#fff3a6"><path d="M104 158l2 6 6 2-6 2-2 6-2-6-6-2 6-2zM206 148l1.6 5 5 1.6-5 1.6-1.6 5-1.6-5-5-1.6 5-1.6z"/></g>
-</svg></span>
-          <span class="mg-body"><span class="mg-title">Sea Snake</span><span class="mg-hook">Pilot a glowing sea snake through a live reef — eat, grow enormous, and coil-trap your rivals as you…</span></span>
         </a>
         <a class="mg-card" href="../sea-serpent/">
           <span class="mg-art"><svg class="card-svg" viewBox="0 0 340 230" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
@@ -513,7 +551,7 @@
 <g fill="#0e3a44"><path d="M8 230q2-22 12-30 2 16 8 22 4-14 12-20 4 14 2 28zM300 230q0-18 10-26 3 14 8 18 5-12 12-16 4 12 3 24z"/></g>
 <g fill="#8ff2d8"><circle cx="52" cy="196" r="2.6"/><circle cx="150" cy="52" r="2.4"/><circle cx="246" cy="126" r="2.6"/><circle cx="120" cy="206" r="2.2"/></g>
 </svg></span>
-          <span class="mg-body"><span class="mg-title">Corpse Run</span><span class="mg-hook">Benedict died. Again. Sprint back to your corpse as a ghost — jump the raptors, dodge the vipers,…</span></span>
+          <span class="mg-body"><span class="mg-title">Corpse Run</span><span class="mg-hook">Benedict died. Again. Sprint back to your corpse as a ghost — jump the raptors, dodge the vipers…</span></span>
         </a>
         <a class="mg-card" href="../surfing-poverty/">
           <span class="mg-art"><svg class="card-svg" viewBox="0 0 340 230" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
@@ -1134,7 +1172,7 @@
 <path d="M244 178q8-36 56-38 38 2 42 32-16-10-28 0-12-12-24 0-12-12-24 0-12-8-22 6Z" fill="#12b5a5"/>
 </g>
 </svg></span>
-          <span class="mg-body"><span class="mg-title">South Jersey Flair</span><span class="mg-hook">The shore&#x27;s memory game: the bartender performs a flair routine — bottle flips, tin tosses, high…</span></span>
+          <span class="mg-body"><span class="mg-title">South Jersey Flair</span><span class="mg-hook">The shore&#x27;s memory game: the bartender performs a flair routine — bottle flips, tin tosses, high pours.</span></span>
         </a>
         <a class="mg-card" href="../velvet/">
           <span class="mg-art"><svg class="card-svg" viewBox="0 0 340 230" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
@@ -1338,24 +1376,6 @@
 </svg></span>
           <span class="mg-body"><span class="mg-title">Professional Toilet Racers</span><span class="mg-hook">A dead-serious Formula 1 spoof: six substantial professionals racing custom-painted porcelain.</span></span>
         </a>
-        <a class="mg-card" href="../survivor-valley/">
-          <span class="mg-art"><svg class="card-svg" viewBox="0 0 340 230" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
-  <defs>
-    <linearGradient id="sv-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f2a65a"/><stop offset=".55" stop-color="#c96f4a"/><stop offset="1" stop-color="#5d4037"/></linearGradient>
-    <radialGradient id="sv-gas" cx=".5" cy=".5" r=".5"><stop offset=".72" stop-color="#39ff6a" stop-opacity="0"/><stop offset=".92" stop-color="#39ff6a" stop-opacity=".35"/><stop offset="1" stop-color="#39ff6a" stop-opacity="0"/></radialGradient>
-  </defs>
-  <rect width="340" height="230" fill="url(#sv-sky)"/>
-  <circle cx="66" cy="52" r="24" fill="#ffe3a3"/>
-  <path d="M0 150 Q80 108 170 138 T340 128 V230 H0 Z" fill="#3d5a3a"/>
-  <path d="M0 178 Q110 146 220 168 T340 160 V230 H0 Z" fill="#2c4630"/>
-  <g fill="#22331f"><path d="M28 168l10-34 10 34z"/><path d="M44 174l8-26 8 26z"/><path d="M286 158l10-32 10 32z"/><path d="M306 166l8-24 8 24z"/></g>
-  <g><rect x="120" y="150" width="52" height="34" fill="#6b4a2f"/><path d="M114 152l32-20 32 20z" fill="#402a18"/><rect x="140" y="164" width="12" height="20" fill="#2c1c10"/><rect x="126" y="158" width="10" height="9" fill="#ffd94d"/></g>
-  <g><rect x="222" y="168" width="40" height="15" rx="6" fill="#7d8a93"/><rect x="230" y="158" width="22" height="11" rx="4" fill="#93a5b1"/><circle cx="232" cy="184" r="6" fill="#14181d"/><circle cx="254" cy="184" r="6" fill="#14181d"/></g>
-  <path d="M96 230 L150 190 H196 L262 230 Z" fill="#57504a"/>
-  <circle cx="170" cy="122" r="118" fill="url(#sv-gas)"/>
-</svg></span>
-          <span class="mg-body"><span class="mg-title">Survivor Valley</span><span class="mg-hook">You and 23 bot survivors drop into a rural valley town — houses, wrecked cars and one lonely gas…</span></span>
-        </a>
         <a class="mg-card" href="../number-garden/">
           <span class="mg-art"><svg class="card-svg" viewBox="0 0 340 230" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><defs><linearGradient id="ng-bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fdfef6"/><stop offset="1" stop-color="#d9ecc9"/></linearGradient><linearGradient id="ng-gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe066"/><stop offset="1" stop-color="#f0ad1d"/></linearGradient></defs><rect width="340" height="230" fill="url(#ng-bg)"/><circle cx="312" cy="18" r="46" fill="#b9d3a8" opacity=".35"/><circle cx="18" cy="216" r="38" fill="#b9d3a8" opacity=".3"/><rect x="47" y="35" width="190" height="52" rx="11" fill="#ffd23f" opacity=".28"/><rect x="56" y="8" width="34" height="23" rx="7" fill="#2f7a3d"/><text x="73" y="24" font-family="Avenir Next,Segoe UI,sans-serif" font-size="13" font-weight="800" fill="#ffffff" text-anchor="middle">24</text><rect x="102" y="8" width="34" height="23" rx="7" fill="#2f7a3d"/><text x="119" y="24" font-family="Avenir Next,Segoe UI,sans-serif" font-size="13" font-weight="800" fill="#ffffff" text-anchor="middle">22</text><rect x="148" y="8" width="34" height="23" rx="7" fill="#2f7a3d"/><text x="165" y="24" font-family="Avenir Next,Segoe UI,sans-serif" font-size="13" font-weight="800" fill="#ffffff" text-anchor="middle">16</text><rect x="194" y="8" width="34" height="23" rx="7" fill="#2f7a3d"/><text x="211" y="24" font-family="Avenir Next,Segoe UI,sans-serif" font-size="13" font-weight="800" fill="#ffffff" text-anchor="middle">20</text><rect x="52" y="40" width="42" height="42" rx="8" fill="#dceccf" stroke="#b9d3a8" stroke-width="2"/><text x="73" y="69" font-family="Avenir Next,Segoe UI,sans-serif" font-size="21" font-weight="800" fill="#2f4632" text-anchor="middle">7</text><rect x="98" y="40" width="42" height="42" rx="8" fill="#fffef9" stroke="#b9d3a8" stroke-width="2"/><text x="119" y="69" font-family="Avenir Next,Segoe UI,sans-serif" font-size="21" font-weight="800" fill="#2f4632" text-anchor="middle">3</text><rect x="144" y="40" width="42" height="42" rx="8" fill="#fffef9" stroke="#b9d3a8" stroke-width="2"/><text x="165" y="69" font-family="Avenir Next,Segoe UI,sans-serif" font-size="21" font-weight="800" fill="#2f4632" text-anchor="middle">5</text><rect x="190" y="40" width="42" height="42" rx="8" fill="#fffef9" stroke="#b9d3a8" stroke-width="2"/><text x="211" y="69" font-family="Avenir Next,Segoe UI,sans-serif" font-size="21" font-weight="800" fill="#2f4632" text-anchor="middle">2</text><rect x="52" y="86" width="42" height="42" rx="8" fill="#fffef9" stroke="#b9d3a8" stroke-width="2"/><text x="73" y="115" font-family="Avenir Next,Segoe UI,sans-serif" font-size="21" font-weight="800" fill="#2f4632" text-anchor="middle">4</text><rect x="98" y="86" width="42" height="42" rx="8" fill="#dceccf" stroke="#b9d3a8" stroke-width="2"/><text x="119" y="115" font-family="Avenir Next,Segoe UI,sans-serif" font-size="21" font-weight="800" fill="#2f4632" text-anchor="middle">9</text><rect x="144" y="86" width="42" height="42" rx="8" fill="#fffef9" stroke="#b9d3a8" stroke-width="2"/><circle cx="165" cy="107" r="2.4" fill="#b9d3a8"/><rect x="190" y="86" width="42" height="42" rx="8" fill="#fffef9" stroke="#b9d3a8" stroke-width="2"/><text x="211" y="115" font-family="Avenir Next,Segoe UI,sans-serif" font-size="21" font-weight="800" fill="#2f4632" text-anchor="middle">6</text><rect x="52" y="132" width="42" height="42" rx="8" fill="#fffef9" stroke="#b9d3a8" stroke-width="2"/><circle cx="73" cy="153" r="2.4" fill="#b9d3a8"/><rect x="98" y="132" width="42" height="42" rx="8" fill="#fffef9" stroke="#b9d3a8" stroke-width="2"/><text x="119" y="161" font-family="Avenir Next,Segoe UI,sans-serif" font-size="21" font-weight="800" fill="#2f4632" text-anchor="middle">2</text><rect x="144" y="132" width="42" height="42" rx="8" fill="#dceccf" stroke="#b9d3a8" stroke-width="2"/><text x="165" y="161" font-family="Avenir Next,Segoe UI,sans-serif" font-size="21" font-weight="800" fill="#2f4632" text-anchor="middle">6</text><rect x="190" y="132" width="42" height="42" rx="8" fill="#fffef9" stroke="#b9d3a8" stroke-width="2"/><text x="211" y="161" font-family="Avenir Next,Segoe UI,sans-serif" font-size="21" font-weight="800" fill="#2f4632" text-anchor="middle">3</text><rect x="52" y="178" width="42" height="42" rx="8" fill="#dceccf" stroke="#b9d3a8" stroke-width="2"/><text x="73" y="207" font-family="Avenir Next,Segoe UI,sans-serif" font-size="21" font-weight="800" fill="#2f4632" text-anchor="middle">5</text><rect x="98" y="178" width="42" height="42" rx="8" fill="#fffef9" stroke="#b9d3a8" stroke-width="2"/><circle cx="119" cy="199" r="2.4" fill="#b9d3a8"/><rect x="144" y="178" width="42" height="42" rx="8" fill="#fffef9" stroke="#b9d3a8" stroke-width="2"/><text x="165" y="207" font-family="Avenir Next,Segoe UI,sans-serif" font-size="21" font-weight="800" fill="#2f4632" text-anchor="middle">4</text><rect x="190" y="178" width="42" height="42" rx="8" fill="#fffef9" stroke="#b9d3a8" stroke-width="2"/><circle cx="211" cy="199" r="2.4" fill="#b9d3a8"/><rect x="246" y="50" width="34" height="23" rx="7" fill="url(#ng-gold)"/><text x="263" y="66" font-family="Avenir Next,Segoe UI,sans-serif" font-size="13" font-weight="800" fill="#5a3a00" text-anchor="middle">17</text><rect x="246" y="96" width="34" height="23" rx="7" fill="#2f7a3d"/><text x="263" y="112" font-family="Avenir Next,Segoe UI,sans-serif" font-size="13" font-weight="800" fill="#ffffff" text-anchor="middle">20</text><rect x="246" y="142" width="34" height="23" rx="7" fill="#2f7a3d"/><text x="263" y="158" font-family="Avenir Next,Segoe UI,sans-serif" font-size="13" font-weight="800" fill="#ffffff" text-anchor="middle">19</text><rect x="246" y="188" width="34" height="23" rx="7" fill="#2f7a3d"/><text x="263" y="204" font-family="Avenir Next,Segoe UI,sans-serif" font-size="13" font-weight="800" fill="#ffffff" text-anchor="middle">26</text><g stroke="#2f7a3d" stroke-width="3" fill="none" stroke-linecap="round"><path d="M306 66v-16"/></g><g fill="#58b368"><ellipse cx="298" cy="46" rx="9" ry="5" transform="rotate(-28 298 46)"/><ellipse cx="314" cy="46" rx="9" ry="5" transform="rotate(28 314 46)"/></g><g stroke="#2f7a3d" stroke-width="2.6" fill="none" stroke-linecap="round"><path d="M26 214v-12"/></g><g fill="#58b368"><ellipse cx="20" cy="199" rx="7" ry="4" transform="rotate(-28 20 199)"/><ellipse cx="32" cy="199" rx="7" ry="4" transform="rotate(28 32 199)"/></g><g fill="#f0ad1d"><path d="M322 108l1.8 4.6 4.6 1.8-4.6 1.8-1.8 4.6-1.8-4.6-4.6-1.8 4.6-1.8z"/><path d="M30 108l1.4 3.6 3.6 1.4-3.6 1.4-1.4 3.6-1.4-3.6-3.6-1.4 3.6-1.4z"/></g></svg></span>
           <span class="mg-body"><span class="mg-title">Number Garden</span><span class="mg-hook">Sudoku grew a garden. Plant digits so every row and column hits its target sum with no digit…</span></span>
@@ -1366,7 +1386,7 @@
         </a>
         <a class="mg-card" href="../prince-of-pressure/">
           <span class="mg-art"><svg class="card-svg" viewBox="0 0 340 230" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><defs><linearGradient id="pp-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#79c9f2"/><stop offset="1" stop-color="#e6f9ff"/></linearGradient><linearGradient id="pp-roof" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e07a4e"/><stop offset="1" stop-color="#b34a2e"/></linearGradient></defs><rect width="340" height="230" fill="url(#pp-sky)"/><circle cx="304" cy="30" r="19" fill="#ffd94d"/><path d="M0 110 L340 92 V230 H0 Z" fill="url(#pp-roof)"/><g fill="none" stroke="#8f3a20" stroke-width="2" opacity=".45"><path d="M-6 142 q14 -9 28 0 t28 0 t28 0 t28 0 t28 0 t28 0 t28 0 t28 0 t28 0 t28 0 t28 0 t28 0"/><path d="M-6 172 q14 -9 28 0 t28 0 t28 0 t28 0 t28 0 t28 0 t28 0 t28 0 t28 0 t28 0 t28 0 t28 0"/><path d="M-6 202 q14 -9 28 0 t28 0 t28 0 t28 0 t28 0 t28 0 t28 0 t28 0 t28 0 t28 0 t28 0 t28 0"/></g><path d="M0 110 L152 101 L142 158 L118 200 L58 224 L0 230 Z" fill="#5c7a3d" opacity=".92"/><g fill="#54703a"><circle cx="42" cy="152" r="17"/><circle cx="88" cy="184" r="13"/><circle cx="122" cy="128" r="10"/><circle cx="66" cy="214" r="12"/></g><g fill="#688549"><circle cx="52" cy="146" r="7"/><circle cx="96" cy="176" r="6"/><circle cx="116" cy="122" r="5"/></g><path d="M196 120 L142 100 L134 142 Z" fill="#e6f7ff" opacity=".6"/><g fill="#bfe9ff"><circle cx="152" cy="112" r="2.6"/><circle cx="162" cy="128" r="2"/><circle cx="146" cy="130" r="1.8"/><circle cx="170" cy="116" r="1.6"/></g><path d="M248 142 q30 28 10 60" fill="none" stroke="#39424f" stroke-width="3" opacity=".7"/><path d="M233 100 l3 -28 M249 100 l-2 -28" stroke="#2e3440" stroke-width="7" stroke-linecap="round"/><rect x="226" y="34" width="27" height="40" rx="7" fill="#cfe33d"/><rect x="226" y="56" width="27" height="5" fill="#dfe6ec"/><path d="M239.5 42 v11 M235 45.5 h9" stroke="#e8eef2" stroke-width="2.4"/><circle cx="239" cy="21" r="13" fill="#f2c49b"/><path d="M226 19 a13 13 0 0 1 26 0 z" fill="#232a35"/><rect x="249" y="14" width="17" height="5" rx="2.5" fill="#232a35"/><path d="M229 44 L203 118" stroke="#f2c49b" stroke-width="6" stroke-linecap="round"/><path d="M203 118 L194 121" stroke="#39424f" stroke-width="4.5" stroke-linecap="round"/><g fill="#ffffff"><path d="M292 128 l1.8 4.6 4.6 1.8 -4.6 1.8 -1.8 4.6 -1.8 -4.6 -4.6 -1.8 4.6 -1.8 z"/><path d="M316 168 l1.4 3.6 3.6 1.4 -3.6 1.4 -1.4 3.6 -1.4 -3.6 -3.6 -1.4 3.6 -1.4 z"/></g></svg></span>
-          <span class="mg-body"><span class="mg-title">Prince of Pressure</span><span class="mg-hook">Eric&#x27;s Florida Jobs #1: a pressure washer, a ladder, and a terracotta roof buried in algae-green…</span></span>
+          <span class="mg-body"><span class="mg-title">Prince of Pressure</span><span class="mg-hook">Eric&#x27;s Florida Jobs #1: a pressure washer, a ladder, and a terracotta roof buried in algae-green grime.</span></span>
         </a>
         <a class="mg-card" href="../coconut-climb/">
           <span class="mg-art"><svg class="card-svg" viewBox="0 0 340 230" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><defs><linearGradient id="cc-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#79c9f2"/><stop offset="1" stop-color="#e6f9ff"/></linearGradient><linearGradient id="cc-grass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#69b96a"/><stop offset="1" stop-color="#3f9142"/></linearGradient></defs><rect width="340" height="230" fill="url(#cc-sky)"/><circle cx="36" cy="30" r="17" fill="#ffd94d"/><rect y="158" width="340" height="72" fill="url(#cc-grass)"/><path d="M262 172 C266 138 270 116 278 96" fill="none" stroke="#8a5a33" stroke-width="9" stroke-linecap="round"/><g fill="none" stroke="#2f9e4f" stroke-width="4.5" stroke-linecap="round"><path d="M278 94 q-26 -18 -44 -6"/><path d="M278 94 q-4 -26 10 -36"/><path d="M278 94 q24 -14 40 0"/><path d="M278 94 q22 0 30 14"/></g><g fill="#6e4a2f" stroke="#4a2c14" stroke-width="1.6"><circle cx="270" cy="102" r="6"/><circle cx="282" cy="106" r="5.5"/></g><path d="M104 170 C110 122 117 84 128 52" fill="none" stroke="#8a5a33" stroke-width="11" stroke-linecap="round"/><g fill="none" stroke="#2f9e4f" stroke-width="5" stroke-linecap="round"><path d="M128 50 q-38 -22 -62 -6"/><path d="M128 50 q-28 -30 -52 -26"/><path d="M128 50 q-6 -34 14 -44"/><path d="M128 50 q22 -28 44 -24"/><path d="M128 50 q36 -16 52 2"/><path d="M128 50 q30 2 40 18"/></g><g fill="#6e4a2f" stroke="#4a2c14" stroke-width="1.6"><circle cx="118" cy="58" r="7"/><circle cx="133" cy="62" r="6.5"/><circle cx="125" cy="69" r="6"/></g><path d="M148 62 q28 12 22 36" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-dasharray="1 6" stroke-linecap="round" opacity=".85"/><circle cx="170" cy="102" r="6.5" fill="#6e4a2f" stroke="#4a2c14" stroke-width="1.6"/><circle cx="112" cy="86" r="8.5" fill="#f2c49b"/><path d="M103.5 84 a8.5 8.5 0 0 1 17 0 z" fill="#232a35"/><rect x="118" y="80" width="12" height="4" rx="2" fill="#232a35"/><rect x="103" y="94" width="16" height="21" rx="5" fill="#2b3a67"/><path d="M119 106 v7 M115.5 108.5 h7" stroke="#d9dee6" stroke-width="1.8"/><path d="M104 98 q9 5 15 1" fill="none" stroke="#f2c49b" stroke-width="4.5" stroke-linecap="round"/><path d="M106 114 l-6 13 M115 114 l8 11" stroke="#2e3440" stroke-width="5" stroke-linecap="round"/><rect x="84" y="172" width="70" height="26" rx="4" fill="#b57f47" stroke="#4a2a12" stroke-width="2.5"/><rect x="80" y="165" width="78" height="9" rx="4" fill="#c98a5a" stroke="#4a2a12" stroke-width="2"/><g fill="#6e4a2f" stroke="#4a2c14" stroke-width="1.4"><circle cx="103" cy="163" r="6"/><circle cx="121" cy="161" r="6"/><circle cx="138" cy="164" r="5.5"/></g><circle cx="97" cy="203" r="7" fill="#39424f"/><circle cx="141" cy="203" r="7" fill="#39424f"/><g fill="#6e4a2f" stroke="#4a2c14" stroke-width="1.4"><circle cx="198" cy="198" r="6"/><circle cx="216" cy="204" r="5.5"/><circle cx="300" cy="196" r="6"/></g></svg></span>
@@ -1501,6 +1521,9 @@
 </svg></span>
           <span class="mg-body"><span class="mg-title">Killing Sword Tattoos</span><span class="mg-hook">Run a tattoo shop one dilemma at a time. Every walk-in is a card — the client 25 minutes late holding…</span></span>
         </a>
+        <a class="mg-card mg-all" href="../library.html">
+          <span class="mg-body"><span class="mg-title">🎡 All 32 games</span><span class="mg-hook">Browse the full library — every game on one page.</span></span>
+        </a>
     </div>
     </div>
     <p class="play-note">Scroll the wheel — tap any game to open its page and play it right there.</p>
@@ -1508,6 +1531,10 @@
   <footer>
     <div class="foot-card">
       <span class="foot-wheel" aria-hidden="true">🎡</span>
+      <nav class="foot-nav" aria-label="Site">
+        <a href="../">Home</a>
+        <a href="../library.html">Library</a>
+      </nav>
       <p class="foot-credit">Built by <a href="https://github.com/SensiCode99">SensiCode99</a> · <a href="https://games.sensicode99.com/">SENSICODE99 Games</a> · <a href="https://sensidose.sensicode99.com">🎧 SensiDose</a></p>
     </div>
   </footer>

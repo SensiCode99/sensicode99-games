@@ -20,7 +20,7 @@
 <meta name="twitter:description" content="Roll the Wildwood boardwalk — dodge the tourists, grab the fries, and whatever you do, watch the tram car.">
 <meta name="twitter:image" content="https://games.sensicode99.com/og.png">
 <style>
-  :root{ --bg:#070a16; --ink:#e9eefb; --muted:#9fb0c7; --line:#26334d; --card:#0d1424; }
+  :root{ --bg:#070a16; --ink:#e9eefb; --muted:#9fb0c7; --line:#26334d; --card:#0d1424; --accent:#ffc65c; }
   *{box-sizing:border-box}
   body{ margin:0; color:var(--ink); background:var(--bg);
     font-family:"Avenir Next","Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
@@ -32,8 +32,21 @@
   body::after{ bottom:-26vmax; right:-18vmax;
     background:radial-gradient(circle at 60% 40%, #0e7a4d, transparent 60%), radial-gradient(circle at 30% 70%, #8f2a7a, transparent 62%); }
   .wrap{ position:relative; z-index:1; max-width:920px; margin:0 auto; padding:20px 16px 46px; }
-  .back{ color:#8fd0ff; text-decoration:none; font-weight:700; font-size:.95rem; }
-  .back:hover{ text-decoration:underline; }
+  .site-head{ display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px 18px; margin:2px 0 18px; }
+  .brand{ color:var(--ink); text-decoration:none; font-weight:900; font-size:1.3rem; letter-spacing:.02em; }
+  .brand .grad{ background:linear-gradient(92deg,var(--accent),#b79dff 55%,#7c5cff);
+    -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .brand .wm-games{ color:#fff; }
+  .site-nav{ display:flex; gap:8px; }
+  .site-nav a{ color:#cfe0ff; text-decoration:none; font-weight:700; font-size:.92rem;
+    background:rgba(124,92,255,.14); border:1px solid rgba(124,92,255,.38); padding:5px 14px; border-radius:999px;
+    transition:background .15s ease; }
+  .site-nav a:hover{ background:rgba(124,92,255,.28); }
+  .foot-nav{ display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin:0 0 10px; }
+  .mg-head .mg-lib{ margin-left:auto; color:#8fd0ff; font-weight:700; font-size:.92rem; text-decoration:none; white-space:nowrap; }
+  .mg-head .mg-lib:hover{ text-decoration:underline; }
+  .mg-all{ border-style:dashed; }
+  .mg-all .mg-body{ padding:14px 12px; }
   .hero-art{ margin-top:14px; border:1px solid var(--line); border-radius:18px; overflow:hidden; line-height:0;
     box-shadow:0 22px 60px rgba(0,0,0,.5); }
   .hero-art svg{ width:100%; height:auto; display:block; }
@@ -102,9 +115,15 @@
   #player iframe{ flex:1; width:100%; border:0; background:#000; }
 </style>
 </head>
-<body>
+<body data-game="skating-in-wildwood">
 <div class="wrap" id="page">
-  <a class="back" href="../">← All games</a>
+  <header class="site-head">
+    <a class="brand" href="../">🎮 <span class="grad">SensiCode99</span> <span class="wm-games">Games</span></a>
+    <nav class="site-nav" aria-label="Site">
+      <a href="../">Home</a>
+      <a href="../library.html">Library</a>
+    </nav>
+  </header>
   <div class="hero-art"><svg class="card-svg" viewBox="0 0 340 230" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><defs><linearGradient id="skw-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b1658"/><stop offset=".48" stop-color="#a8327a"/><stop offset=".78" stop-color="#ff7a59"/><stop offset="1" stop-color="#ffc65c"/></linearGradient><linearGradient id="skw-boards" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c98a5a"/><stop offset="1" stop-color="#6e3d2c"/></linearGradient><linearGradient id="skw-hood" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2ee6c8"/><stop offset="1" stop-color="#087f8c"/></linearGradient><radialGradient id="skw-sun"><stop offset="0" stop-color="#fff3a6"/><stop offset="1" stop-color="#ff9d3c"/></radialGradient></defs><rect width="340" height="230" fill="url(#skw-sky)"/><circle cx="170" cy="112" r="38" fill="url(#skw-sun)" opacity=".95"/><g fill="#fff"><circle cx="28" cy="20" r="2"/><circle cx="82" cy="12" r="2.4"/><circle cx="238" cy="16" r="2"/><circle cx="318" cy="28" r="2.4"/><circle cx="142" cy="26" r="1.8"/></g><g stroke="#241238" stroke-width="3" fill="none"><circle cx="292" cy="72" r="52"/><circle cx="292" cy="72" r="7" fill="#ffd23f"/><path d="M292 20v104M240 72h104M255 35l74 74M329 35l-74 74M268 150l24-78 24 78"/></g><g stroke="#241238" stroke-width="2.5"><circle cx="292" cy="20" r="7" fill="#ff4fa3"/><circle cx="344" cy="72" r="7" fill="#35e0ff"/><circle cx="240" cy="72" r="7" fill="#ffd23f"/><circle cx="255" cy="35" r="7" fill="#7cff6b"/><circle cx="329" cy="35" r="7" fill="#ff7a3c"/><circle cx="255" cy="109" r="7" fill="#35e0ff"/><circle cx="329" cy="109" r="7" fill="#ff4fa3"/></g><g stroke="#241238" stroke-width="3.5"><path d="M0 78h72v62H0z" fill="#3a2166"/><path d="M-4 78 36 58l42 20z" fill="#ff4fa3"/><rect x="10" y="94" width="22" height="34" rx="4" fill="#ffe066"/><rect x="42" y="94" width="22" height="34" rx="4" fill="#35e0ff"/><path d="M72 90h48v50H72z" fill="#54247a"/><path d="M68 90h56l-8 14H76z" fill="#ffd23f"/></g><g fill="#fff2a8"><circle cx="8" cy="86" r="3"/><circle cx="24" cy="86" r="3"/><circle cx="40" cy="86" r="3"/><circle cx="56" cy="86" r="3"/><circle cx="82" cy="112" r="3"/><circle cx="96" cy="112" r="3"/><circle cx="110" cy="112" r="3"/></g><path d="M0 52Q85 76 170 54T340 48" fill="none" stroke="#241238" stroke-width="2.5"/><g stroke="#241238" stroke-width="1.8"><circle cx="42" cy="62" r="5" fill="#ffd23f"/><circle cx="92" cy="65" r="5" fill="#ff4fa3"/><circle cx="142" cy="58" r="5" fill="#35e0ff"/><circle cx="202" cy="54" r="5" fill="#ffd23f"/><circle cx="258" cy="52" r="5" fill="#ff7a3c"/></g><path d="M48 138h244l48 92H0z" fill="url(#skw-boards)" stroke="#241238" stroke-width="4"/><g stroke="#4a261d" stroke-width="3"><path d="M38 156h276M24 178h300M8 204h330M92 138 58 230M138 138l-10 92M184 138l8 92M230 138l34 92M272 138l54 92"/></g><g stroke="#241238" stroke-width="3"><path d="M0 138h58M282 138h58" stroke-width="5"/><path d="M12 118v22M36 118v22M306 118v22M330 118v22"/></g><g stroke="#241238" stroke-width="3.5"><rect x="58" y="104" width="86" height="42" rx="10" fill="#f4ead2"/><path d="M58 116h86v10H58z" fill="#e63946"/><path d="M66 104q35-18 70 0z" fill="#ffd23f"/><rect x="68" y="130" width="18" height="12" rx="3" fill="#264653"/><rect x="92" y="130" width="18" height="12" rx="3" fill="#264653"/><rect x="116" y="130" width="18" height="12" rx="3" fill="#264653"/><circle cx="78" cy="150" r="8" fill="#241238"/><circle cx="126" cy="150" r="8" fill="#241238"/><circle cx="148" cy="132" r="6" fill="#fff3a6"/></g><ellipse cx="188" cy="207" rx="72" ry="10" fill="#2b1530" opacity=".45"/><g stroke="#1d102e" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M196 118 238 92l18 12-38 30z" fill="url(#skw-hood)"/><path d="M168 122 128 104l-8 18 42 18z" fill="url(#skw-hood)"/><circle cx="122" cy="118" r="8" fill="#c98a5f"/><circle cx="259" cy="102" r="8" fill="#c98a5f"/><path d="M162 102q28-18 48 2l8 52q-32 14-62 0z" fill="url(#skw-hood)"/><path d="M166 140h48l4 16q-28 10-56 0z" fill="#075f6b"/><path d="M182 104v34" fill="none" stroke="#dffef8" stroke-width="3"/><path d="M164 154l-24 28 18 12 28-24z" fill="#2d2a55"/><path d="M206 154l34 16-8 18-38-12z" fill="#3d3670"/><path d="M132 188l28-6 6 12-32 8q-10-4-2-14z" fill="#fff"/><path d="M226 182l28 8-2 13-32-6z" fill="#ff4fa3"/><circle cx="188" cy="78" r="24" fill="#c98a5f"/><path d="M164 72q4-26 30-24 24 2 20 24z" fill="#e63946"/><path d="M208 68h34q6 8-4 10h-30z" fill="#b51f35"/><path d="M166 78q-4 18 8 24l4-22z" fill="#241238"/><circle cx="192" cy="80" r="3.5" fill="#1d102e" stroke="none"/><circle cx="206" cy="80" r="3.5" fill="#1d102e" stroke="none"/><path d="M190 92q9 7 18 0" fill="none"/><path d="M186 70q6-4 12 0M202 70q6-4 10 0" fill="none" stroke-width="3"/><path d="M112 208q70-22 148-14 14 2 8 10-72 16-148 14-16-2-8-10z" fill="#ffd23f"/><path d="M126 206q58-14 118-10" fill="none" stroke="#e63946" stroke-width="6"/><circle cx="142" cy="218" r="7" fill="#fff"/><circle cx="238" cy="208" r="7" fill="#fff"/></g><g stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".9"><path d="M96 176H66M104 194H70M282 164h28"/></g><g stroke="#241238" stroke-width="3.5" stroke-linejoin="round"><circle cx="302" cy="182" r="28" fill="#ffd23f" opacity=".35" stroke="none"/><path d="M286 164l6-24 8 4-4 20zM300 162l4-28 9 2-2 26zM312 164l12-22 8 6-12 20z" fill="#ffd97a"/><path d="M282 160h44l-7 42h-30z" fill="#e63946"/><path d="M282 160q22 12 44 0l-3 14q-19 9-38 0z" fill="#fff"/></g></svg></div>
   <h1>Skating in Wildwood</h1>
   <p class="desc">Roll the Wildwood boardwalk — dodge the tourists, grab the fries, and whatever you do, watch the tram car.</p>
@@ -133,6 +152,7 @@
   <section class="more-games" aria-label="More games">
     <div class="mg-head">
       <h2>🎡 More games</h2>
+      <a class="mg-lib" href="../library.html">Full library →</a>
     </div>
     <div class="mg-wrap">
     <div class="mg-strip" id="mgStrip" tabindex="0">
@@ -1502,6 +1522,9 @@
 </svg></span>
           <span class="mg-body"><span class="mg-title">Killing Sword Tattoos</span><span class="mg-hook">Run a tattoo shop one dilemma at a time. Every walk-in is a card — the client 25 minutes late holding…</span></span>
         </a>
+        <a class="mg-card mg-all" href="../library.html">
+          <span class="mg-body"><span class="mg-title">🎡 All 32 games</span><span class="mg-hook">Browse the full library — every game on one page.</span></span>
+        </a>
     </div>
     </div>
     <p class="play-note">Scroll the wheel — tap any game to open its page and play it right there.</p>
@@ -1509,6 +1532,10 @@
   <footer>
     <div class="foot-card">
       <span class="foot-wheel" aria-hidden="true">🎡</span>
+      <nav class="foot-nav" aria-label="Site">
+        <a href="../">Home</a>
+        <a href="../library.html">Library</a>
+      </nav>
       <p class="foot-credit">Built by <a href="https://github.com/SensiCode99">SensiCode99</a> · <a href="https://games.sensicode99.com/">SENSICODE99 Games</a> · <a href="https://sensidose.sensicode99.com">🎧 SensiDose</a></p>
     </div>
   </footer>

@@ -20,7 +20,7 @@
 <meta name="twitter:description" content="Working flair behind the bar: catch the flying bottles on your tray, flip them in the window, chain the style points. Drop three and the show is over.">
 <meta name="twitter:image" content="https://games.sensicode99.com/og.png">
 <style>
-  :root{ --bg:#070a16; --ink:#e9eefb; --muted:#9fb0c7; --line:#26334d; --card:#0d1424; }
+  :root{ --bg:#070a16; --ink:#e9eefb; --muted:#9fb0c7; --line:#26334d; --card:#0d1424; --accent:#c2186e; }
   *{box-sizing:border-box}
   body{ margin:0; color:var(--ink); background:var(--bg);
     font-family:"Avenir Next","Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
@@ -32,8 +32,21 @@
   body::after{ bottom:-26vmax; right:-18vmax;
     background:radial-gradient(circle at 60% 40%, #0e7a4d, transparent 60%), radial-gradient(circle at 30% 70%, #8f2a7a, transparent 62%); }
   .wrap{ position:relative; z-index:1; max-width:920px; margin:0 auto; padding:20px 16px 46px; }
-  .back{ color:#8fd0ff; text-decoration:none; font-weight:700; font-size:.95rem; }
-  .back:hover{ text-decoration:underline; }
+  .site-head{ display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px 18px; margin:2px 0 18px; }
+  .brand{ color:var(--ink); text-decoration:none; font-weight:900; font-size:1.3rem; letter-spacing:.02em; }
+  .brand .grad{ background:linear-gradient(92deg,var(--accent),#b79dff 55%,#7c5cff);
+    -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .brand .wm-games{ color:#fff; }
+  .site-nav{ display:flex; gap:8px; }
+  .site-nav a{ color:#cfe0ff; text-decoration:none; font-weight:700; font-size:.92rem;
+    background:rgba(124,92,255,.14); border:1px solid rgba(124,92,255,.38); padding:5px 14px; border-radius:999px;
+    transition:background .15s ease; }
+  .site-nav a:hover{ background:rgba(124,92,255,.28); }
+  .foot-nav{ display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin:0 0 10px; }
+  .mg-head .mg-lib{ margin-left:auto; color:#8fd0ff; font-weight:700; font-size:.92rem; text-decoration:none; white-space:nowrap; }
+  .mg-head .mg-lib:hover{ text-decoration:underline; }
+  .mg-all{ border-style:dashed; }
+  .mg-all .mg-body{ padding:14px 12px; }
   .hero-art{ margin-top:14px; border:1px solid var(--line); border-radius:18px; overflow:hidden; line-height:0;
     box-shadow:0 22px 60px rgba(0,0,0,.5); }
   .hero-art svg{ width:100%; height:auto; display:block; }
@@ -102,9 +115,15 @@
   #player iframe{ flex:1; width:100%; border:0; background:#000; }
 </style>
 </head>
-<body>
+<body data-game="flair">
 <div class="wrap" id="page">
-  <a class="back" href="../">← All games</a>
+  <header class="site-head">
+    <a class="brand" href="../">🎮 <span class="grad">SensiCode99</span> <span class="wm-games">Games</span></a>
+    <nav class="site-nav" aria-label="Site">
+      <a href="../">Home</a>
+      <a href="../library.html">Library</a>
+    </nav>
+  </header>
   <div class="hero-art"><svg class="card-svg" viewBox="0 0 340 230" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
 <defs>
 <linearGradient id="fl-bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a0638"/><stop offset=".55" stop-color="#7b1160"/><stop offset="1" stop-color="#c2186e"/></linearGradient>
@@ -197,6 +216,7 @@
   <section class="more-games" aria-label="More games">
     <div class="mg-head">
       <h2>🎡 More games</h2>
+      <a class="mg-lib" href="../library.html">Full library →</a>
     </div>
     <div class="mg-wrap">
     <div class="mg-strip" id="mgStrip" tabindex="0">
@@ -1502,6 +1522,9 @@
 </svg></span>
           <span class="mg-body"><span class="mg-title">Killing Sword Tattoos</span><span class="mg-hook">Run a tattoo shop one dilemma at a time. Every walk-in is a card — the client 25 minutes late holding…</span></span>
         </a>
+        <a class="mg-card mg-all" href="../library.html">
+          <span class="mg-body"><span class="mg-title">🎡 All 32 games</span><span class="mg-hook">Browse the full library — every game on one page.</span></span>
+        </a>
     </div>
     </div>
     <p class="play-note">Scroll the wheel — tap any game to open its page and play it right there.</p>
@@ -1509,6 +1532,10 @@
   <footer>
     <div class="foot-card">
       <span class="foot-wheel" aria-hidden="true">🎡</span>
+      <nav class="foot-nav" aria-label="Site">
+        <a href="../">Home</a>
+        <a href="../library.html">Library</a>
+      </nav>
       <p class="foot-credit">Built by <a href="https://github.com/SensiCode99">SensiCode99</a> · <a href="https://games.sensicode99.com/">SENSICODE99 Games</a> · <a href="https://sensidose.sensicode99.com">🎧 SensiDose</a></p>
     </div>
   </footer>

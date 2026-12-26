@@ -20,7 +20,7 @@
 <meta name="twitter:description" content="Barback for an illegal beach bar hidden in the dunes: haul kegs to the taps, swap the giant trash cans, run ice before it melts — and freeze when the cop looks up from his drink.">
 <meta name="twitter:image" content="https://games.sensicode99.com/og.png">
 <style>
-  :root{ --bg:#070a16; --ink:#e9eefb; --muted:#9fb0c7; --line:#26334d; --card:#0d1424; }
+  :root{ --bg:#070a16; --ink:#e9eefb; --muted:#9fb0c7; --line:#26334d; --card:#0d1424; --accent:#e07a5f; }
   *{box-sizing:border-box}
   body{ margin:0; color:var(--ink); background:var(--bg);
     font-family:"Avenir Next","Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
@@ -32,8 +32,21 @@
   body::after{ bottom:-26vmax; right:-18vmax;
     background:radial-gradient(circle at 60% 40%, #0e7a4d, transparent 60%), radial-gradient(circle at 30% 70%, #8f2a7a, transparent 62%); }
   .wrap{ position:relative; z-index:1; max-width:920px; margin:0 auto; padding:20px 16px 46px; }
-  .back{ color:#8fd0ff; text-decoration:none; font-weight:700; font-size:.95rem; }
-  .back:hover{ text-decoration:underline; }
+  .site-head{ display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px 18px; margin:2px 0 18px; }
+  .brand{ color:var(--ink); text-decoration:none; font-weight:900; font-size:1.3rem; letter-spacing:.02em; }
+  .brand .grad{ background:linear-gradient(92deg,var(--accent),#b79dff 55%,#7c5cff);
+    -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .brand .wm-games{ color:#fff; }
+  .site-nav{ display:flex; gap:8px; }
+  .site-nav a{ color:#cfe0ff; text-decoration:none; font-weight:700; font-size:.92rem;
+    background:rgba(124,92,255,.14); border:1px solid rgba(124,92,255,.38); padding:5px 14px; border-radius:999px;
+    transition:background .15s ease; }
+  .site-nav a:hover{ background:rgba(124,92,255,.28); }
+  .foot-nav{ display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin:0 0 10px; }
+  .mg-head .mg-lib{ margin-left:auto; color:#8fd0ff; font-weight:700; font-size:.92rem; text-decoration:none; white-space:nowrap; }
+  .mg-head .mg-lib:hover{ text-decoration:underline; }
+  .mg-all{ border-style:dashed; }
+  .mg-all .mg-body{ padding:14px 12px; }
   .hero-art{ margin-top:14px; border:1px solid var(--line); border-radius:18px; overflow:hidden; line-height:0;
     box-shadow:0 22px 60px rgba(0,0,0,.5); }
   .hero-art svg{ width:100%; height:auto; display:block; }
@@ -102,9 +115,15 @@
   #player iframe{ flex:1; width:100%; border:0; background:#000; }
 </style>
 </head>
-<body>
+<body data-game="the-dunes">
 <div class="wrap" id="page">
-  <a class="back" href="../">← All games</a>
+  <header class="site-head">
+    <a class="brand" href="../">🎮 <span class="grad">SensiCode99</span> <span class="wm-games">Games</span></a>
+    <nav class="site-nav" aria-label="Site">
+      <a href="../">Home</a>
+      <a href="../library.html">Library</a>
+    </nav>
+  </header>
   <div class="hero-art"><svg class="card-svg" viewBox="0 0 340 230" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><defs><linearGradient id="thedunes-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#101b3d"/><stop offset=".55" stop-color="#27436e"/><stop offset=".82" stop-color="#7a4a6d"/><stop offset="1" stop-color="#e07a5f"/></linearGradient><linearGradient id="thedunes-sand" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8c48a"/><stop offset="1" stop-color="#9a6a38"/></linearGradient><linearGradient id="thedunes-sand2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f2d49b"/><stop offset="1" stop-color="#b07d42"/></linearGradient><linearGradient id="thedunes-sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#14707e"/><stop offset="1" stop-color="#072f45"/></linearGradient><linearGradient id="thedunes-keg" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#d7dde2"/><stop offset=".45" stop-color="#7d8a93"/><stop offset="1" stop-color="#e8eef2"/></linearGradient></defs><g stroke-linejoin="round" stroke-linecap="round"><rect width="340" height="230" fill="url(#thedunes-sky)"/><path d="M34 28h.1M92 18h.1M150 34h.1M210 20h.1M64 58h.1" stroke="#fff3d6" stroke-width="5"/><g stroke="#1d2440" stroke-width="3.5"><circle cx="292" cy="42" r="26" fill="#fff0c2"/></g><path d="M0 92h340v34H0z" fill="url(#thedunes-sea)"/><path d="M278 92h26l-5 32h-16z" fill="#ffe9a3" opacity=".55"/><g stroke="#9fe8df" stroke-width="3.5" fill="none"><path d="M6 104q18-7 36 0t36 0M150 112q18-7 36 0t36 0M36 120q18-7 36 0t36 0M252 106h58"/></g><path d="M0 150q58-42 122-24 58 16 96-4 62-32 122 6v102H0z" fill="url(#thedunes-sand)" stroke="#5d3a16" stroke-width="4"/><g stroke="#2e5a3a" stroke-width="3.5" fill="none"><path d="M28 132q-4-22-14-30M32 132q0-24 6-36M36 132q8-20 20-26M132 126q-4-20-14-28M137 126q1-22 8-32M142 126q9-18 20-22M318 128q-3-20-12-28M323 128q2-22 9-30"/></g><g stroke="#20100a" stroke-width="4"><path d="M196 92v76M322 92v76"/><path d="M184 96q75-34 150 0l-10 14q-14-8-24 0-14-10-28 0-14-10-28 0-14-10-28 0-10-8-22 0z" fill="#126b6b"/><rect x="202" y="108" width="114" height="42" fill="#2d1a2e"/><path d="M208 132h102" stroke="#8a5632" stroke-width="5"/><g><path d="M216 132v-18h8v18z" fill="#1b9aaa"/><path d="M232 132v-22h8v22z" fill="#e07a5f"/><path d="M248 132v-16h8v16z" fill="#ffd166"/></g><path d="M192 150h134l6 14H188z" fill="#8a5632"/><path d="M198 164h124l-6 52H204z" fill="#5d3418"/><g stroke="#3a1f0c" stroke-width="3"><path d="M224 166l-2 48M254 166v48M284 166l2 48M200 188h120"/></g><g fill="none"><path d="M232 150v-24q0-8 10-8M262 150v-24q0-8 10-8" stroke="#d7dde2" stroke-width="6"/></g><rect x="224" y="104" width="10" height="20" rx="4" fill="#b8321f"/><rect x="254" y="104" width="10" height="20" rx="4" fill="#ffd166"/></g><path d="M196 98q63 26 126 0" fill="none" stroke="#20100a" stroke-width="3"/><g stroke="#6b3205" stroke-width="2"><circle cx="222" cy="110" r="6" fill="#ffd166"/><circle cx="252" cy="115" r="6" fill="#ff8c66"/><circle cx="282" cy="114" r="6" fill="#7ef0df"/><circle cx="306" cy="107" r="6" fill="#ffd166"/></g><path d="M0 230v-52q52-46 112-30 48 13 78 42 22 22 54 40z" fill="url(#thedunes-sand2)" stroke="#5d3a16" stroke-width="4"/><g fill="none" stroke="#b07d42" stroke-width="3.5"><path d="M18 206q34-14 66-4M60 222q36-12 72-2M150 204q24 10 44 22"/></g><g stroke="#2e5a3a" stroke-width="3.5" fill="none"><path d="M18 182q-4-24-14-34M23 182q0-26 7-38M28 182q9-22 22-28M178 196q-3-20-12-28M183 196q2-22 9-30M188 196q9-16 20-20"/></g><g stroke="#160f08" stroke-width="4"><path d="M104 164l-26 30 10 12 28-24z" fill="#27436e"/><path d="M120 166l24 22-4 16-32-18z" fill="#1d3260"/><path d="M70 202h28l3 10H66zM136 200l26 6-1 11-30-5z" fill="#20100a"/><path d="M88 108q24-12 42 4l-4 58-46-6z" fill="#e07a5f"/><path d="M84 138l44 6-2 26-46-6z" fill="#173f3f"/><path d="M84 138l44 6" stroke="#ffd166" stroke-width="5"/><circle cx="98" cy="88" r="18" fill="#e8a06d"/><path d="M79 86q-1-24 19-25 19-1 19 22l18 4-2 8-20-4q-16-10-34-5z" fill="#126b6b"/><circle cx="102" cy="90" r="6" fill="#fff"/><circle cx="116" cy="90" r="6" fill="#fff"/><circle cx="105" cy="90" r="2.8" fill="#160f08" stroke="none"/><circle cx="119" cy="90" r="2.8" fill="#160f08" stroke="none"/><ellipse cx="108" cy="104" rx="5" ry="7" fill="#5d2417"/><path d="M94 78q7-5 13-1M112 77q7-4 12 0" fill="none" stroke-width="3"/><path d="M124 118q28 2 36 22" fill="none" stroke="#e8a06d" stroke-width="13"/><path d="M92 126q24 18 52 18" fill="none" stroke="#e8a06d" stroke-width="12"/></g><g stroke="#160f08" stroke-width="4" transform="rotate(10 158 138)"><rect x="132" y="100" width="54" height="76" rx="14" fill="url(#thedunes-keg)"/><ellipse cx="159" cy="102" rx="26" ry="8" fill="#e8eef2"/><path d="M132 120h54M132 156h54" stroke="#46545e" stroke-width="6"/><circle cx="159" cy="102" r="7" fill="#46545e"/><rect x="146" y="130" width="26" height="16" rx="4" fill="#126b6b"/><path d="M141 112v52" stroke="#fff" stroke-width="5"/></g><g stroke="#160f08" stroke-width="3.5"><circle cx="164" cy="142" r="8" fill="#e8a06d"/><circle cx="148" cy="150" r="7" fill="#e8a06d"/></g><g fill="#9fe8df" stroke="#14707e" stroke-width="2"><path d="M72 66c6 8 6 14 0 18-6-4-6-10 0-18z"/><path d="M58 88c5 7 5 12 0 15-5-3-5-8 0-15z"/></g><g stroke="#0b0f22" stroke-width="3.5"><path d="M222 224l4-38h24l5 38h-13l-4-26-4 26z" fill="#141c38"/><path d="M218 190l4-34q16-9 32 0l5 34z" fill="#1d2a52"/><path d="M218 188h41" stroke="#0b0f22" stroke-width="6"/><rect x="233" y="183" width="11" height="9" fill="#d9a441"/><path d="M248 164l5 6 7 1-5 5 1 7-7-4-6 4 1-7-5-5 7-1z" fill="#ffd166"/><circle cx="238" cy="140" r="13" fill="#c97b4a"/><path d="M222 136q1-16 16-16t16 16l8 3-2 7h-44l-2-7z" fill="#141c38"/><circle cx="238" cy="128" r="5" fill="#ffd166"/><path d="M214 142h18l-2 7h-18z" fill="#0b0f22"/><circle cx="230" cy="143" r="2.6" fill="#0b0f22" stroke="none"/><path d="M224 136q6-3 11 0M226 153h12" fill="none" stroke-width="3"/><path d="M254 164q18-4 22-18" fill="none" stroke="#1d2a52" stroke-width="11"/><path d="M272 132h14l-2 16h-10z" fill="#ffd166"/><path d="M272 132q7-7 14 0" fill="#fff3d6"/></g><path d="M214 138L182 118" stroke="#ffd166" stroke-width="3.5" stroke-dasharray="2 7"/><g stroke="#160f08" stroke-width="3.5"><path d="M292 178h38l-5 48h-28z" fill="#2e5a3a"/><ellipse cx="311" cy="178" rx="20" ry="7" fill="#173f2a"/><path d="M300 186l2 34M312 186v34M322 186l-2 34" stroke="#173f2a" stroke-width="3"/><path d="M300 170q10-10 20 0l-4 8h-12z" fill="#d7dde2"/><path d="M262 200h30l-4 26h-22z" fill="#7d8a93"/><g fill="#dff8ff"><path d="M266 200l6-10 7 6 6-8 6 12z"/></g><path d="M262 202q15-14 30 0" fill="none"/></g></g></svg></div>
   <h1>The Dunes</h1>
   <p class="desc">Barback for an illegal beach bar hidden in the dunes: haul kegs to the taps, swap the giant trash cans, run ice before it melts — and freeze when the cop looks up from his drink.</p>
@@ -133,6 +152,7 @@
   <section class="more-games" aria-label="More games">
     <div class="mg-head">
       <h2>🎡 More games</h2>
+      <a class="mg-lib" href="../library.html">Full library →</a>
     </div>
     <div class="mg-wrap">
     <div class="mg-strip" id="mgStrip" tabindex="0">
@@ -1502,6 +1522,9 @@
 </svg></span>
           <span class="mg-body"><span class="mg-title">Killing Sword Tattoos</span><span class="mg-hook">Run a tattoo shop one dilemma at a time. Every walk-in is a card — the client 25 minutes late holding…</span></span>
         </a>
+        <a class="mg-card mg-all" href="../library.html">
+          <span class="mg-body"><span class="mg-title">🎡 All 32 games</span><span class="mg-hook">Browse the full library — every game on one page.</span></span>
+        </a>
     </div>
     </div>
     <p class="play-note">Scroll the wheel — tap any game to open its page and play it right there.</p>
@@ -1509,6 +1532,10 @@
   <footer>
     <div class="foot-card">
       <span class="foot-wheel" aria-hidden="true">🎡</span>
+      <nav class="foot-nav" aria-label="Site">
+        <a href="../">Home</a>
+        <a href="../library.html">Library</a>
+      </nav>
       <p class="foot-credit">Built by <a href="https://github.com/SensiCode99">SensiCode99</a> · <a href="https://games.sensicode99.com/">SENSICODE99 Games</a> · <a href="https://sensidose.sensicode99.com">🎧 SensiDose</a></p>
     </div>
   </footer>

@@ -1,0 +1,901 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>GenePool — a living world that evolves itself</title>
+<meta name="description" content="A tide pool of creatures with neural-network brains, evolving by genetic algorithm. You are the gardener, not the controller.">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { height: 100%; overflow: hidden; background: #061a28; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    color: #eaf6f8; -webkit-user-select: none; user-select: none;
+  }
+  #pool { position: fixed; inset: 0; touch-action: none; display: block; }
+  .glass {
+    background: rgba(10, 34, 46, 0.55);
+    border: 1px solid rgba(180, 235, 255, 0.16);
+    border-radius: 16px;
+    backdrop-filter: blur(14px) saturate(1.3);
+    -webkit-backdrop-filter: blur(14px) saturate(1.3);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.35);
+  }
+  #brand { position: fixed; top: 14px; left: 14px; padding: 12px 16px; pointer-events: none; z-index: 5; }
+  #brand h1 { font-size: 21px; font-weight: 650; letter-spacing: 0.14em; }
+  #brand h1 span { color: #7fe3b1; }
+  #brand p { font-size: 11.5px; color: rgba(220, 245, 250, 0.66); margin-top: 3px; letter-spacing: 0.02em; }
+  #stats {
+    position: fixed; top: 14px; right: 14px; padding: 11px 14px; z-index: 5;
+    display: grid; grid-template-columns: auto auto; gap: 3px 14px;
+    font-size: 12px; pointer-events: none; min-width: 172px;
+  }
+  #stats .k { color: rgba(220, 245, 250, 0.55); letter-spacing: 0.06em; text-transform: uppercase; font-size: 10px; padding-top: 2px; }
+  #stats .v { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
+  #dock {
+    position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%);
+    display: flex; gap: 6px; align-items: center; padding: 8px; z-index: 6; max-width: 96vw; flex-wrap: wrap; justify-content: center;
+  }
+  button {
+    appearance: none; border: 1px solid rgba(180, 235, 255, 0.18); cursor: pointer;
+    background: rgba(255, 255, 255, 0.06); color: #eaf6f8;
+    font: 500 13px/1 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    padding: 10px 14px; border-radius: 999px; min-height: 40px; min-width: 44px;
+    transition: background 0.18s, border-color 0.18s, transform 0.1s;
+  }
+  button:hover { background: rgba(255, 255, 255, 0.12); }
+  button:active { transform: scale(0.96); }
+  button.active { background: rgba(127, 227, 177, 0.22); border-color: rgba(127, 227, 177, 0.55); color: #c9f7de; }
+  .sep { width: 1px; align-self: stretch; background: rgba(180, 235, 255, 0.14); margin: 2px 2px; }
+  #hint {
+    position: fixed; left: 14px; bottom: 14px; z-index: 4; padding: 9px 13px;
+    font-size: 11.5px; color: rgba(220, 245, 250, 0.72); pointer-events: none; max-width: 250px; line-height: 1.45;
+  }
+  #inspect {
+    position: fixed; right: 14px; bottom: 14px; z-index: 7; width: 272px; max-width: calc(100vw - 28px);
+    padding: 14px 16px;
+  }
+  #inspect.hidden { display: none; }
+  #inspect h2 { font-size: 16px; font-weight: 650; display: inline-block; }
+  #inspect .sub { font-size: 11.5px; color: rgba(220, 245, 250, 0.6); margin: 2px 0 10px; }
+  #insClose {
+    float: right; min-width: 32px; min-height: 32px; padding: 4px 9px; border-radius: 10px; font-size: 14px;
+  }
+  .insGrid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+  .insGrid .cell { background: rgba(255,255,255,0.05); border-radius: 10px; padding: 7px 9px; }
+  .insGrid .k { font-size: 9.5px; text-transform: uppercase; letter-spacing: 0.07em; color: rgba(220,245,250,0.5); }
+  .insGrid .v { font-size: 15px; font-weight: 650; margin-top: 1px; }
+  #insEnergyBar { height: 7px; border-radius: 99px; background: rgba(255,255,255,0.1); overflow: hidden; margin: 4px 0 3px; }
+  #insEnergyFill { height: 100%; background: linear-gradient(90deg, #ffb37f, #7fe3b1); border-radius: 99px; transition: width 0.25s; }
+  #insEnergyText { font-size: 11px; color: rgba(220,245,250,0.65); }
+  #insBody { font-size: 11.5px; color: rgba(220,245,250,0.75); margin: 9px 0 8px; line-height: 1.5; }
+  #brain { width: 100%; height: 118px; display: block; background: rgba(0,0,0,0.22); border-radius: 10px; }
+  .brainCap { font-size: 9.5px; text-transform: uppercase; letter-spacing: 0.07em; color: rgba(220,245,250,0.45); margin-top: 6px; text-align: center; }
+  @media (max-width: 640px) {
+    #hint { display: none; }
+    #stats { min-width: 0; font-size: 11px; padding: 8px 11px; }
+    #brand { padding: 9px 12px; }
+    #brand h1 { font-size: 17px; }
+    #brand p { display: none; }
+    #inspect { bottom: 76px; }
+  }
+</style>
+</head>
+<body>
+<canvas id="pool"></canvas>
+
+<div id="brand" class="glass">
+  <h1>GENE<span>POOL</span></h1>
+  <p>a living world that evolves itself</p>
+</div>
+
+<div id="stats" class="glass">
+  <div class="k">Population</div><div class="v" id="statPop">–</div>
+  <div class="k">Plankton</div><div class="v" id="statFood">–</div>
+  <div class="k">Generation</div><div class="v" id="statGen">–</div>
+  <div class="k">Lineages</div><div class="v" id="statLineages">–</div>
+  <div class="k">Births</div><div class="v" id="statBirths">–</div>
+  <div class="k">Deaths</div><div class="v" id="statDeaths">–</div>
+  <div class="k">Elder</div><div class="v" id="statOldest">–</div>
+</div>
+
+<div id="hint" class="glass">
+  Tap the water to drop a food bloom.<br>
+  Tap a creature to inspect its brain.<br>
+  Nothing here is scripted — they learn or they vanish.
+</div>
+
+<div id="inspect" class="glass hidden">
+  <button id="insClose" aria-label="Close">✕</button>
+  <h2 id="insTitle">Creature</h2>
+  <div class="sub" id="insLineage">Lineage</div>
+  <div class="insGrid">
+    <div class="cell"><div class="k">Age</div><div class="v" id="insAge">–</div></div>
+    <div class="cell"><div class="k">Eaten</div><div class="v" id="insEaten">–</div></div>
+    <div class="cell"><div class="k">Children</div><div class="v" id="insChildren">–</div></div>
+  </div>
+  <div id="insEnergyBar"><div id="insEnergyFill"></div></div>
+  <div id="insEnergyText">energy</div>
+  <div id="insBody"></div>
+  <canvas id="brain" width="480" height="236"></canvas>
+  <div class="brainCap">live brain — senses · hidden · turn / thrust</div>
+</div>
+
+<div id="dock" class="glass">
+  <button data-speed="0" title="Pause">❚❚</button>
+  <button data-speed="1" class="active">1×</button>
+  <button data-speed="2">2×</button>
+  <button data-speed="4">4×</button>
+  <div class="sep"></div>
+  <button id="btnRain">Rain food</button>
+  <button id="btnSpot">Spotlight elder</button>
+  <button id="btnSound">Sound off</button>
+  <button id="btnReseed">New pool</button>
+</div>
+
+<script>/* GenePool core simulation.
+ * DOM-free. Creatures run small feedforward neural brains; a genetic
+ * algorithm (energy-gated reproduction + mutation) evolves the pool.
+ * Loaded by index.html (inlined) and by the headless tests (require).
+ */
+(function (global) {
+  'use strict';
+
+  // ---------- seeded RNG (mulberry32) ----------
+  function makeRng(seed) {
+    var a = seed >>> 0;
+    return function () {
+      a |= 0; a = (a + 0x6D2B79F5) | 0;
+      var t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  // ---------- constants ----------
+  var WORLD_W = 1600;
+  var WORLD_H = 1000;
+  var INPUTS = 9;    // food dx,dy,dist | neighbour dx,dy,dist | energy | wall | bias
+  var HIDDEN = 8;
+  var OUTPUTS = 2;   // turn, thrust
+  var N_WEIGHTS = INPUTS * HIDDEN + HIDDEN + HIDDEN * OUTPUTS + OUTPUTS; // 98
+
+  var START_POP = 120;
+  var MAX_POP = 280;
+  var MAX_PLANKTON = 900;
+  var PLANKTON_START = 420;
+  var PLANKTON_REGROW = 3;        // new motes per tick (while under target)
+  var PLANKTON_TARGET = 520;
+  var FOOD_ENERGY = 26;
+  var START_ENERGY = 55;
+  var REPRO_ENERGY = 120;         // reproduce above this
+  var REPRO_COST = 55;            // parent pays this; child starts with it
+  var MAX_AGE = 60 * 240;         // ticks; old age death (returns food too)
+
+  // body gene ranges
+  var GENE = {
+    size:      [0.55, 1.7],
+    finCount:  [2, 6],
+    hue:       [0, 360],
+    tail:      [0.5, 1.9],
+    finSpread: [0.5, 1.4]
+  };
+
+  function clamp(v, lo, hi) { return v < lo ? lo : (v > hi ? hi : v); }
+
+  // ---------- genome ----------
+  function randomGenome(rng) {
+    var w = new Float32Array(N_WEIGHTS);
+    for (var i = 0; i < N_WEIGHTS; i++) w[i] = (rng() * 2 - 1) * 1.4;
+    return {
+      weights: w,
+      size: GENE.size[0] + rng() * (GENE.size[1] - GENE.size[0]),
+      finCount: Math.round(GENE.finCount[0] + rng() * (GENE.finCount[1] - GENE.finCount[0])),
+      hue: rng() * 360,
+      tail: GENE.tail[0] + rng() * (GENE.tail[1] - GENE.tail[0]),
+      finSpread: GENE.finSpread[0] + rng() * (GENE.finSpread[1] - GENE.finSpread[0])
+    };
+  }
+
+  function gauss(rng) {
+    // Box-Muller, uses the seeded rng only.
+    var u = 0, v = 0;
+    while (u === 0) u = rng();
+    while (v === 0) v = rng();
+    return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
+  }
+
+  var MUT_RATE = 0.12;      // chance per weight
+  var MUT_SCALE = 0.35;
+  var BODY_MUT = 0.10;
+
+  function mutateGenome(parent, rng) {
+    var w = new Float32Array(parent.weights);
+    for (var i = 0; i < w.length; i++) {
+      if (rng() < MUT_RATE) w[i] = clamp(w[i] + gauss(rng) * MUT_SCALE, -4, 4);
+    }
+    function body(v, range, scale) {
+      var nv = v + gauss(rng) * scale * (range[1] - range[0]) * BODY_MUT * 3;
+      return clamp(nv, range[0], range[1]);
+    }
+    var hue = parent.hue + gauss(rng) * 9;           // slow lineage drift
+    hue = ((hue % 360) + 360) % 360;
+    var fin = parent.finCount;
+    if (rng() < 0.06) fin += rng() < 0.5 ? -1 : 1;
+    fin = Math.round(clamp(fin, GENE.finCount[0], GENE.finCount[1]));
+    return {
+      weights: w,
+      size: body(parent.size, GENE.size, 1),
+      finCount: fin,
+      hue: hue,
+      tail: body(parent.tail, GENE.tail, 1),
+      finSpread: body(parent.finSpread, GENE.finSpread, 1)
+    };
+  }
+
+  // ---------- brain ----------
+  function brainForward(genome, inputs, out) {
+    var w = genome.weights;
+    var hidden = brainForward._h || (brainForward._h = new Float32Array(HIDDEN));
+    var i, j, s;
+    for (j = 0; j < HIDDEN; j++) {
+      s = w[INPUTS * HIDDEN + j];
+      for (i = 0; i < INPUTS; i++) s += inputs[i] * w[i * HIDDEN + j];
+      hidden[j] = Math.tanh(s);
+    }
+    var base = INPUTS * HIDDEN + HIDDEN;
+    for (j = 0; j < OUTPUTS; j++) {
+      s = w[base + HIDDEN * OUTPUTS + j];
+      for (i = 0; i < HIDDEN; i++) s += hidden[i] * w[base + i * OUTPUTS + j];
+      out[j] = Math.tanh(s);
+    }
+    return out;
+  }
+
+  // ---------- world ----------
+  function makePlankton(rng) {
+    return { x: rng() * WORLD_W, y: rng() * WORLD_H, drift: rng() * Math.PI * 2 };
+  }
+
+  function createWorld(seed) {
+    var rng = makeRng(seed);
+    var world = {
+      rng: rng,
+      tick: 0,
+      creatures: [],
+      plankton: [],
+      nextId: 1,
+      nextLineage: 1,
+      births: 0,
+      deaths: 0,
+      maxGeneration: 0,
+      totalEaten: 0
+    };
+    for (var i = 0; i < PLANKTON_START; i++) world.plankton.push(makePlankton(rng));
+    for (var j = 0; j < START_POP; j++) {
+      world.creatures.push(spawnCreature(world, randomGenome(rng), null));
+    }
+    return world;
+  }
+
+  function spawnCreature(world, genome, parent) {
+    var rng = world.rng;
+    var c = {
+      id: world.nextId++,
+      lineage: parent ? parent.lineage : world.nextLineage++,
+      genome: genome,
+      x: parent ? parent.x + (rng() * 30 - 15) : rng() * WORLD_W,
+      y: parent ? parent.y + (rng() * 30 - 15) : rng() * WORLD_H,
+      angle: rng() * Math.PI * 2,
+      energy: parent ? REPRO_COST : START_ENERGY,
+      age: 0,
+      generation: parent ? parent.generation + 1 : 0,
+      eaten: 0,
+      children: 0,
+      lastInputs: new Float32Array(INPUTS),
+      lastHidden: new Float32Array(HIDDEN),
+      lastOut: new Float32Array(2),
+      wiggle: rng() * Math.PI * 2,
+      dead: false
+    };
+    c.x = clamp(c.x, 10, WORLD_W - 10);
+    c.y = clamp(c.y, 10, WORLD_H - 10);
+    if (c.generation > world.maxGeneration) world.maxGeneration = c.generation;
+    return c;
+  }
+
+  function sense(world, c) {
+    var inp = c.lastInputs;
+    var i, dx, dy, d2;
+    // nearest plankton
+    var bestF = Infinity, fx = 0, fy = 0;
+    for (i = 0; i < world.plankton.length; i++) {
+      var p = world.plankton[i];
+      dx = p.x - c.x; dy = p.y - c.y; d2 = dx * dx + dy * dy;
+      if (d2 < bestF) { bestF = d2; fx = dx; fy = dy; }
+    }
+    var fd = Math.sqrt(bestF) || 1;
+    inp[0] = fd > 0 ? fx / fd : 0;
+    inp[1] = fd > 0 ? fy / fd : 0;
+    inp[2] = clamp(1 - fd / 420, 0, 1);
+    // nearest neighbour
+    var bestN = Infinity, nx = 0, ny = 0;
+    for (i = 0; i < world.creatures.length; i++) {
+      var o = world.creatures[i];
+      if (o === c || o.dead) continue;
+      dx = o.x - c.x; dy = o.y - c.y; d2 = dx * dx + dy * dy;
+      if (d2 < bestN) { bestN = d2; nx = dx; ny = dy; }
+    }
+    var nd = Math.sqrt(bestN) || 1;
+    inp[3] = bestN === Infinity ? 0 : nx / nd;
+    inp[4] = bestN === Infinity ? 0 : ny / nd;
+    inp[5] = bestN === Infinity ? 0 : clamp(1 - nd / 300, 0, 1);
+    // own state
+    inp[6] = clamp(c.energy / REPRO_ENERGY, 0, 1.4);
+    var wallD = Math.min(c.x, WORLD_W - c.x, c.y, WORLD_H - c.y);
+    inp[7] = clamp(wallD / 160, 0, 1);
+    inp[8] = 1; // bias
+    return inp;
+  }
+
+  function stepCreature(world, c) {
+    var inp = sense(world, c);
+    var out = brainForward(c.genome, inp, c.lastOut);
+    // stash hidden activations for the inspect view
+    var w = c.genome.weights, i, j, s;
+    for (j = 0; j < HIDDEN; j++) {
+      s = w[INPUTS * HIDDEN + j];
+      for (i = 0; i < INPUTS; i++) s += inp[i] * w[i * HIDDEN + j];
+      c.lastHidden[j] = Math.tanh(s);
+    }
+    var turn = out[0];
+    var thrust = (out[1] + 1) / 2;               // 0..1
+    var maxSpeed = 2.6 / Math.sqrt(c.genome.size);
+    var speed = 0.35 + thrust * maxSpeed;
+    c.angle += turn * 0.16;
+    c.x += Math.cos(c.angle) * speed;
+    c.y += Math.sin(c.angle) * speed;
+    // soft wall turn-in
+    if (c.x < 24) c.angle = steerToward(c.angle, 0);
+    if (c.x > WORLD_W - 24) c.angle = steerToward(c.angle, Math.PI);
+    if (c.y < 24) c.angle = steerToward(c.angle, Math.PI / 2);
+    if (c.y > WORLD_H - 24) c.angle = steerToward(c.angle, -Math.PI / 2);
+    c.x = clamp(c.x, 6, WORLD_W - 6);
+    c.y = clamp(c.y, 6, WORLD_H - 6);
+    c.wiggle += 0.25 + speed * 0.22;
+    // metabolic cost: bigger bodies and harder swimming cost more
+    var cost = 0.055 + c.genome.size * 0.028 + thrust * thrust * 0.075;
+    c.energy -= cost;
+    c.age++;
+    // eat
+    var eatR = 10 + c.genome.size * 9;
+    for (var k = world.plankton.length - 1; k >= 0; k--) {
+      var p = world.plankton[k];
+      var dx = p.x - c.x, dy = p.y - c.y;
+      if (dx * dx + dy * dy < eatR * eatR) {
+        world.plankton.splice(k, 1);
+        c.energy += FOOD_ENERGY;
+        c.eaten++;
+        world.totalEaten++;
+      }
+    }
+    if (c.energy > 240) c.energy = 240;
+  }
+
+  function steerToward(angle, target) {
+    var d = target - angle;
+    while (d > Math.PI) d -= Math.PI * 2;
+    while (d < -Math.PI) d += Math.PI * 2;
+    return angle + d * 0.12;
+  }
+
+  function step(world) {
+    world.tick++;
+    var rng = world.rng;
+    // plankton drift + regrow
+    for (var i = 0; i < world.plankton.length; i++) {
+      var p = world.plankton[i];
+      p.drift += 0.004;
+      p.x += Math.cos(p.drift) * 0.12;
+      p.y += Math.sin(p.drift) * 0.12 - 0.03;
+      if (p.x < 0) p.x += WORLD_W; if (p.x > WORLD_W) p.x -= WORLD_W;
+      if (p.y < 0) p.y += WORLD_H; if (p.y > WORLD_H) p.y -= WORLD_H;
+    }
+    if (world.plankton.length < PLANKTON_TARGET) {
+      for (var r = 0; r < PLANKTON_REGROW && world.plankton.length < MAX_PLANKTON; r++) {
+        world.plankton.push(makePlankton(rng));
+      }
+    }
+    // creatures
+    var newborns = [];
+    for (var j = 0; j < world.creatures.length; j++) {
+      var c = world.creatures[j];
+      stepCreature(world, c);
+      if (c.energy <= 0 || c.age > MAX_AGE) {
+        c.dead = true;
+        world.deaths++;
+        // the body returns to the water as food
+        var n = 3 + Math.floor(rng() * 3);
+        for (var m = 0; m < n && world.plankton.length < MAX_PLANKTON; m++) {
+          world.plankton.push({
+            x: clamp(c.x + (rng() * 40 - 20), 4, WORLD_W - 4),
+            y: clamp(c.y + (rng() * 40 - 20), 4, WORLD_H - 4),
+            drift: rng() * Math.PI * 2
+          });
+        }
+      } else if (c.energy >= REPRO_ENERGY && world.creatures.length + newborns.length < MAX_POP) {
+        c.energy -= REPRO_COST;
+        c.children++;
+        world.births++;
+        newborns.push(spawnCreature(world, mutateGenome(c.genome, rng), c));
+      }
+    }
+    if (newborns.length || world.creatures.some(function (x) { return x.dead; })) {
+      world.creatures = world.creatures.filter(function (x) { return !x.dead; }).concat(newborns);
+    }
+    // extinction rescue: reseed a small founder group (keeps the pool alive)
+    if (world.creatures.length === 0) {
+      for (var f = 0; f < 24; f++) world.creatures.push(spawnCreature(world, randomGenome(rng), null));
+    }
+    return world;
+  }
+
+  // ---------- stats / spotlight ----------
+  function stats(world) {
+    var n = world.creatures.length;
+    var sumE = 0, sumAge = 0, oldest = null, best = null;
+    var lineages = {};
+    for (var i = 0; i < n; i++) {
+      var c = world.creatures[i];
+      sumE += c.energy; sumAge += c.age;
+      if (!oldest || c.age > oldest.age) oldest = c;
+      if (!best || c.eaten + c.children * 8 > best.eaten + best.children * 8) best = c;
+      lineages[c.lineage] = (lineages[c.lineage] || 0) + 1;
+    }
+    var topLineage = null, topCount = 0;
+    for (var k in lineages) if (lineages[k] > topCount) { topCount = lineages[k]; topLineage = +k; }
+    return {
+      tick: world.tick,
+      population: n,
+      plankton: world.plankton.length,
+      avgEnergy: n ? sumE / n : 0,
+      avgAge: n ? sumAge / n : 0,
+      maxGeneration: world.maxGeneration,
+      births: world.births,
+      deaths: world.deaths,
+      totalEaten: world.totalEaten,
+      oldest: oldest,
+      best: best,
+      topLineage: topLineage,
+      topLineageCount: topCount,
+      lineageCount: Object.keys(lineages).length
+    };
+  }
+
+  // gardener actions
+  function dropBloom(world, x, y, count) {
+    var rng = world.rng;
+    count = count || 26;
+    for (var i = 0; i < count && world.plankton.length < MAX_PLANKTON; i++) {
+      var a = rng() * Math.PI * 2, r = Math.sqrt(rng()) * 70;
+      world.plankton.push({
+        x: clamp(x + Math.cos(a) * r, 4, WORLD_W - 4),
+        y: clamp(y + Math.sin(a) * r, 4, WORLD_H - 4),
+        drift: rng() * Math.PI * 2
+      });
+    }
+  }
+
+  function rain(world, count) {
+    var rng = world.rng;
+    count = count || 60;
+    for (var i = 0; i < count && world.plankton.length < MAX_PLANKTON; i++) {
+      world.plankton.push(makePlankton(rng));
+    }
+  }
+
+  var api = {
+    makeRng: makeRng,
+    randomGenome: randomGenome,
+    mutateGenome: mutateGenome,
+    brainForward: brainForward,
+    createWorld: createWorld,
+    step: step,
+    stats: stats,
+    dropBloom: dropBloom,
+    rain: rain,
+    WORLD_W: WORLD_W,
+    WORLD_H: WORLD_H,
+    INPUTS: INPUTS,
+    HIDDEN: HIDDEN,
+    OUTPUTS: OUTPUTS,
+    N_WEIGHTS: N_WEIGHTS,
+    MAX_POP: MAX_POP,
+    MAX_PLANKTON: MAX_PLANKTON,
+    GENE: GENE
+  };
+
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  global.GenePoolCore = api;
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script>/* GenePool renderer + gardener UI. Core sim lives in core.js (GenePoolCore). */
+(function () {
+  'use strict';
+  var C = window.GenePoolCore;
+  var canvas = document.getElementById('pool');
+  var ctx = canvas.getContext('2d');
+
+  var world = C.createWorld((Math.random() * 1e9) | 0);
+  var speed = 1;               // 0 = paused, 1/2/4
+  var selected = null;         // inspected creature
+  var spotlightOn = false;
+  var homeZoom = window.innerWidth < window.innerHeight ? 1.45 : 1;
+  var cam = { x: C.WORLD_W / 2, y: C.WORLD_H / 2, zoom: homeZoom };
+  var ripples = [];
+  var rainFx = 0;
+  var lastStatsAt = 0;
+
+  function resize() {
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.floor(window.innerWidth * dpr);
+    canvas.height = Math.floor(window.innerHeight * dpr);
+    canvas.style.width = window.innerWidth + 'px';
+    canvas.style.height = window.innerHeight + 'px';
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  function view() {
+    var base = Math.min(window.innerWidth / C.WORLD_W, window.innerHeight / C.WORLD_H);
+    var scale = base * cam.zoom;
+    return {
+      scale: scale,
+      ox: window.innerWidth / 2 - cam.x * scale,
+      oy: window.innerHeight / 2 - cam.y * scale
+    };
+  }
+  function toWorld(px, py) {
+    var v = view();
+    return { x: (px - v.ox) / v.scale, y: (py - v.oy) / v.scale };
+  }
+
+  // ---------- drawing ----------
+  function drawCreature(c, t) {
+    var g = c.genome;
+    var L = 13 * g.size;                 // body half-length
+    var Wd = 6.2 * g.size;
+    var hue = g.hue;
+    ctx.save();
+    ctx.translate(c.x, c.y);
+    ctx.rotate(c.angle);
+    var sway = Math.sin(c.wiggle) * 0.35;
+    // tail: tapered waving ribbon behind the body
+    var tailLen = L * 1.15 * g.tail;
+    ctx.beginPath();
+    ctx.moveTo(-L * 0.7, 0);
+    var segs = 5;
+    for (var i = 1; i <= segs; i++) {
+      var f = i / segs;
+      ctx.lineTo(-L * 0.7 - tailLen * f, Math.sin(c.wiggle - f * 1.6) * 5 * f + sway * 6 * f);
+    }
+    ctx.strokeStyle = 'hsla(' + hue + ',70%,62%,0.75)';
+    ctx.lineWidth = Math.max(1.2, Wd * 0.34 * (1 - 0.4));
+    ctx.lineCap = 'round';
+    ctx.stroke();
+    // fins
+    ctx.fillStyle = 'hsla(' + hue + ',75%,70%,0.55)';
+    for (var k = 0; k < g.finCount; k++) {
+      var fx = L * 0.55 - (k / Math.max(1, g.finCount - 1)) * L * 1.1;
+      var side = k % 2 === 0 ? 1 : -1;
+      var fl = Wd * 0.85 * g.finSpread;
+      ctx.beginPath();
+      ctx.moveTo(fx, side * Wd * 0.55);
+      ctx.lineTo(fx - fl * 0.4, side * (Wd * 0.55 + fl));
+      ctx.lineTo(fx - fl * 0.9, side * Wd * 0.4);
+      ctx.closePath();
+      ctx.fill();
+    }
+    // body
+    var grad = ctx.createLinearGradient(0, -Wd, 0, Wd);
+    grad.addColorStop(0, 'hsl(' + hue + ',72%,68%)');
+    grad.addColorStop(0.55, 'hsl(' + hue + ',68%,55%)');
+    grad.addColorStop(1, 'hsl(' + hue + ',60%,40%)');
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, L, Wd, 0, 0, Math.PI * 2);
+    ctx.fill();
+    // eye
+    ctx.fillStyle = 'rgba(8,20,28,0.9)';
+    ctx.beginPath();
+    ctx.arc(L * 0.55, -Wd * 0.3, Math.max(1.1, g.size * 1.15), 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+    // energy halo for the very hungry / very full
+    if (c.energy < 22) {
+      ctx.strokeStyle = 'rgba(255,120,120,0.35)';
+      ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.arc(c.x, c.y, L + 5 + Math.sin(t * 0.006) * 1.5, 0, Math.PI * 2); ctx.stroke();
+    }
+  }
+
+  function draw(t) {
+    var v = view();
+    // water
+    var g = ctx.createLinearGradient(0, 0, 0, window.innerHeight);
+    g.addColorStop(0, '#0d3742');
+    g.addColorStop(0.5, '#0a2a38');
+    g.addColorStop(1, '#061a28');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, window.innerWidth, window.innerHeight);
+    ctx.save();
+    ctx.translate(v.ox, v.oy);
+    ctx.scale(v.scale, v.scale);
+    // soft light shafts
+    ctx.globalCompositeOperation = 'lighter';
+    for (var s = 0; s < 3; s++) {
+      var lx = 260 + s * 480 + Math.sin(t * 0.00016 + s * 2.1) * 60;
+      var lg = ctx.createLinearGradient(lx, 0, lx + 130, C.WORLD_H);
+      lg.addColorStop(0, 'rgba(140,220,255,0.055)');
+      lg.addColorStop(1, 'rgba(140,220,255,0)');
+      ctx.fillStyle = lg;
+      ctx.beginPath();
+      ctx.moveTo(lx, 0); ctx.lineTo(lx + 90, 0);
+      ctx.lineTo(lx + 260, C.WORLD_H); ctx.lineTo(lx + 90, C.WORLD_H);
+      ctx.closePath(); ctx.fill();
+    }
+    ctx.globalCompositeOperation = 'source-over';
+    // pool floor glow
+    var rg = ctx.createRadialGradient(C.WORLD_W / 2, C.WORLD_H * 0.42, 80, C.WORLD_W / 2, C.WORLD_H * 0.5, 900);
+    rg.addColorStop(0, 'rgba(90,180,190,0.10)');
+    rg.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = rg;
+    ctx.fillRect(0, 0, C.WORLD_W, C.WORLD_H);
+    // plankton
+    ctx.fillStyle = 'rgba(190,255,214,0.85)';
+    for (var i = 0; i < world.plankton.length; i++) {
+      var p = world.plankton[i];
+      var tw = 0.55 + 0.45 * Math.sin(t * 0.003 + p.x * 0.05 + p.y * 0.03);
+      ctx.globalAlpha = 0.35 + 0.5 * tw;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, 1.7, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+    // creatures
+    for (var j = 0; j < world.creatures.length; j++) drawCreature(world.creatures[j], t);
+    // selection / spotlight rings
+    function ring(c, color, r) {
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 1.6 / v.scale + 0.6;
+      ctx.beginPath();
+      ctx.arc(c.x, c.y, r + Math.sin(t * 0.005) * 2, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    var st = C.stats(world);
+    if (spotlightOn && st.oldest) ring(st.oldest, 'rgba(255,214,140,0.8)', 26 * st.oldest.genome.size);
+    if (selected && !selected.dead) ring(selected, 'rgba(255,255,255,0.85)', 24 * selected.genome.size);
+    // ripples
+    for (var r = ripples.length - 1; r >= 0; r--) {
+      var rp = ripples[r];
+      rp.r += 2.4; rp.a -= 0.016;
+      if (rp.a <= 0) { ripples.splice(r, 1); continue; }
+      ctx.strokeStyle = 'rgba(190,240,255,' + rp.a.toFixed(3) + ')';
+      ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2); ctx.stroke();
+    }
+    // rain streaks
+    if (rainFx > 0) {
+      ctx.strokeStyle = 'rgba(180,230,255,0.35)';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      for (var q = 0; q < 40; q++) {
+        var rx = (q * 173 + ((t * 0.9) % 173)) % C.WORLD_W;
+        var ry = (q * 311 + ((t * 1.7) % 311)) % C.WORLD_H;
+        ctx.moveTo(rx, ry); ctx.lineTo(rx - 4, ry + 16);
+      }
+      ctx.stroke();
+      rainFx--;
+    }
+    ctx.restore();
+    return st;
+  }
+
+  // ---------- HUD ----------
+  var el = function (id) { return document.getElementById(id); };
+  function fmt(n) { return n >= 1000 ? (n / 1000).toFixed(1) + 'k' : '' + Math.round(n); }
+
+  function updateStats(st) {
+    el('statPop').textContent = st.population;
+    el('statFood').textContent = st.plankton;
+    el('statGen').textContent = st.maxGeneration;
+    el('statLineages').textContent = st.lineageCount;
+    el('statBirths').textContent = fmt(st.births);
+    el('statDeaths').textContent = fmt(st.deaths);
+    if (st.oldest) {
+      el('statOldest').textContent = (st.oldest.age / 60).toFixed(0) + 's · gen ' + st.oldest.generation;
+    }
+    if (selected) {
+      if (selected.dead || world.creatures.indexOf(selected) === -1) {
+        selected = null;
+        el('inspect').classList.add('hidden');
+      } else {
+        renderInspect(selected);
+      }
+    }
+  }
+
+  var brainCanvas = el('brain');
+  var bctx = brainCanvas.getContext('2d');
+  function renderInspect(c) {
+    el('inspect').classList.remove('hidden');
+    el('insTitle').textContent = 'Creature #' + c.id;
+    el('insLineage').textContent = 'Lineage ' + c.lineage + ' · Generation ' + c.generation;
+    el('insAge').textContent = (c.age / 60).toFixed(1) + 's';
+    el('insEaten').textContent = c.eaten;
+    el('insChildren').textContent = c.children;
+    el('insBody').textContent =
+      'size ' + c.genome.size.toFixed(2) + ' · fins ' + c.genome.finCount +
+      ' · tail ' + c.genome.tail.toFixed(2) + ' · hue ' + Math.round(c.genome.hue) + '°';
+    el('insEnergyFill').style.width = Math.min(100, c.energy / 2.4) + '%';
+    el('insEnergyText').textContent = Math.round(c.energy) + ' energy';
+    // brain mini-visualisation: inputs -> hidden -> outputs
+    var W = brainCanvas.width, H = brainCanvas.height;
+    bctx.clearRect(0, 0, W, H);
+    var layers = [
+      { n: C.INPUTS, vals: c.lastInputs, x: 26 },
+      { n: C.HIDDEN, vals: c.lastHidden, x: W / 2 },
+      { n: C.OUTPUTS, vals: c.lastOut, x: W - 26 }
+    ];
+    function pos(layer, i) {
+      return { x: layer.x, y: 14 + (H - 28) * (layer.n === 1 ? 0.5 : i / (layer.n - 1)) };
+    }
+    var wts = c.genome.weights;
+    function drawLinks(from, to, wAt) {
+      for (var i = 0; i < from.n; i++) for (var j = 0; j < to.n; j++) {
+        var wv = wAt(i, j);
+        var a = Math.min(0.65, Math.abs(wv) * 0.3);
+        if (a < 0.03) continue;
+        var p1 = pos(from, i), p2 = pos(to, j);
+        bctx.strokeStyle = wv >= 0 ? 'rgba(120,230,180,' + a + ')' : 'rgba(255,130,130,' + a + ')';
+        bctx.lineWidth = 1;
+        bctx.beginPath(); bctx.moveTo(p1.x, p1.y); bctx.lineTo(p2.x, p2.y); bctx.stroke();
+      }
+    }
+    drawLinks(layers[0], layers[1], function (i, j) { return wts[i * C.HIDDEN + j]; });
+    var base = C.INPUTS * C.HIDDEN + C.HIDDEN;
+    drawLinks(layers[1], layers[2], function (i, j) { return wts[base + i * C.OUTPUTS + j]; });
+    layers.forEach(function (layer) {
+      for (var i = 0; i < layer.n; i++) {
+        var p = pos(layer, i);
+        var act = Math.max(-1, Math.min(1, layer.vals[i] || 0));
+        var l = 30 + Math.abs(act) * 55;
+        bctx.fillStyle = act >= 0 ? 'hsl(150,70%,' + l + '%)' : 'hsl(5,70%,' + l + '%)';
+        bctx.beginPath(); bctx.arc(p.x, p.y, layer.n > 4 ? 4 : 6, 0, Math.PI * 2); bctx.fill();
+      }
+    });
+  }
+
+  // ---------- interaction ----------
+  canvas.addEventListener('pointerdown', function (ev) {
+    var pt = toWorld(ev.clientX, ev.clientY);
+    // creature tap wins: inspect
+    var best = null, bestD = 34 * 34;
+    for (var i = 0; i < world.creatures.length; i++) {
+      var c = world.creatures[i];
+      var dx = c.x - pt.x, dy = c.y - pt.y, d2 = dx * dx + dy * dy;
+      if (d2 < bestD) { bestD = d2; best = c; }
+    }
+    if (best) {
+      selected = best;
+      renderInspect(best);
+      return;
+    }
+    selected = null;
+    el('inspect').classList.add('hidden');
+    C.dropBloom(world, pt.x, pt.y, 26);
+    ripples.push({ x: pt.x, y: pt.y, r: 4, a: 0.55 });
+    blip();
+  });
+
+  function setSpeed(s, btn) {
+    speed = s;
+    document.querySelectorAll('[data-speed]').forEach(function (b) {
+      b.classList.toggle('active', +b.getAttribute('data-speed') === s);
+    });
+  }
+  document.querySelectorAll('[data-speed]').forEach(function (b) {
+    b.addEventListener('click', function () { setSpeed(+b.getAttribute('data-speed')); });
+  });
+  el('btnRain').addEventListener('click', function () {
+    C.rain(world, 70);
+    rainFx = 26;
+  });
+  el('btnSpot').addEventListener('click', function () {
+    spotlightOn = !spotlightOn;
+    el('btnSpot').classList.toggle('active', spotlightOn);
+    if (!spotlightOn) { cam.x = C.WORLD_W / 2; cam.y = C.WORLD_H / 2; cam.zoom = homeZoom; }
+  });
+  el('btnReseed').addEventListener('click', function () {
+    world = C.createWorld((Math.random() * 1e9) | 0);
+    selected = null;
+    el('inspect').classList.add('hidden');
+  });
+  el('insClose').addEventListener('click', function () {
+    selected = null;
+    el('inspect').classList.add('hidden');
+  });
+
+  // ---------- ambient audio (off by default) ----------
+  var audio = null;
+  function ensureAudio() {
+    if (audio) return audio;
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    var ac = new AC();
+    var master = ac.createGain(); master.gain.value = 0.0;
+    var filt = ac.createBiquadFilter(); filt.type = 'lowpass'; filt.frequency.value = 420; filt.Q.value = 0.6;
+    filt.connect(master); master.connect(ac.destination);
+    [110, 164.8, 220.5].forEach(function (f, i) {
+      var o = ac.createOscillator();
+      o.type = i === 2 ? 'triangle' : 'sine';
+      o.frequency.value = f;
+      o.detune.value = (i - 1) * 4;
+      var og = ac.createGain(); og.gain.value = i === 2 ? 0.012 : 0.03;
+      o.connect(og); og.connect(filt); o.start();
+    });
+    var lfo = ac.createOscillator(); lfo.frequency.value = 0.07;
+    var lfoG = ac.createGain(); lfoG.gain.value = 110;
+    lfo.connect(lfoG); lfoG.connect(filt.frequency); lfo.start();
+    audio = { ac: ac, master: master };
+    return audio;
+  }
+  function blip() {
+    if (!audio) return;
+    var ac = audio.ac, t = ac.currentTime;
+    var o = ac.createOscillator(), g = ac.createGain();
+    o.type = 'sine';
+    o.frequency.setValueAtTime(620 + Math.random() * 160, t);
+    o.frequency.exponentialRampToValueAtTime(240, t + 0.16);
+    g.gain.setValueAtTime(0.05, t);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.18);
+    o.connect(g); g.connect(audio.master);
+    o.start(t); o.stop(t + 0.2);
+  }
+  el('btnSound').addEventListener('click', function () {
+    var a = ensureAudio();
+    if (!a) return;
+    a.ac.resume();
+    var on = a.master.gain.value < 0.01;
+    a.master.gain.linearRampToValueAtTime(on ? 0.5 : 0.0, a.ac.currentTime + 0.8);
+    el('btnSound').classList.toggle('active', on);
+    el('btnSound').textContent = on ? 'Sound on' : 'Sound off';
+  });
+
+  // ---------- main loop ----------
+  var acc = 0, last = performance.now();
+  function frame(now) {
+    var dt = Math.min(100, now - last); last = now;
+    if (speed > 0) {
+      acc += dt * speed;
+      var stepMs = 1000 / 60;
+      var n = 0;
+      while (acc >= stepMs && n < 12) { C.step(world); acc -= stepMs; n++; }
+      if (n === 12) acc = 0;
+    }
+    // camera: follow spotlight target or drift home
+    var st = draw(now);
+    if (spotlightOn && st.oldest) {
+      cam.x += (st.oldest.x - cam.x) * 0.04;
+      cam.y += (st.oldest.y - cam.y) * 0.04;
+      cam.zoom += (1.5 - cam.zoom) * 0.03;
+    }
+    if (now - lastStatsAt > 240) { updateStats(st); lastStatsAt = now; }
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

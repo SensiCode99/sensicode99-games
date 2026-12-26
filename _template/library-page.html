@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Game Library — All {{COUNT}} Games | SENSICODE99 Games</title>
+<link rel="icon" type="image/x-icon" href="favicon.ico">
+<link rel="icon" type="image/png" sizes="64x64" href="favicon.png">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<link rel="stylesheet" href="mini-player.css">
+<link rel="canonical" href="https://games.sensicode99.com/library.html">
+<meta name="description" content="Every SENSICODE99 game on one page — all {{COUNT}} free browser games, no downloads. Browse the full library and tap any game to play.">
+<meta property="og:title" content="Game Library — All {{COUNT}} Games | SENSICODE99 Games">
+<meta property="og:description" content="Every SENSICODE99 game on one page — all {{COUNT}} free browser games, no downloads.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://games.sensicode99.com/library.html">
+<meta property="og:image" content="https://games.sensicode99.com/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Game Library — All {{COUNT}} Games | SENSICODE99 Games">
+<meta name="twitter:description" content="Every SENSICODE99 game on one page — all {{COUNT}} free browser games, no downloads.">
+<meta name="twitter:image" content="https://games.sensicode99.com/og.png">
+<style>
+  :root{ --bg:#070a16; --ink:#e9eefb; --muted:#9fb0c7; --line:#26334d; --card:#0d1424; --accent:#7c5cff; }
+  *{box-sizing:border-box}
+  body{ margin:0; color:var(--ink); background:var(--bg);
+    font-family:"Avenir Next","Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
+    min-height:100vh; position:relative; overflow-x:hidden; }
+  body::before, body::after{ content:""; position:fixed; width:60vmax; height:60vmax; border-radius:50%;
+    filter:blur(90px); opacity:.30; pointer-events:none; z-index:0; }
+  body::before{ top:-22vmax; left:-16vmax;
+    background:radial-gradient(circle at 35% 35%, #7c5cff, transparent 62%), radial-gradient(circle at 70% 70%, #123a8f, transparent 60%); }
+  body::after{ bottom:-26vmax; right:-18vmax;
+    background:radial-gradient(circle at 60% 40%, #0e7a4d, transparent 60%), radial-gradient(circle at 30% 70%, #8f2a7a, transparent 62%); }
+  .wrap{ position:relative; z-index:1; max-width:1100px; margin:0 auto; padding:20px 16px 46px; }
+  .site-head{ display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px 18px; margin:2px 0 18px; }
+  .brand{ color:var(--ink); text-decoration:none; font-weight:900; font-size:1.3rem; letter-spacing:.02em; }
+  .brand .grad{ background:linear-gradient(92deg,var(--accent),#b79dff 55%,#7c5cff);
+    -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .brand .wm-games{ color:#fff; }
+  .site-nav{ display:flex; gap:8px; }
+  .site-nav a{ color:#cfe0ff; text-decoration:none; font-weight:700; font-size:.92rem;
+    background:rgba(124,92,255,.14); border:1px solid rgba(124,92,255,.38); padding:5px 14px; border-radius:999px;
+    transition:background .15s ease; }
+  .site-nav a:hover{ background:rgba(124,92,255,.28); }
+  .site-nav a[aria-current="page"]{ background:rgba(124,92,255,.34); color:#fff; }
+  h1{ margin:10px 0 8px; font-size:clamp(2rem,6.4vw,3.1rem); font-weight:900; line-height:1.04; }
+  .lede{ color:#c6d4ea; font-size:clamp(1rem,2.8vw,1.14rem); line-height:1.6; margin:0 0 6px; max-width:760px; }
+  .grid{ display:grid; gap:18px; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); margin-top:18px; }
+  @media (max-width:640px){ .grid{ grid-template-columns:1fr; } }
+  .card{ display:flex; flex-direction:column; text-decoration:none; color:var(--ink);
+    background:linear-gradient(180deg,var(--card),#0a1020); border:1px solid var(--line); border-radius:16px;
+    overflow:hidden; transition:transform .16s ease, border-color .15s ease; }
+  .card:hover{ transform:translateY(-3px); border-color:#3d5a8f; }
+  .card-art{ line-height:0; }
+  .card-art svg{ width:100%; height:auto; display:block; }
+  .card-body{ padding:14px 16px 16px; }
+  .card h2{ margin:0 0 6px; font-size:1.25rem; font-weight:900; }
+  .card-desc{ margin:0 0 10px; color:#c6d4ea; font-size:.94rem; line-height:1.55; }
+  .badges{ display:flex; flex-wrap:wrap; gap:6px; margin:0; }
+  .badge{ font-size:.74rem; font-weight:700; letter-spacing:.03em; color:#cfe0ff;
+    background:rgba(124,92,255,.16); border:1px solid rgba(124,92,255,.4); padding:3px 10px; border-radius:999px; }
+  footer{ margin-top:34px; }
+  .foot-card{ position:relative; overflow:hidden; text-align:center; color:var(--muted);
+    font-size:.88rem; line-height:1.6; background:linear-gradient(180deg,var(--card),#0a1020);
+    border:1px solid var(--line); border-radius:16px; padding:20px 18px 18px; }
+  .foot-card::before{ content:""; position:absolute; top:0; left:0; right:0; height:3px;
+    background:linear-gradient(92deg,#7ee787,#35e0ff,#7c5cff); }
+  .foot-wheel{ display:block; font-size:1.5rem; line-height:1; margin-bottom:8px; }
+  .foot-credit{ margin:0; }
+  footer a{ color:#cfe0ff; text-decoration:none; font-weight:700; white-space:nowrap;
+    background:rgba(124,92,255,.14); border:1px solid rgba(124,92,255,.38);
+    padding:2px 10px; border-radius:999px; transition:background .15s ease; }
+  footer a:hover{ background:rgba(124,92,255,.28); }
+  .foot-nav{ display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin:0 0 10px; }
+</style>
+</head>
+<body>
+<div class="wrap" id="page">
+  <header class="site-head">
+    <a class="brand" href="./">🎮 <span class="grad">SensiCode99</span> <span class="wm-games">Games</span></a>
+    <nav class="site-nav" aria-label="Site">
+      <a href="./">Home</a>
+      <a href="library.html" aria-current="page">Library</a>
+    </nav>
+  </header>
+  <h1>📚 The Library</h1>
+  <p class="lede">All {{COUNT}} games, one shelf. Every one free, every one open source, every one playable right in your browser — tap a card to open its game page and play.</p>
+  <div class="grid">
+{{CARDS}}
+  </div>
+  <footer>
+    <div class="foot-card">
+      <span class="foot-wheel" aria-hidden="true">🎡</span>
+      <nav class="foot-nav" aria-label="Site">
+        <a href="./">Home</a>
+        <a href="library.html">Library</a>
+      </nav>
+      <p class="foot-credit">Built by <a href="https://github.com/SensiCode99">SensiCode99</a> · <a href="https://games.sensicode99.com/">SENSICODE99 Games</a> · <a href="https://sensidose.sensicode99.com">🎧 SensiDose</a></p>
+    </div>
+  </footer>
+</div>
+<script src="mini-player-rotation.js"></script>
+<script src="mini-player.js"></script>
+</body>
+</html>

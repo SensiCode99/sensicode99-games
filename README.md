@@ -32,3 +32,7 @@ One identity, every board: live Top 10 leaderboards across the slate at **[games
 - 🎧 SensiDose — [sensidose.sensicode99.com](https://sensidose.sensicode99.com)
 - 🌐 Portfolio — [sensicode99.com](https://sensicode99.com)
 - 💻 GitHub — [github.com/SensiCode99](https://github.com/SensiCode99)
+
+## License
+
+MIT — see [LICENSE](LICENSE).
